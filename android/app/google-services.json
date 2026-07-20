@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "35793494495",
+    "firebase_url": "https://quizmeet-prod-21429-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "quizmeet-prod-21429",
+    "storage_bucket": "quizmeet-prod-21429.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:35793494495:android:fa753f74e1a4d67101246a",
+        "android_client_info": {
+          "package_name": "com.example.quizmeet"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "35793494495-ioe5i3c9ip41jkcjhnq0uc0i10mkcph5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD3vUvoQKVg6NJ9blTCobEbAJWdXR5WQhE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "35793494495-ioe5i3c9ip41jkcjhnq0uc0i10mkcph5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

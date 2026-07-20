@@ -1,0 +1,13 @@
+<svg width="240" height="260" viewBox="0 0 240 260" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&amp;display=swap');
+    .word { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 40px; }
+  </style>
+  <g transform="translate(60,20) scale(2)">
+    <path d="M13,12 H23 A13,13 0 0 1 36,25 V35 A13,13 0 0 1 23,48 H3 A3,3 0 0 1 0,45 V25 A13,13 0 0 1 13,12 Z" fill="#E8752E"/>
+    <path d="M37,0 H47 A13,13 0 0 1 60,13 V33 A3,3 0 0 1 57,36 H37 A13,13 0 0 1 24,23 V13 A13,13 0 0 1 37,0 Z" fill="#6E1F4A"/>
+  </g>
+  <text x="120" y="235" text-anchor="middle" class="word">
+    <tspan fill="#E8752E">Quiz</tspan><tspan fill="#6E1F4A">meet</tspan>
+  </text>
+</svg>
