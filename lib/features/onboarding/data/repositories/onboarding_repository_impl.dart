@@ -1,0 +1,101 @@
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../../../../core/error/failure.dart';
+import '../../../../core/utils/result.dart';
+import '../../../../services/auth_service.dart';
+import '../../../../services/firestore_paths.dart';
+import '../../../../services/storage_service.dart';
+import '../../domain/entities/onboarding_draft.dart';
+import '../../domain/repositories/onboarding_repository.dart';
+
+class OnboardingRepositoryImpl implements OnboardingRepository {
+  OnboardingRepositoryImpl({
+    required AuthService authService,
+    required StorageService storageService,
+    FirebaseFirestore? firestore,
+  })  : _authService = authService,
+        _storageService = storageService,
+        _firestore = firestore ?? FirebaseFirestore.instance;
+
+  final AuthService _authService;
+  final StorageService _storageService;
+  final FirebaseFirestore _firestore;
+
+  String get _uid => _authService.currentUser!.uid;
+
+  @override
+  Future<Result<String>> uploadPhoto({required File file, required int slotIndex}) async {
+    try {
+      final url = await _storageService.uploadUserPhoto(uid: _uid, slotIndex: slotIndex, file: file);
+      return Ok(url);
+    } catch (_) {
+      return const Err(UnknownFailure('photo-upload-failed'));
+    }
+  }
+
+  @override
+  Future<Result<void>> submitOnboarding(OnboardingDraft draft) async {
+    try {
+      final user = _authService.currentUser!;
+      await FirestorePaths.userDoc(_firestore, user.uid).set({
+        'name': draft.fullName.trim(),
+        'birthday': draft.birthday == null ? null : Timestamp.fromDate(draft.birthday!),
+        'gender': draft.gender?.name,
+        'interestedInGender': draft.interestedInGender?.name,
+        'meetableByGender': draft.meetableByGender?.name,
+        'photos': draft.photoUrls,
+        'extendedInfo': {
+          'job': _orNull(draft.extendedInfo.job),
+          'school': _orNull(draft.extendedInfo.school),
+          'city': _orNull(draft.extendedInfo.city),
+          'height': draft.extendedInfo.height,
+          'relationshipGoal': draft.extendedInfo.relationshipGoal?.name,
+          'smokingDrinking': draft.extendedInfo.smokingDrinking?.name,
+          'religion': _orNull(draft.extendedInfo.religion),
+          'zodiacSign': draft.extendedInfo.zodiacSign?.name,
+        },
+        'activeQuizId': null,
+        'premiumTier': 'free',
+        'dailySolveCount': 0,
+        'dailySolveResetAt': null,
+        'blockedUserIds': <String>[],
+        'isBanned': false,
+        'bannedUntil': null,
+        'authProvider': _providerId(user.providerData.isNotEmpty ? user.providerData.first.providerId : null),
+        'email': user.email,
+        'createdAt': FieldValue.serverTimestamp(),
+        'lastActiveAt': FieldValue.serverTimestamp(),
+        'onboardingComplete': true,
+      }, SetOptions(merge: true));
+      return const Ok(null);
+    } on FirebaseException catch (e) {
+      return Err(UnknownFailure(e.message ?? e.code));
+    } catch (_) {
+      return const Err(UnknownFailure('onboarding-submit-failed'));
+    }
+  }
+
+  @override
+  Future<Result<bool>> checkOnboardingComplete(String uid) async {
+    try {
+      final snapshot = await FirestorePaths.userDoc(_firestore, uid).get();
+      return Ok(snapshot.data()?['onboardingComplete'] == true);
+    } on FirebaseException catch (e) {
+      return Err(UnknownFailure(e.message ?? e.code));
+    } catch (_) {
+      return const Err(UnknownFailure('onboarding-status-check-failed'));
+    }
+  }
+
+  String? _orNull(String value) => value.trim().isEmpty ? null : value.trim();
+
+  String _providerId(String? firebaseProviderId) {
+    return switch (firebaseProviderId) {
+      'apple.com' => 'apple',
+      'phone' => 'phone',
+      _ => 'google',
+    };
+  }
+}

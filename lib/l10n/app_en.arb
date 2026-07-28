@@ -1,0 +1,112 @@
+{
+  "@@locale": "en",
+  "appName": "Quizmeet",
+  "@appName": {
+    "description": "Brand name, not translated but kept as a string resource for consistency."
+  },
+  "appTagline": "Meet through questions, not photos",
+  "@appTagline": {
+    "description": "Subtitle shown under the wordmark on the splash/sign-in screen."
+  },
+  "loading": "Loading...",
+  "@loading": {
+    "description": "Generic loading indicator label shown while an async operation is in flight."
+  },
+  "genericErrorTitle": "Something went wrong",
+  "@genericErrorTitle": {
+    "description": "Fallback error title shown when a request fails without a more specific message."
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Button label to retry a failed action."
+  },
+  "continueWithGoogle": "Continue with Google",
+  "@continueWithGoogle": {
+    "description": "Google OAuth sign-in button label."
+  },
+  "continueWithApple": "Continue with Apple",
+  "@continueWithApple": {
+    "description": "Apple sign-in button label."
+  },
+  "authTermsNote": "By continuing, you agree to our Terms of Use.",
+  "@authTermsNote": {
+    "description": "Fine print shown under the sign-in buttons."
+  },
+  "signOut": "Sign out",
+  "@signOut": {
+    "description": "Sign out button label."
+  },
+  "signedInAs": "Signed in as {name}",
+  "@signedInAs": {
+    "description": "Placeholder home screen greeting shown after sign-in, before onboarding is built.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+
+  "onboardingStepIndicator": "{current} / {total}",
+  "@onboardingStepIndicator": {
+    "description": "Step progress indicator, e.g. \"1 / 4\".",
+    "placeholders": {
+      "current": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "continueAction": "Continue",
+  "saveAndContinueAction": "Save and continue",
+  "skipAction": "Skip →",
+
+  "onboardingStep1Title": "Let's get to know you",
+  "fullNameLabel": "Full name",
+  "birthdayLabel": "Birthday",
+  "birthdayPlaceholder": "DD / MM / YYYY",
+  "genderLabel": "Your gender",
+  "genderMale": "Male",
+  "genderFemale": "Female",
+  "genderUnspecified": "Prefer not to say",
+  "genderEveryone": "Everyone",
+
+  "onboardingStep2Title": "Who do you want to match with?",
+  "interestedInGenderLabel": "Who do you want to see",
+  "meetableByGenderLabel": "Who can see you",
+
+  "onboardingStep3Title": "Add 5 photos",
+  "onboardingStep3Subtitle": "Your first photo will be your main photo",
+  "mainPhotoLabel": "Main photo",
+
+  "onboardingStep4Title": "Tell us about yourself",
+  "onboardingStep4Subtitle": "This becomes visible to people who pass your quiz or reply to your message",
+  "jobLabel": "Job / occupation",
+  "jobPlaceholder": "e.g. Graphic Designer",
+  "schoolLabel": "School / university",
+  "schoolPlaceholder": "e.g. Boğaziçi University",
+  "cityLabel": "City",
+  "cityPlaceholder": "e.g. Istanbul",
+  "heightLabel": "Height (cm)",
+  "heightPlaceholder": "e.g. 172",
+  "relationshipGoalLabel": "Relationship goal",
+  "relationshipGoalSerious": "Serious",
+  "relationshipGoalCasual": "Casual",
+  "relationshipGoalNotSureYet": "Not sure yet",
+  "smokingDrinkingLabel": "Smoking / drinking",
+  "smokingDrinkingNotUsing": "Don't use",
+  "smokingDrinkingSocial": "Socially",
+  "smokingDrinkingRegular": "Regularly",
+  "religionLabel": "Religion / beliefs",
+  "religionPlaceholder": "Optional",
+  "zodiacSignLabel": "Zodiac sign",
+  "zodiacAries": "Aries",
+  "zodiacTaurus": "Taurus",
+  "zodiacGemini": "Gemini",
+  "zodiacCancer": "Cancer",
+  "zodiacLeo": "Leo",
+  "zodiacVirgo": "Virgo",
+  "zodiacLibra": "Libra",
+  "zodiacScorpio": "Scorpio",
+  "zodiacSagittarius": "Sagittarius",
+  "zodiacCapricorn": "Capricorn",
+  "zodiacAquarius": "Aquarius",
+  "zodiacPisces": "Pisces"
+}

@@ -1,0 +1,506 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_tr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('tr'),
+  ];
+
+  /// Brand name, not translated but kept as a string resource for consistency.
+  ///
+  /// In en, this message translates to:
+  /// **'Quizmeet'**
+  String get appName;
+
+  /// Subtitle shown under the wordmark on the splash/sign-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet through questions, not photos'**
+  String get appTagline;
+
+  /// Generic loading indicator label shown while an async operation is in flight.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
+  /// Fallback error title shown when a request fails without a more specific message.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get genericErrorTitle;
+
+  /// Button label to retry a failed action.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// Google OAuth sign-in button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// Apple sign-in button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get continueWithApple;
+
+  /// Fine print shown under the sign-in buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing, you agree to our Terms of Use.'**
+  String get authTermsNote;
+
+  /// Sign out button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// Placeholder home screen greeting shown after sign-in, before onboarding is built.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String signedInAs(String name);
+
+  /// Step progress indicator, e.g. "1 / 4".
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {total}'**
+  String onboardingStepIndicator(int current, int total);
+
+  /// No description provided for @continueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueAction;
+
+  /// No description provided for @saveAndContinueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and continue'**
+  String get saveAndContinueAction;
+
+  /// No description provided for @skipAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip →'**
+  String get skipAction;
+
+  /// No description provided for @onboardingStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s get to know you'**
+  String get onboardingStep1Title;
+
+  /// No description provided for @fullNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullNameLabel;
+
+  /// No description provided for @birthdayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get birthdayLabel;
+
+  /// No description provided for @birthdayPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'DD / MM / YYYY'**
+  String get birthdayPlaceholder;
+
+  /// No description provided for @genderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your gender'**
+  String get genderLabel;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get genderMale;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get genderFemale;
+
+  /// No description provided for @genderUnspecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get genderUnspecified;
+
+  /// No description provided for @genderEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get genderEveryone;
+
+  /// No description provided for @onboardingStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Who do you want to match with?'**
+  String get onboardingStep2Title;
+
+  /// No description provided for @interestedInGenderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Who do you want to see'**
+  String get interestedInGenderLabel;
+
+  /// No description provided for @meetableByGenderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see you'**
+  String get meetableByGenderLabel;
+
+  /// No description provided for @onboardingStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add 5 photos'**
+  String get onboardingStep3Title;
+
+  /// No description provided for @onboardingStep3Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first photo will be your main photo'**
+  String get onboardingStep3Subtitle;
+
+  /// No description provided for @mainPhotoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Main photo'**
+  String get mainPhotoLabel;
+
+  /// No description provided for @onboardingStep4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about yourself'**
+  String get onboardingStep4Title;
+
+  /// No description provided for @onboardingStep4Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This becomes visible to people who pass your quiz or reply to your message'**
+  String get onboardingStep4Subtitle;
+
+  /// No description provided for @jobLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Job / occupation'**
+  String get jobLabel;
+
+  /// No description provided for @jobPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Graphic Designer'**
+  String get jobPlaceholder;
+
+  /// No description provided for @schoolLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'School / university'**
+  String get schoolLabel;
+
+  /// No description provided for @schoolPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Boğaziçi University'**
+  String get schoolPlaceholder;
+
+  /// No description provided for @cityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get cityLabel;
+
+  /// No description provided for @cityPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Istanbul'**
+  String get cityPlaceholder;
+
+  /// No description provided for @heightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Height (cm)'**
+  String get heightLabel;
+
+  /// No description provided for @heightPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 172'**
+  String get heightPlaceholder;
+
+  /// No description provided for @relationshipGoalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship goal'**
+  String get relationshipGoalLabel;
+
+  /// No description provided for @relationshipGoalSerious.
+  ///
+  /// In en, this message translates to:
+  /// **'Serious'**
+  String get relationshipGoalSerious;
+
+  /// No description provided for @relationshipGoalCasual.
+  ///
+  /// In en, this message translates to:
+  /// **'Casual'**
+  String get relationshipGoalCasual;
+
+  /// No description provided for @relationshipGoalNotSureYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure yet'**
+  String get relationshipGoalNotSureYet;
+
+  /// No description provided for @smokingDrinkingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoking / drinking'**
+  String get smokingDrinkingLabel;
+
+  /// No description provided for @smokingDrinkingNotUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t use'**
+  String get smokingDrinkingNotUsing;
+
+  /// No description provided for @smokingDrinkingSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Socially'**
+  String get smokingDrinkingSocial;
+
+  /// No description provided for @smokingDrinkingRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regularly'**
+  String get smokingDrinkingRegular;
+
+  /// No description provided for @religionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Religion / beliefs'**
+  String get religionLabel;
+
+  /// No description provided for @religionPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get religionPlaceholder;
+
+  /// No description provided for @zodiacSignLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Zodiac sign'**
+  String get zodiacSignLabel;
+
+  /// No description provided for @zodiacAries.
+  ///
+  /// In en, this message translates to:
+  /// **'Aries'**
+  String get zodiacAries;
+
+  /// No description provided for @zodiacTaurus.
+  ///
+  /// In en, this message translates to:
+  /// **'Taurus'**
+  String get zodiacTaurus;
+
+  /// No description provided for @zodiacGemini.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini'**
+  String get zodiacGemini;
+
+  /// No description provided for @zodiacCancer.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancer'**
+  String get zodiacCancer;
+
+  /// No description provided for @zodiacLeo.
+  ///
+  /// In en, this message translates to:
+  /// **'Leo'**
+  String get zodiacLeo;
+
+  /// No description provided for @zodiacVirgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Virgo'**
+  String get zodiacVirgo;
+
+  /// No description provided for @zodiacLibra.
+  ///
+  /// In en, this message translates to:
+  /// **'Libra'**
+  String get zodiacLibra;
+
+  /// No description provided for @zodiacScorpio.
+  ///
+  /// In en, this message translates to:
+  /// **'Scorpio'**
+  String get zodiacScorpio;
+
+  /// No description provided for @zodiacSagittarius.
+  ///
+  /// In en, this message translates to:
+  /// **'Sagittarius'**
+  String get zodiacSagittarius;
+
+  /// No description provided for @zodiacCapricorn.
+  ///
+  /// In en, this message translates to:
+  /// **'Capricorn'**
+  String get zodiacCapricorn;
+
+  /// No description provided for @zodiacAquarius.
+  ///
+  /// In en, this message translates to:
+  /// **'Aquarius'**
+  String get zodiacAquarius;
+
+  /// No description provided for @zodiacPisces.
+  ///
+  /// In en, this message translates to:
+  /// **'Pisces'**
+  String get zodiacPisces;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'tr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'tr':
+      return AppLocalizationsTr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

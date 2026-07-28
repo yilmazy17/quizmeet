@@ -1,0 +1,96 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/repositories/onboarding_repository.dart';
+import 'onboarding_event.dart';
+import 'onboarding_state.dart';
+
+class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
+  OnboardingBloc(this._repository) : super(const OnboardingState()) {
+    on<OnboardingBasicInfoChanged>(_onBasicInfoChanged);
+    on<OnboardingPreferencesChanged>(_onPreferencesChanged);
+    on<OnboardingPhotoPicked>(_onPhotoPicked);
+    on<OnboardingPhotoCleared>(_onPhotoCleared);
+    on<OnboardingExtendedInfoChanged>(_onExtendedInfoChanged);
+    on<OnboardingStepBackRequested>(_onStepBack);
+    on<OnboardingStepNextRequested>(_onStepNext);
+  }
+
+  final OnboardingRepository _repository;
+
+  void _onBasicInfoChanged(OnboardingBasicInfoChanged event, Emitter<OnboardingState> emit) {
+    emit(state.copyWith(
+      draft: state.draft.copyWith(
+        fullName: event.fullName,
+        birthday: event.birthday,
+        gender: event.gender,
+      ),
+    ));
+  }
+
+  void _onPreferencesChanged(OnboardingPreferencesChanged event, Emitter<OnboardingState> emit) {
+    emit(state.copyWith(
+      draft: state.draft.copyWith(
+        interestedInGender: event.interestedInGender,
+        meetableByGender: event.meetableByGender,
+      ),
+    ));
+  }
+
+  Future<void> _onPhotoPicked(OnboardingPhotoPicked event, Emitter<OnboardingState> emit) async {
+    emit(state.copyWith(uploadingSlots: {...state.uploadingSlots, event.slotIndex}, clearActionFailure: true));
+    final result = await _repository.uploadPhoto(file: event.file, slotIndex: event.slotIndex);
+    final remainingSlots = {...state.uploadingSlots}..remove(event.slotIndex);
+    result.when(
+      ok: (url) {
+        final photos = [...state.draft.photoUrls];
+        photos[event.slotIndex] = url;
+        emit(state.copyWith(draft: state.draft.copyWith(photoUrls: photos), uploadingSlots: remainingSlots));
+      },
+      err: (failure) => emit(state.copyWith(uploadingSlots: remainingSlots, actionFailure: failure)),
+    );
+  }
+
+  void _onPhotoCleared(OnboardingPhotoCleared event, Emitter<OnboardingState> emit) {
+    final photos = [...state.draft.photoUrls];
+    photos[event.slotIndex] = null;
+    emit(state.copyWith(draft: state.draft.copyWith(photoUrls: photos)));
+  }
+
+  void _onExtendedInfoChanged(OnboardingExtendedInfoChanged event, Emitter<OnboardingState> emit) {
+    emit(state.copyWith(
+      draft: state.draft.copyWith(
+        extendedInfo: state.draft.extendedInfo.copyWith(
+          job: event.job,
+          school: event.school,
+          city: event.city,
+          height: event.height,
+          relationshipGoal: event.relationshipGoal,
+          smokingDrinking: event.smokingDrinking,
+          religion: event.religion,
+          zodiacSign: event.zodiacSign,
+        ),
+      ),
+    ));
+  }
+
+  void _onStepBack(OnboardingStepBackRequested event, Emitter<OnboardingState> emit) {
+    if (state.currentStep == 0) return;
+    emit(state.copyWith(currentStep: state.currentStep - 1));
+  }
+
+  Future<void> _onStepNext(OnboardingStepNextRequested event, Emitter<OnboardingState> emit) async {
+    if (!state.canProceedFromCurrentStep) return;
+
+    if (!state.isLastStep) {
+      emit(state.copyWith(currentStep: state.currentStep + 1, clearActionFailure: true));
+      return;
+    }
+
+    emit(state.copyWith(isSubmitting: true, clearActionFailure: true));
+    final result = await _repository.submitOnboarding(state.draft);
+    result.when(
+      ok: (_) => emit(state.copyWith(isSubmitting: false, isComplete: true)),
+      err: (failure) => emit(state.copyWith(isSubmitting: false, actionFailure: failure)),
+    );
+  }
+}
