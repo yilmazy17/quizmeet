@@ -48,7 +48,13 @@ class AppSecondaryButton extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (leading != null) ...[leading!, const SizedBox(width: 9)],
-                    Text(label, style: Theme.of(context).textTheme.labelLarge),
+                    Flexible(
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                    ),
                   ],
                 ),
         ),

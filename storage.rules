@@ -1,0 +1,29 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Profile photos: users/{uid}/photos/{0..4}.jpg (see
+    // lib/services/storage_service.dart). Anyone can read a photo's URL if
+    // they have it, since Firebase Storage download URLs already embed an
+    // unguessable token and the app itself controls when a photo's URL is
+    // ever shown to another user (per the reveal rules in
+    // QUIZMEET_PROJECT_SPEC.md §2.1/§4). Only the owning user can write or
+    // delete their own photos.
+    match /users/{userId}/photos/{photoId} {
+      allow read: if request.auth != null;
+
+      allow create, update: if request.auth != null
+                            && request.auth.uid == userId
+                            && request.resource.size < 10 * 1024 * 1024
+                            && request.resource.contentType.matches('image/.*');
+
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Deny everything else by default.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

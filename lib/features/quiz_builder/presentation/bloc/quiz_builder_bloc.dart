@@ -1,0 +1,142 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/entities/quiz_draft.dart';
+import '../../domain/repositories/quiz_builder_repository.dart';
+import 'quiz_builder_event.dart';
+import 'quiz_builder_state.dart';
+
+class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
+  QuizBuilderBloc(this._repository) : super(const QuizBuilderState()) {
+    on<QuizBuilderStarted>(_onStarted);
+    on<QuizBuilderCategoryToggled>(_onCategoryToggled);
+    on<QuizBuilderCategoryFocused>(_onCategoryFocused);
+    on<QuizBuilderSubcategoryChosen>(_onSubcategoryChosen);
+    on<QuizBuilderStepNextRequested>(_onStepNext);
+    on<QuizBuilderStepBackRequested>(_onStepBack);
+    on<QuizBuilderQuestionAdded>(_onQuestionAdded);
+    on<QuizBuilderQuestionRemoved>(_onQuestionRemoved);
+    on<QuizBuilderThresholdChanged>(_onThresholdChanged);
+    on<QuizBuilderPublishRequested>(_onPublishRequested);
+    on<QuizBuilderSeedSuggestionsRequested>(_onSeedSuggestionsRequested);
+  }
+
+  final QuizBuilderRepository _repository;
+
+  Future<void> _onStarted(QuizBuilderStarted event, Emitter<QuizBuilderState> emit) async {
+    emit(state.copyWith(isLoadingCategories: true));
+    final result = await _repository.fetchCategories();
+    result.when(
+      ok: (categories) => emit(state.copyWith(categories: categories, isLoadingCategories: false)),
+      err: (failure) => emit(state.copyWith(isLoadingCategories: false, actionFailure: failure)),
+    );
+  }
+
+  void _onCategoryToggled(QuizBuilderCategoryToggled event, Emitter<QuizBuilderState> emit) {
+    final selections = [...state.draft.categorySelections];
+    final existingIndex = selections.indexWhere((s) => s.categoryId == event.categoryId);
+    if (existingIndex >= 0) {
+      selections.removeAt(existingIndex);
+      emit(state.copyWith(
+        draft: state.draft.copyWith(categorySelections: selections),
+        focusedCategoryId: state.focusedCategoryId == event.categoryId ? null : state.focusedCategoryId,
+      ));
+      return;
+    }
+    if (selections.length >= kQuizCategoryCount) return;
+    selections.add(QuizCategorySelection(categoryId: event.categoryId));
+    emit(state.copyWith(draft: state.draft.copyWith(categorySelections: selections)));
+  }
+
+  Future<void> _onCategoryFocused(QuizBuilderCategoryFocused event, Emitter<QuizBuilderState> emit) async {
+    emit(state.copyWith(focusedCategoryId: event.categoryId));
+    if (state.subcategoriesByCategory.containsKey(event.categoryId)) return;
+
+    emit(state.copyWith(loadingSubcategoriesFor: event.categoryId));
+    final result = await _repository.fetchSubcategories(event.categoryId);
+    result.when(
+      ok: (subs) => emit(state.copyWith(
+        subcategoriesByCategory: {...state.subcategoriesByCategory, event.categoryId: subs},
+        clearLoadingSubcategoriesFor: true,
+      )),
+      err: (failure) => emit(state.copyWith(clearLoadingSubcategoriesFor: true, actionFailure: failure)),
+    );
+  }
+
+  void _onSubcategoryChosen(QuizBuilderSubcategoryChosen event, Emitter<QuizBuilderState> emit) {
+    final selections = state.draft.categorySelections.map((s) {
+      if (s.categoryId != event.categoryId) return s;
+      return event.subcategoryId == null
+          ? s.copyWith(clearSubcategory: true)
+          : s.copyWith(subcategoryId: event.subcategoryId);
+    }).toList();
+    emit(state.copyWith(draft: state.draft.copyWith(categorySelections: selections)));
+  }
+
+  void _onStepNext(QuizBuilderStepNextRequested event, Emitter<QuizBuilderState> emit) {
+    switch (state.step) {
+      case QuizBuilderStep.categorySelection:
+        if (!state.canProceedFromCategorySelection) return;
+        emit(state.copyWith(step: QuizBuilderStep.categoryList));
+      case QuizBuilderStep.categoryList:
+        if (!state.canProceedFromCategoryList) return;
+        final defaultThreshold = (state.draft.totalQuestionCount / 2).ceil().clamp(1, state.draft.totalQuestionCount);
+        emit(state.copyWith(
+          step: QuizBuilderStep.review,
+          draft: state.draft.copyWith(threshold: defaultThreshold),
+        ));
+      case QuizBuilderStep.review:
+        return;
+    }
+  }
+
+  void _onStepBack(QuizBuilderStepBackRequested event, Emitter<QuizBuilderState> emit) {
+    switch (state.step) {
+      case QuizBuilderStep.categorySelection:
+        return;
+      case QuizBuilderStep.categoryList:
+        emit(state.copyWith(step: QuizBuilderStep.categorySelection));
+      case QuizBuilderStep.review:
+        emit(state.copyWith(step: QuizBuilderStep.categoryList));
+    }
+  }
+
+  void _onQuestionAdded(QuizBuilderQuestionAdded event, Emitter<QuizBuilderState> emit) {
+    emit(state.copyWith(draft: state.draft.copyWith(questions: [...state.draft.questions, event.question])));
+  }
+
+  void _onQuestionRemoved(QuizBuilderQuestionRemoved event, Emitter<QuizBuilderState> emit) {
+    final questions = state.draft.questions.where((q) => q.localId != event.localId).toList();
+    final threshold = state.draft.threshold.clamp(1, questions.isEmpty ? 1 : questions.length);
+    emit(state.copyWith(draft: state.draft.copyWith(questions: questions, threshold: threshold)));
+  }
+
+  void _onThresholdChanged(QuizBuilderThresholdChanged event, Emitter<QuizBuilderState> emit) {
+    final clamped = event.threshold.clamp(1, state.draft.totalQuestionCount);
+    emit(state.copyWith(draft: state.draft.copyWith(threshold: clamped)));
+  }
+
+  Future<void> _onPublishRequested(QuizBuilderPublishRequested event, Emitter<QuizBuilderState> emit) async {
+    emit(state.copyWith(isPublishing: true, clearActionFailure: true));
+    final result = await _repository.publishQuiz(state.draft);
+    result.when(
+      ok: (_) => emit(state.copyWith(isPublishing: false, isComplete: true)),
+      err: (failure) => emit(state.copyWith(isPublishing: false, actionFailure: failure)),
+    );
+  }
+
+  Future<void> _onSeedSuggestionsRequested(
+    QuizBuilderSeedSuggestionsRequested event,
+    Emitter<QuizBuilderState> emit,
+  ) async {
+    emit(state.copyWith(isLoadingSeedSuggestions: true, seedSuggestions: const []));
+    final result = await _repository.fetchSeedSuggestions(
+      categoryId: event.categoryId,
+      subcategoryId: event.subcategoryId,
+      languageCode: event.languageCode,
+    );
+    result.when(
+      ok: (suggestions) => emit(state.copyWith(seedSuggestions: suggestions, isLoadingSeedSuggestions: false)),
+      err: (failure) => emit(state.copyWith(isLoadingSeedSuggestions: false, actionFailure: failure)),
+    );
+  }
+}

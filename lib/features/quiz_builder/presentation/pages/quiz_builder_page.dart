@@ -1,0 +1,161 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../app_gate_cubit.dart';
+import '../../../../core/di/injector.dart';
+import '../../../../core/theme/quizmeet_colors.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/widgets/app_primary_button.dart';
+import '../bloc/quiz_builder_bloc.dart';
+import '../bloc/quiz_builder_event.dart';
+import '../bloc/quiz_builder_state.dart';
+import '../widgets/category_list_step.dart';
+import '../widgets/category_selection_step.dart';
+import '../widgets/threshold_review_step.dart';
+
+/// `3. Quiz Oluşturma` in the design system: category selection ->
+/// category/question overview -> threshold & publish. One `QuizBuilderBloc`
+/// for the whole flow; `3.3 Soru Ekle` is a separate pushed page (see
+/// `AddQuestionPage`) sharing the same bloc instance.
+class QuizBuilderPage extends StatelessWidget {
+  const QuizBuilderPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<QuizBuilderBloc>()..add(const QuizBuilderStarted()),
+      child: const _QuizBuilderView(),
+    );
+  }
+}
+
+class _QuizBuilderView extends StatelessWidget {
+  const _QuizBuilderView();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final brand = context.quizmeetColors;
+
+    return Scaffold(
+      body: SafeArea(
+        child: BlocConsumer<QuizBuilderBloc, QuizBuilderState>(
+          listenWhen: (previous, current) =>
+              current.actionFailure != null || (current.isComplete && !previous.isComplete),
+          listener: (context, state) {
+            if (state.isComplete) {
+              context.read<AppGateCubit>().refresh();
+              return;
+            }
+            if (state.actionFailure != null) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
+            }
+          },
+          builder: (context, state) {
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          SizedBox(
+                            width: 40,
+                            child: state.step != QuizBuilderStep.categorySelection
+                                ? IconButton(
+                                    padding: EdgeInsets.zero,
+                                    onPressed: () =>
+                                        context.read<QuizBuilderBloc>().add(const QuizBuilderStepBackRequested()),
+                                    icon: const Icon(Icons.arrow_back_ios_new, size: 16),
+                                  )
+                                : null,
+                          ),
+                          Expanded(
+                            child: Text(
+                              _subtitleFor(state, l10n),
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: brand.muted),
+                            ),
+                          ),
+                          const SizedBox(width: 40),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(_titleFor(state.step, l10n), style: Theme.of(context).textTheme.headlineSmall),
+                      if (state.step == QuizBuilderStep.categoryList) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.quizBuilderStep2Subtitle,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: switch (state.step) {
+                      QuizBuilderStep.categorySelection => const CategorySelectionStep(),
+                      QuizBuilderStep.categoryList => const CategoryListStep(),
+                      QuizBuilderStep.review => const ThresholdReviewStep(),
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+                  child: _PrimaryAction(state: state),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  String _titleFor(QuizBuilderStep step, AppLocalizations l10n) => switch (step) {
+        QuizBuilderStep.categorySelection => l10n.quizBuilderStep1Title,
+        QuizBuilderStep.categoryList => l10n.quizBuilderStep2Title,
+        QuizBuilderStep.review => l10n.quizBuilderStep3Title,
+      };
+
+  String _subtitleFor(QuizBuilderState state, AppLocalizations l10n) => switch (state.step) {
+        QuizBuilderStep.categorySelection => l10n.quizBuilderSelectedCount(state.draft.categorySelections.length),
+        QuizBuilderStep.categoryList => l10n.questionsAddedCount(state.draft.totalQuestionCount),
+        QuizBuilderStep.review => l10n.totalQuestionsIndicator(state.draft.totalQuestionCount),
+      };
+}
+
+class _PrimaryAction extends StatelessWidget {
+  const _PrimaryAction({required this.state});
+
+  final QuizBuilderState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bloc = context.read<QuizBuilderBloc>();
+
+    return switch (state.step) {
+      QuizBuilderStep.categorySelection => AppPrimaryButton(
+          label: l10n.continueAction,
+          onPressed:
+              state.canProceedFromCategorySelection ? () => bloc.add(const QuizBuilderStepNextRequested()) : null,
+        ),
+      QuizBuilderStep.categoryList => AppPrimaryButton(
+          label: l10n.continueAction,
+          onPressed: state.canProceedFromCategoryList ? () => bloc.add(const QuizBuilderStepNextRequested()) : null,
+        ),
+      QuizBuilderStep.review => AppPrimaryButton(
+          label: l10n.publishQuizAction,
+          isLoading: state.isPublishing,
+          onPressed: () => bloc.add(const QuizBuilderPublishRequested()),
+        ),
+    };
+  }
+}

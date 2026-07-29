@@ -3,21 +3,21 @@ import 'package:go_router/go_router.dart';
 import 'app_gate_cubit.dart';
 import 'core/router/go_router_refresh_stream.dart';
 import 'features/auth/presentation/pages/sign_in_page.dart';
+import 'features/browse/presentation/pages/browse_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_page.dart';
+import 'features/quiz_builder/presentation/pages/quiz_builder_page.dart';
 import 'shared/presentation/pages/splash_page.dart';
-import 'shared/presentation/pages/temporary_home_page.dart';
 
 /// Central route table. Each feature contributes its routes here as it
-/// lands (quiz_builder, browse, quiz_solve, chat, profile, premium,
-/// moderation) rather than screens pushing each other directly.
+/// lands (quiz_solve, chat, profile, premium, moderation) rather than
+/// screens pushing each other directly.
 class AppRoutePaths {
   const AppRoutePaths._();
 
   static const splash = '/';
   static const signIn = '/sign-in';
   static const onboarding = '/onboarding';
-
-  /// Placeholder post-onboarding destination until browse lands.
+  static const quizSetup = '/quiz-setup';
   static const home = '/home';
 }
 
@@ -35,10 +35,13 @@ GoRouter createAppRouter(AppGateCubit appGateCubit) {
           return location == AppRoutePaths.signIn ? null : AppRoutePaths.signIn;
         case AppGateStatus.needsOnboarding:
           return location == AppRoutePaths.onboarding ? null : AppRoutePaths.onboarding;
+        case AppGateStatus.needsQuizSetup:
+          return location == AppRoutePaths.quizSetup ? null : AppRoutePaths.quizSetup;
         case AppGateStatus.ready:
           final isPublicRoute = location == AppRoutePaths.splash ||
               location == AppRoutePaths.signIn ||
-              location == AppRoutePaths.onboarding;
+              location == AppRoutePaths.onboarding ||
+              location == AppRoutePaths.quizSetup;
           return isPublicRoute ? AppRoutePaths.home : null;
       }
     },
@@ -46,7 +49,8 @@ GoRouter createAppRouter(AppGateCubit appGateCubit) {
       GoRoute(path: AppRoutePaths.splash, builder: (context, state) => const SplashPage()),
       GoRoute(path: AppRoutePaths.signIn, builder: (context, state) => const SignInPage()),
       GoRoute(path: AppRoutePaths.onboarding, builder: (context, state) => const OnboardingPage()),
-      GoRoute(path: AppRoutePaths.home, builder: (context, state) => const TemporaryHomePage()),
+      GoRoute(path: AppRoutePaths.quizSetup, builder: (context, state) => const QuizBuilderPage()),
+      GoRoute(path: AppRoutePaths.home, builder: (context, state) => const BrowsePage()),
     ],
   );
 }

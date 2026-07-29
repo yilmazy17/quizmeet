@@ -66,5 +66,41 @@
   "zodiacSagittarius": "Yay",
   "zodiacCapricorn": "Oğlak",
   "zodiacAquarius": "Kova",
-  "zodiacPisces": "Balık"
+  "zodiacPisces": "Balık",
+
+  "quizBuilderStep1Title": "5 ilgi alanı seç",
+  "quizBuilderSelectedCount": "{count} / 5 seçildi",
+  "quizBuilderPickCategoryHint": "Alt kategorileri görmek için yukarıdan bir kategori seç",
+  "quizBuilderSelectedLabel": "Seçili: {category}",
+
+  "quizBuilderStep2Title": "Sorularını ekle",
+  "quizBuilderStep2Subtitle": "Her kategoriye en az 1 soru şart — istersen bir kategoriye birden fazla soru ekleyebilirsin",
+  "questionsAddedCount": "{count} soru eklendi",
+  "addQuestionAction": "+ Ekle",
+  "noQuestionsYetWarning": "Henüz soru eklenmedi — en az 1 gerekli",
+
+  "addQuestionPageTitle": "Soru ekle",
+  "suggestAnotherQuestion": "↻ Farklı bir soru öner",
+  "writeYourOwnQuestionHint": "Henüz öneri yok — kendi sorunu yaz",
+  "questionTextLabel": "Soru",
+  "optionLabel": "Şık {number}",
+  "markCorrectAnswerHint": "Doğru cevabı işaretlemek için bir şıkka dokun",
+  "saveQuestionAction": "Soruyu Kaydet",
+  "saveAndAddAnotherAction": "Kaydet ve {category}'e başka soru ekle",
+
+  "quizBuilderStep3Title": "Geçme eşiğini belirle",
+  "quizBuilderStep3Subtitle": "Karşı taraf {total} sorudan en az bu kadarını doğru yapmalı",
+  "myQuestionsLabel": "Sorularım",
+  "totalQuestionsIndicator": "Toplam {count} soru",
+  "publishQuizAction": "Quizini Yayınla",
+  "questionCountForCategory": "{count} soru",
+  "deleteAction": "Sil",
+
+  "browsePageTitle": "Keşfet",
+  "browseEmptyTitle": "Şu an gösterecek kimse yok",
+  "browseEmptySubtitle": "Daha sonra tekrar kontrol et, ya da eşleşmelerini artırmak için quiz kategorilerini değiştir",
+  "commonInterestsCount": "{count} ortak ilgi alanı",
+  "retryAction": "Tekrar dene",
+  "quizSolveComingSoonTitle": "Quiz çözme yakında geliyor",
+  "quizSolveComingSoonMessage": "{name} adlı kullanıcının quizini yakında burada çözebileceksin."
 }

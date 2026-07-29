@@ -8,6 +8,7 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/auth_event.dart';
 import 'features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'features/quiz_builder/domain/repositories/quiz_builder_repository.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'routes.dart';
 
@@ -27,7 +28,7 @@ class _QuizmeetAppState extends State<QuizmeetApp> {
   void initState() {
     super.initState();
     _authBloc = sl<AuthBloc>()..add(const AuthStarted());
-    _appGateCubit = AppGateCubit(_authBloc, sl<OnboardingRepository>());
+    _appGateCubit = AppGateCubit(_authBloc, sl<OnboardingRepository>(), sl<QuizBuilderRepository>());
     _router = createAppRouter(_appGateCubit);
   }
 

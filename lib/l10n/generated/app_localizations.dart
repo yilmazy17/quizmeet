@@ -469,6 +469,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pisces'**
   String get zodiacPisces;
+
+  /// No description provided for @quizBuilderStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick 5 interests'**
+  String get quizBuilderStep1Title;
+
+  /// No description provided for @quizBuilderSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} / 5 selected'**
+  String quizBuilderSelectedCount(int count);
+
+  /// No description provided for @quizBuilderPickCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a category above to see its subcategories'**
+  String get quizBuilderPickCategoryHint;
+
+  /// No description provided for @quizBuilderSelectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {category}'**
+  String quizBuilderSelectedLabel(String category);
+
+  /// No description provided for @quizBuilderStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your questions'**
+  String get quizBuilderStep2Title;
+
+  /// No description provided for @quizBuilderStep2Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every category needs at least 1 question — feel free to add more than one to any category'**
+  String get quizBuilderStep2Subtitle;
+
+  /// No description provided for @questionsAddedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions added'**
+  String questionsAddedCount(int count);
+
+  /// No description provided for @addQuestionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add'**
+  String get addQuestionAction;
+
+  /// No description provided for @noQuestionsYetWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'No questions yet — at least 1 required'**
+  String get noQuestionsYetWarning;
+
+  /// No description provided for @addQuestionPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a question'**
+  String get addQuestionPageTitle;
+
+  /// No description provided for @suggestAnotherQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'↻ Suggest another question'**
+  String get suggestAnotherQuestion;
+
+  /// No description provided for @writeYourOwnQuestionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No suggestion yet — write your own question'**
+  String get writeYourOwnQuestionHint;
+
+  /// No description provided for @questionTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get questionTextLabel;
+
+  /// No description provided for @optionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Option {number}'**
+  String optionLabel(int number);
+
+  /// No description provided for @markCorrectAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an option to mark it as the correct answer'**
+  String get markCorrectAnswerHint;
+
+  /// No description provided for @saveQuestionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save question'**
+  String get saveQuestionAction;
+
+  /// No description provided for @saveAndAddAnotherAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and add another to {category}'**
+  String saveAndAddAnotherAction(String category);
+
+  /// No description provided for @quizBuilderStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your passing threshold'**
+  String get quizBuilderStep3Title;
+
+  /// No description provided for @quizBuilderStep3Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The other person needs to get at least this many out of {total} right'**
+  String quizBuilderStep3Subtitle(int total);
+
+  /// No description provided for @myQuestionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'My questions'**
+  String get myQuestionsLabel;
+
+  /// No description provided for @totalQuestionsIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {count} questions'**
+  String totalQuestionsIndicator(int count);
+
+  /// No description provided for @publishQuizAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish your quiz'**
+  String get publishQuizAction;
+
+  /// No description provided for @questionCountForCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions'**
+  String questionCountForCategory(int count);
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAction;
+
+  /// No description provided for @browsePageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get browsePageTitle;
+
+  /// No description provided for @browseEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No one to show right now'**
+  String get browseEmptyTitle;
+
+  /// No description provided for @browseEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check back later, or adjust your quiz categories to widen your matches'**
+  String get browseEmptySubtitle;
+
+  /// No description provided for @commonInterestsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} shared interests'**
+  String commonInterestsCount(int count);
+
+  /// No description provided for @retryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryAction;
+
+  /// No description provided for @quizSolveComingSoonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz solving is coming soon'**
+  String get quizSolveComingSoonTitle;
+
+  /// No description provided for @quizSolveComingSoonMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be able to solve {name}\'s quiz here shortly.'**
+  String quizSolveComingSoonMessage(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -199,4 +199,121 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get zodiacPisces => 'Balık';
+
+  @override
+  String get quizBuilderStep1Title => '5 ilgi alanı seç';
+
+  @override
+  String quizBuilderSelectedCount(int count) {
+    return '$count / 5 seçildi';
+  }
+
+  @override
+  String get quizBuilderPickCategoryHint =>
+      'Alt kategorileri görmek için yukarıdan bir kategori seç';
+
+  @override
+  String quizBuilderSelectedLabel(String category) {
+    return 'Seçili: $category';
+  }
+
+  @override
+  String get quizBuilderStep2Title => 'Sorularını ekle';
+
+  @override
+  String get quizBuilderStep2Subtitle =>
+      'Her kategoriye en az 1 soru şart — istersen bir kategoriye birden fazla soru ekleyebilirsin';
+
+  @override
+  String questionsAddedCount(int count) {
+    return '$count soru eklendi';
+  }
+
+  @override
+  String get addQuestionAction => '+ Ekle';
+
+  @override
+  String get noQuestionsYetWarning => 'Henüz soru eklenmedi — en az 1 gerekli';
+
+  @override
+  String get addQuestionPageTitle => 'Soru ekle';
+
+  @override
+  String get suggestAnotherQuestion => '↻ Farklı bir soru öner';
+
+  @override
+  String get writeYourOwnQuestionHint => 'Henüz öneri yok — kendi sorunu yaz';
+
+  @override
+  String get questionTextLabel => 'Soru';
+
+  @override
+  String optionLabel(int number) {
+    return 'Şık $number';
+  }
+
+  @override
+  String get markCorrectAnswerHint =>
+      'Doğru cevabı işaretlemek için bir şıkka dokun';
+
+  @override
+  String get saveQuestionAction => 'Soruyu Kaydet';
+
+  @override
+  String saveAndAddAnotherAction(String category) {
+    return 'Kaydet ve $category\'e başka soru ekle';
+  }
+
+  @override
+  String get quizBuilderStep3Title => 'Geçme eşiğini belirle';
+
+  @override
+  String quizBuilderStep3Subtitle(int total) {
+    return 'Karşı taraf $total sorudan en az bu kadarını doğru yapmalı';
+  }
+
+  @override
+  String get myQuestionsLabel => 'Sorularım';
+
+  @override
+  String totalQuestionsIndicator(int count) {
+    return 'Toplam $count soru';
+  }
+
+  @override
+  String get publishQuizAction => 'Quizini Yayınla';
+
+  @override
+  String questionCountForCategory(int count) {
+    return '$count soru';
+  }
+
+  @override
+  String get deleteAction => 'Sil';
+
+  @override
+  String get browsePageTitle => 'Keşfet';
+
+  @override
+  String get browseEmptyTitle => 'Şu an gösterecek kimse yok';
+
+  @override
+  String get browseEmptySubtitle =>
+      'Daha sonra tekrar kontrol et, ya da eşleşmelerini artırmak için quiz kategorilerini değiştir';
+
+  @override
+  String commonInterestsCount(int count) {
+    return '$count ortak ilgi alanı';
+  }
+
+  @override
+  String get retryAction => 'Tekrar dene';
+
+  @override
+  String get quizSolveComingSoonTitle => 'Quiz çözme yakında geliyor';
+
+  @override
+  String quizSolveComingSoonMessage(String name) {
+    return '$name adlı kullanıcının quizini yakında burada çözebileceksin.';
+  }
 }

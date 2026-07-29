@@ -13,6 +13,12 @@ import 'package:quizmeet/features/onboarding/domain/entities/onboarding_draft.da
 import 'package:quizmeet/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:quizmeet/features/onboarding/presentation/bloc/onboarding_bloc.dart';
 import 'package:quizmeet/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:quizmeet/features/quiz_builder/domain/entities/category.dart';
+import 'package:quizmeet/features/quiz_builder/domain/entities/quiz_draft.dart';
+import 'package:quizmeet/features/quiz_builder/domain/entities/seed_question_suggestion.dart';
+import 'package:quizmeet/features/quiz_builder/domain/repositories/quiz_builder_repository.dart';
+import 'package:quizmeet/features/quiz_builder/presentation/bloc/quiz_builder_bloc.dart';
+import 'package:quizmeet/features/quiz_builder/presentation/pages/quiz_builder_page.dart';
 
 class _FakeUnauthenticatedRepository implements AuthRepository {
   @override
@@ -51,8 +57,11 @@ class _FakeAuthenticatedRepository implements AuthRepository {
 }
 
 class _FakeOnboardingRepository implements OnboardingRepository {
+  final bool complete;
+  const _FakeOnboardingRepository({this.complete = false});
+
   @override
-  Future<Result<bool>> checkOnboardingComplete(String uid) async => const Ok(false);
+  Future<Result<bool>> checkOnboardingComplete(String uid) async => Ok(complete);
 
   @override
   Future<Result<void>> submitOnboarding(OnboardingDraft draft) async => const Ok(null);
@@ -62,11 +71,35 @@ class _FakeOnboardingRepository implements OnboardingRepository {
       throw UnimplementedError();
 }
 
+class _FakeQuizBuilderRepository implements QuizBuilderRepository {
+  @override
+  Future<Result<bool>> hasActiveQuiz(String uid) async => const Ok(false);
+
+  @override
+  Future<Result<List<Category>>> fetchCategories() async => const Ok([]);
+
+  @override
+  Future<Result<List<Subcategory>>> fetchSubcategories(String categoryId) async => const Ok([]);
+
+  @override
+  Future<Result<List<SeedQuestionSuggestion>>> fetchSeedSuggestions({
+    required String categoryId,
+    String? subcategoryId,
+    required String languageCode,
+  }) async =>
+      const Ok([]);
+
+  @override
+  Future<Result<String>> publishQuiz(QuizDraft draft) async => const Ok('quiz-id');
+}
+
 void main() {
   setUp(() {
     sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeUnauthenticatedRepository()));
-    sl.registerLazySingleton<OnboardingRepository>(() => _FakeOnboardingRepository());
+    sl.registerLazySingleton<OnboardingRepository>(() => const _FakeOnboardingRepository());
     sl.registerFactory<OnboardingBloc>(() => OnboardingBloc(sl<OnboardingRepository>()));
+    sl.registerLazySingleton<QuizBuilderRepository>(() => _FakeQuizBuilderRepository());
+    sl.registerFactory<QuizBuilderBloc>(() => QuizBuilderBloc(sl<QuizBuilderRepository>()));
   });
 
   tearDown(() => sl.reset());
@@ -90,5 +123,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byType(OnboardingPage), findsOneWidget);
+  });
+
+  testWidgets('Onboarded but no active quiz lands on quiz builder', (WidgetTester tester) async {
+    sl.unregister<AuthBloc>();
+    sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeAuthenticatedRepository()));
+    sl.unregister<OnboardingRepository>();
+    sl.registerLazySingleton<OnboardingRepository>(() => const _FakeOnboardingRepository(complete: true));
+
+    await tester.pumpWidget(const QuizmeetApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.byType(QuizBuilderPage), findsOneWidget);
   });
 }

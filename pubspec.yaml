@@ -46,6 +46,16 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
 
+# path_provider_foundation 2.6.0+ (pulled in transitively via image_picker's
+# macOS variant, not anything we call directly) switched to an Objective-C
+# FFI interop that needs Flutter's native-assets framework embedding, which
+# this project isn't wired up for — it crashes at runtime with
+# "Couldn't resolve native function 'DOBJC_initializeApi'". 2.5.1 is the
+# last version on the classic method-channel implementation. Remove this
+# override once native assets support is standard/verified working here.
+dependency_overrides:
+  path_provider_foundation: 2.5.1
+
 flutter:
   uses-material-design: true
   generate: true

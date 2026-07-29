@@ -199,4 +199,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zodiacPisces => 'Pisces';
+
+  @override
+  String get quizBuilderStep1Title => 'Pick 5 interests';
+
+  @override
+  String quizBuilderSelectedCount(int count) {
+    return '$count / 5 selected';
+  }
+
+  @override
+  String get quizBuilderPickCategoryHint =>
+      'Pick a category above to see its subcategories';
+
+  @override
+  String quizBuilderSelectedLabel(String category) {
+    return 'Selected: $category';
+  }
+
+  @override
+  String get quizBuilderStep2Title => 'Add your questions';
+
+  @override
+  String get quizBuilderStep2Subtitle =>
+      'Every category needs at least 1 question — feel free to add more than one to any category';
+
+  @override
+  String questionsAddedCount(int count) {
+    return '$count questions added';
+  }
+
+  @override
+  String get addQuestionAction => '+ Add';
+
+  @override
+  String get noQuestionsYetWarning => 'No questions yet — at least 1 required';
+
+  @override
+  String get addQuestionPageTitle => 'Add a question';
+
+  @override
+  String get suggestAnotherQuestion => '↻ Suggest another question';
+
+  @override
+  String get writeYourOwnQuestionHint =>
+      'No suggestion yet — write your own question';
+
+  @override
+  String get questionTextLabel => 'Question';
+
+  @override
+  String optionLabel(int number) {
+    return 'Option $number';
+  }
+
+  @override
+  String get markCorrectAnswerHint =>
+      'Tap an option to mark it as the correct answer';
+
+  @override
+  String get saveQuestionAction => 'Save question';
+
+  @override
+  String saveAndAddAnotherAction(String category) {
+    return 'Save and add another to $category';
+  }
+
+  @override
+  String get quizBuilderStep3Title => 'Set your passing threshold';
+
+  @override
+  String quizBuilderStep3Subtitle(int total) {
+    return 'The other person needs to get at least this many out of $total right';
+  }
+
+  @override
+  String get myQuestionsLabel => 'My questions';
+
+  @override
+  String totalQuestionsIndicator(int count) {
+    return 'Total $count questions';
+  }
+
+  @override
+  String get publishQuizAction => 'Publish your quiz';
+
+  @override
+  String questionCountForCategory(int count) {
+    return '$count questions';
+  }
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get browsePageTitle => 'Discover';
+
+  @override
+  String get browseEmptyTitle => 'No one to show right now';
+
+  @override
+  String get browseEmptySubtitle =>
+      'Check back later, or adjust your quiz categories to widen your matches';
+
+  @override
+  String commonInterestsCount(int count) {
+    return '$count shared interests';
+  }
+
+  @override
+  String get retryAction => 'Retry';
+
+  @override
+  String get quizSolveComingSoonTitle => 'Quiz solving is coming soon';
+
+  @override
+  String quizSolveComingSoonMessage(String name) {
+    return 'You\'ll be able to solve $name\'s quiz here shortly.';
+  }
 }

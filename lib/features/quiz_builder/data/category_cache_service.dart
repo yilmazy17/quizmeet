@@ -1,0 +1,141 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../../../services/firestore_paths.dart';
+import '../domain/entities/category.dart';
+
+/// In-memory cache over the categories/subcategories/seedQuestions taxonomy.
+/// This data is admin-seeded and changes rarely, so each collection is
+/// fetched at most once per app session: the first call does a plain
+/// one-shot read and every later call is served straight from memory. A
+/// live `snapshots()` listener is also started in the background so that if
+/// the taxonomy is edited in Firestore later, the cache picks up the change
+/// for the *next* call — without making the first, user-facing load wait on
+/// a live listener (which can hang if the client never gets a
+/// server-confirmed snapshot, e.g. flaky simulator networking).
+class CategoryCacheService {
+  CategoryCacheService({FirebaseFirestore? firestore}) : _firestore = firestore ?? FirestorePaths.instance;
+
+  final FirebaseFirestore _firestore;
+
+  List<Category>? _categories;
+  Future<List<Category>>? _categoriesLoading;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _categoriesSub;
+
+  final _subcategories = <String, List<Subcategory>>{};
+  final _subcategoriesLoading = <String, Future<List<Subcategory>>>{};
+  final _subcategoriesSubs = <String, StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>{};
+
+  final _seedQuestionDocs = <String, List<Map<String, dynamic>>>{};
+  final _seedQuestionsLoading = <String, Future<List<Map<String, dynamic>>>>{};
+  final _seedQuestionsSubs = <String, StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>{};
+
+  Future<List<Category>> categories() {
+    final cached = _categories;
+    if (cached != null) return Future.value(cached);
+    return _categoriesLoading ??= _loadCategories();
+  }
+
+  Future<List<Category>> _loadCategories() async {
+    final snapshot = await _firestore.collection(FirestorePaths.categories).get();
+    final categories = snapshot.docs.map(_categoryFromDoc).toList();
+    _categories = categories;
+    // debugPrint(
+    //   '[CategoryCache] categories: ${categories.length} doc(s) -> ${categories.map((c) => c.id).toList()}',
+    // );
+
+    _categoriesSub ??= _firestore.collection(FirestorePaths.categories).snapshots().listen((s) {
+      _categories = s.docs.map(_categoryFromDoc).toList();
+      // debugPrint(
+      //   '[CategoryCache] categories updated: ${_categories!.length} doc(s) -> ${_categories!.map((c) => c.id).toList()}',
+      // );
+    });
+
+    return categories;
+  }
+
+  Future<List<Subcategory>> subcategories(String categoryId) {
+    final cached = _subcategories[categoryId];
+    if (cached != null) return Future.value(cached);
+    return _subcategoriesLoading.putIfAbsent(categoryId, () => _loadSubcategories(categoryId));
+  }
+
+  Future<List<Subcategory>> _loadSubcategories(String categoryId) async {
+    final collection =
+        _firestore.collection(FirestorePaths.categories).doc(categoryId).collection('subcategories');
+    final snapshot = await collection.get();
+    final subcategories = snapshot.docs.map(_subcategoryFromDoc).toList();
+    _subcategories[categoryId] = subcategories;
+    // debugPrint(
+    //   '[CategoryCache] subcategories/$categoryId: ${subcategories.length} doc(s) -> '
+    //   '${subcategories.map((s) => s.id).toList()}',
+    // );
+
+    _subcategoriesSubs.putIfAbsent(
+      categoryId,
+      () => collection.snapshots().listen((s) {
+        final subs = s.docs.map(_subcategoryFromDoc).toList();
+        _subcategories[categoryId] = subs;
+        // debugPrint(
+        //   '[CategoryCache] subcategories/$categoryId updated: ${subs.length} doc(s) -> ${subs.map((s) => s.id).toList()}',
+        // );
+      }),
+    );
+
+    return subcategories;
+  }
+
+  /// Raw seed-question docs (both `_en`/`_tr` fields) for a subcategory, so
+  /// switching UI language doesn't require a second Firestore round trip.
+  Future<List<Map<String, dynamic>>> seedQuestionDocs({
+    required String categoryId,
+    required String subcategoryId,
+  }) {
+    final key = '$categoryId/$subcategoryId';
+    final cached = _seedQuestionDocs[key];
+    if (cached != null) return Future.value(cached);
+    return _seedQuestionsLoading.putIfAbsent(key, () => _loadSeedQuestionDocs(categoryId, subcategoryId, key));
+  }
+
+  Future<List<Map<String, dynamic>>> _loadSeedQuestionDocs(
+    String categoryId,
+    String subcategoryId,
+    String key,
+  ) async {
+    final collection = _firestore
+        .collection(FirestorePaths.categories)
+        .doc(categoryId)
+        .collection('subcategories')
+        .doc(subcategoryId)
+        .collection('seedQuestions')
+        .limit(10);
+    final snapshot = await collection.get();
+    final docs = snapshot.docs.map((d) => d.data()).toList();
+    _seedQuestionDocs[key] = docs;
+    // debugPrint('[CategoryCache] seedQuestions/$key: ${docs.length} doc(s)');
+
+    _seedQuestionsSubs.putIfAbsent(
+      key,
+      () => collection.snapshots().listen((s) {
+        final updated = s.docs.map((d) => d.data()).toList();
+        _seedQuestionDocs[key] = updated;
+        // debugPrint('[CategoryCache] seedQuestions/$key updated: ${updated.length} doc(s)');
+      }),
+    );
+
+    return docs;
+  }
+
+  static Category _categoryFromDoc(QueryDocumentSnapshot<Map<String, dynamic>> doc) => Category(
+        id: doc.id,
+        nameEn: doc.data()['name_en'] as String? ?? doc.id,
+        nameTr: doc.data()['name_tr'] as String? ?? doc.id,
+      );
+
+  static Subcategory _subcategoryFromDoc(QueryDocumentSnapshot<Map<String, dynamic>> doc) => Subcategory(
+        id: doc.id,
+        nameEn: doc.data()['name_en'] as String? ?? doc.id,
+        nameTr: doc.data()['name_tr'] as String? ?? doc.id,
+      );
+}

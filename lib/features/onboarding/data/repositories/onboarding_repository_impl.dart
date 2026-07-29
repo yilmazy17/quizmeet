@@ -17,7 +17,7 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
     FirebaseFirestore? firestore,
   })  : _authService = authService,
         _storageService = storageService,
-        _firestore = firestore ?? FirebaseFirestore.instance;
+        _firestore = firestore ?? FirestorePaths.instance;
 
   final AuthService _authService;
   final StorageService _storageService;

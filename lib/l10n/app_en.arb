@@ -108,5 +108,71 @@
   "zodiacSagittarius": "Sagittarius",
   "zodiacCapricorn": "Capricorn",
   "zodiacAquarius": "Aquarius",
-  "zodiacPisces": "Pisces"
+  "zodiacPisces": "Pisces",
+
+  "quizBuilderStep1Title": "Pick 5 interests",
+  "quizBuilderSelectedCount": "{count} / 5 selected",
+  "@quizBuilderSelectedCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "quizBuilderPickCategoryHint": "Pick a category above to see its subcategories",
+  "quizBuilderSelectedLabel": "Selected: {category}",
+  "@quizBuilderSelectedLabel": {
+    "placeholders": {"category": {"type": "String"}}
+  },
+
+  "quizBuilderStep2Title": "Add your questions",
+  "quizBuilderStep2Subtitle": "Every category needs at least 1 question — feel free to add more than one to any category",
+  "questionsAddedCount": "{count} questions added",
+  "@questionsAddedCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "addQuestionAction": "+ Add",
+  "noQuestionsYetWarning": "No questions yet — at least 1 required",
+
+  "addQuestionPageTitle": "Add a question",
+  "suggestAnotherQuestion": "↻ Suggest another question",
+  "writeYourOwnQuestionHint": "No suggestion yet — write your own question",
+  "questionTextLabel": "Question",
+  "optionLabel": "Option {number}",
+  "@optionLabel": {
+    "placeholders": {"number": {"type": "int"}}
+  },
+  "markCorrectAnswerHint": "Tap an option to mark it as the correct answer",
+  "saveQuestionAction": "Save question",
+  "saveAndAddAnotherAction": "Save and add another to {category}",
+  "@saveAndAddAnotherAction": {
+    "placeholders": {"category": {"type": "String"}}
+  },
+
+  "quizBuilderStep3Title": "Set your passing threshold",
+  "quizBuilderStep3Subtitle": "The other person needs to get at least this many out of {total} right",
+  "@quizBuilderStep3Subtitle": {
+    "placeholders": {"total": {"type": "int"}}
+  },
+  "myQuestionsLabel": "My questions",
+  "totalQuestionsIndicator": "Total {count} questions",
+  "@totalQuestionsIndicator": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "publishQuizAction": "Publish your quiz",
+  "questionCountForCategory": "{count} questions",
+  "@questionCountForCategory": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "deleteAction": "Delete",
+
+  "browsePageTitle": "Discover",
+  "browseEmptyTitle": "No one to show right now",
+  "browseEmptySubtitle": "Check back later, or adjust your quiz categories to widen your matches",
+  "commonInterestsCount": "{count} shared interests",
+  "@commonInterestsCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "retryAction": "Retry",
+  "quizSolveComingSoonTitle": "Quiz solving is coming soon",
+  "quizSolveComingSoonMessage": "You'll be able to solve {name}'s quiz here shortly.",
+  "@quizSolveComingSoonMessage": {
+    "placeholders": {"name": {"type": "String"}}
+  }
 }

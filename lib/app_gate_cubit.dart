@@ -7,8 +7,9 @@ import 'features/auth/domain/entities/app_user.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/auth_state.dart' as auth;
 import 'features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'features/quiz_builder/domain/repositories/quiz_builder_repository.dart';
 
-enum AppGateStatus { bootstrapping, needsSignIn, needsOnboarding, ready }
+enum AppGateStatus { bootstrapping, needsSignIn, needsOnboarding, needsQuizSetup, ready }
 
 class AppGateState extends Equatable {
   const AppGateState({this.status = AppGateStatus.bootstrapping, this.user});
@@ -21,22 +22,25 @@ class AppGateState extends Equatable {
 }
 
 /// App-composition-root cubit: combines [AuthBloc] (is anyone signed in?)
-/// with [OnboardingRepository] (have they finished onboarding?) into a
-/// single, router-friendly gate state. Kept out of both features — auth
-/// shouldn't know about onboarding and vice versa — this is the one place
-/// allowed to depend on both, the same way `routes.dart` is.
+/// with [OnboardingRepository] (finished onboarding?) and
+/// [QuizBuilderRepository] (published a quiz yet?) into a single,
+/// router-friendly gate state. Kept out of all three features — none of
+/// them should know about each other — this is the one place allowed to
+/// depend on all three, the same way `routes.dart` is.
 class AppGateCubit extends Cubit<AppGateState> {
-  AppGateCubit(this._authBloc, this._onboardingRepository) : super(const AppGateState()) {
+  AppGateCubit(this._authBloc, this._onboardingRepository, this._quizBuilderRepository)
+      : super(const AppGateState()) {
     _authSubscription = _authBloc.stream.listen(_handleAuthState);
     _handleAuthState(_authBloc.state);
   }
 
   final AuthBloc _authBloc;
   final OnboardingRepository _onboardingRepository;
+  final QuizBuilderRepository _quizBuilderRepository;
   StreamSubscription<auth.AuthState>? _authSubscription;
 
-  /// Re-checks onboarding status for the current user. Call after
-  /// onboarding submits successfully so the router re-evaluates.
+  /// Re-checks onboarding/quiz status for the current user. Call after
+  /// onboarding or quiz publishing succeeds so the router re-evaluates.
   Future<void> refresh() => _handleAuthState(_authBloc.state);
 
   Future<void> _handleAuthState(auth.AuthState authState) async {
@@ -49,16 +53,23 @@ class AppGateCubit extends Cubit<AppGateState> {
         return;
       case auth.AuthStatus.authenticated:
         final user = authState.user!;
-        final result = await _onboardingRepository.checkOnboardingComplete(user.uid);
-        result.when(
-          ok: (complete) => emit(AppGateState(
-            status: complete ? AppGateStatus.ready : AppGateStatus.needsOnboarding,
+        final onboardingResult = await _onboardingRepository.checkOnboardingComplete(user.uid);
+        final onboardingComplete = onboardingResult.when(ok: (complete) => complete, err: (_) => false);
+        if (!onboardingComplete) {
+          emit(AppGateState(status: AppGateStatus.needsOnboarding, user: user));
+          return;
+        }
+
+        final quizResult = await _quizBuilderRepository.hasActiveQuiz(user.uid);
+        emit(quizResult.when(
+          ok: (hasQuiz) => AppGateState(
+            status: hasQuiz ? AppGateStatus.ready : AppGateStatus.needsQuizSetup,
             user: user,
-          )),
-          // Fail open to onboarding rather than stranding the user on a
+          ),
+          // Fail open to quiz setup rather than stranding the user on a
           // blank/broken "ready" screen if the status check itself failed.
-          err: (_) => emit(AppGateState(status: AppGateStatus.needsOnboarding, user: user)),
-        );
+          err: (_) => AppGateState(status: AppGateStatus.needsQuizSetup, user: user),
+        ));
     }
   }
 
