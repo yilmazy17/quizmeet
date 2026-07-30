@@ -10,6 +10,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     on<OnboardingPreferencesChanged>(_onPreferencesChanged);
     on<OnboardingPhotoPicked>(_onPhotoPicked);
     on<OnboardingPhotoCleared>(_onPhotoCleared);
+    on<OnboardingPhotosReordered>(_onPhotosReordered);
     on<OnboardingExtendedInfoChanged>(_onExtendedInfoChanged);
     on<OnboardingStepBackRequested>(_onStepBack);
     on<OnboardingStepNextRequested>(_onStepNext);
@@ -53,6 +54,15 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
   void _onPhotoCleared(OnboardingPhotoCleared event, Emitter<OnboardingState> emit) {
     final photos = [...state.draft.photoUrls];
     photos[event.slotIndex] = null;
+    emit(state.copyWith(draft: state.draft.copyWith(photoUrls: photos)));
+  }
+
+  void _onPhotosReordered(OnboardingPhotosReordered event, Emitter<OnboardingState> emit) {
+    if (event.fromIndex == event.toIndex) return;
+    final photos = [...state.draft.photoUrls];
+    final moved = photos[event.fromIndex];
+    photos[event.fromIndex] = photos[event.toIndex];
+    photos[event.toIndex] = moved;
     emit(state.copyWith(draft: state.draft.copyWith(photoUrls: photos)));
   }
 

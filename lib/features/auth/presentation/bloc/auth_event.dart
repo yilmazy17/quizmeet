@@ -23,14 +23,6 @@ class AuthUserChanged extends AuthEvent {
   List<Object?> get props => [user];
 }
 
-class AuthGoogleSignInRequested extends AuthEvent {
-  const AuthGoogleSignInRequested();
-}
-
-class AuthAppleSignInRequested extends AuthEvent {
-  const AuthAppleSignInRequested();
-}
-
 class AuthSignOutRequested extends AuthEvent {
   const AuthSignOutRequested();
 }

@@ -62,8 +62,8 @@ class QuizmeetLogo extends StatelessWidget {
           text: TextSpan(
             style: Theme.of(context).textTheme.headlineMedium,
             children: [
-              TextSpan(text: 'Quiz', style: TextStyle(color: colorScheme.primary)),
-              TextSpan(text: 'meet', style: TextStyle(color: colorScheme.secondary)),
+              TextSpan(text: 'Trivia', style: TextStyle(color: colorScheme.primary)),
+              TextSpan(text: 'Meet', style: TextStyle(color: colorScheme.secondary)),
             ],
           ),
         ),

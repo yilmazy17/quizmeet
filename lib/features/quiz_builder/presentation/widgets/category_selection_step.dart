@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
+import '../../../../shared/widgets/step_progress_bar.dart';
+import '../../domain/entities/category.dart';
 import '../../domain/entities/quiz_draft.dart';
 import '../bloc/quiz_builder_bloc.dart';
 import '../bloc/quiz_builder_event.dart';
@@ -23,45 +27,35 @@ class CategorySelectionStep extends StatelessWidget {
       return const AppLoadingIndicator();
     }
 
-    final selectedIds = state.draft.categorySelections.map((s) => s.categoryId).toSet();
-    final focusedId = state.focusedCategoryId;
-    QuizCategorySelection? focusedSelection;
-    if (focusedId != null) {
-      for (final selection in state.draft.categorySelections) {
-        if (selection.categoryId == focusedId) {
-          focusedSelection = selection;
-          break;
-        }
-      }
-    }
+    final selections = state.draft.categorySelections;
+    final selectedIds = selections.map((s) => s.categoryId).toSet();
+    final availableCategories = state.categories.where((c) => !selectedIds.contains(c.id)).toList();
+    final canAddMore = selections.length < kQuizCategoryCount;
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: SingleChildScrollView(
-            child: Wrap(
-              spacing: 7,
-              runSpacing: 7,
-              children: state.categories.map((category) {
-                final selected = selectedIds.contains(category.id);
-                return AppChip(
-                  label: category.localizedName(locale),
-                  selected: selected,
-                  onTap: () {
-                    final bloc = context.read<QuizBuilderBloc>();
-                    bloc.add(QuizBuilderCategoryToggled(category.id));
-                    if (!selected) {
-                      bloc.add(QuizBuilderCategoryFocused(category.id));
-                    }
-                  },
-                );
-              }).toList(),
-            ),
+        StepProgressBar(current: selections.length, total: kQuizCategoryCount),
+        const SizedBox(height: 18),
+        if (canAddMore)
+          DropdownButtonFormField<String>(
+            key: ValueKey(selections.length),
+            initialValue: null,
+            isExpanded: true,
+            hint: Text(l10n.quizBuilderCategoryDropdownHint),
+            items: availableCategories
+                .map((c) => DropdownMenuItem(value: c.id, child: Text(c.localizedName(locale))))
+                .toList(),
+            onChanged: (categoryId) {
+              if (categoryId == null) return;
+              final bloc = context.read<QuizBuilderBloc>();
+              bloc.add(QuizBuilderCategoryToggled(categoryId));
+              bloc.add(QuizBuilderCategoryFocused(categoryId));
+            },
           ),
-        ),
-        const Divider(height: 24),
+        const SizedBox(height: 16),
         Expanded(
-          child: focusedSelection == null
+          child: selections.isEmpty
               ? Center(
                   child: Text(
                     l10n.quizBuilderPickCategoryHint,
@@ -69,43 +63,138 @@ class CategorySelectionStep extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
                   ),
                 )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.quizBuilderSelectedLabel(
-                        state.categories.firstWhere((c) => c.id == focusedSelection!.categoryId).localizedName(locale),
-                      ),
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(color: brand.muted),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: state.loadingSubcategoriesFor == focusedId
-                          ? const AppLoadingIndicator()
-                          : SingleChildScrollView(
-                              child: Wrap(
-                                spacing: 7,
-                                runSpacing: 7,
-                                children: (state.subcategoriesByCategory[focusedId] ?? []).map((sub) {
-                                  final selected = focusedSelection!.subcategoryId == sub.id;
-                                  return AppChip(
-                                    label: sub.localizedName(locale),
-                                    selected: selected,
-                                    onTap: () => context.read<QuizBuilderBloc>().add(
-                                          QuizBuilderSubcategoryChosen(
-                                            categoryId: focusedId!,
-                                            subcategoryId: selected ? null : sub.id,
-                                          ),
-                                        ),
-                                  );
-                                }).toList(),
-                              ),
-                            ),
-                    ),
-                  ],
+              : ListView.separated(
+                  itemCount: selections.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final selection = selections[index];
+                    Category? category;
+                    for (final candidate in state.categories) {
+                      if (candidate.id == selection.categoryId) {
+                        category = candidate;
+                        break;
+                      }
+                    }
+                    if (category == null) return const SizedBox.shrink();
+                    return _CategoryCard(
+                      category: category,
+                      selection: selection,
+                      expanded: state.focusedCategoryId == selection.categoryId,
+                      locale: locale,
+                    );
+                  },
                 ),
         ),
       ],
+    );
+  }
+}
+
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.category,
+    required this.selection,
+    required this.expanded,
+    required this.locale,
+  });
+
+  final Category category;
+  final QuizCategorySelection selection;
+  final bool expanded;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final brand = context.quizmeetColors;
+    final colorScheme = Theme.of(context).colorScheme;
+    final state = context.watch<QuizBuilderBloc>().state;
+    final subcategories = state.subcategoriesByCategory[category.id] ?? const [];
+    final loadingSubcategories = state.loadingSubcategoriesFor == category.id;
+
+    return AppCard(
+      borderRadius: AppRadii.listRow,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(category.localizedName(locale), style: Theme.of(context).textTheme.titleMedium),
+              ),
+              const SizedBox(width: 8),
+              Material(
+                color: Colors.transparent,
+                borderRadius: AppRadii.pill,
+                child: InkWell(
+                  borderRadius: AppRadii.pill,
+                  onTap: () => context.read<QuizBuilderBloc>().add(QuizBuilderCategoryFocused(category.id)),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    decoration: BoxDecoration(gradient: brand.gradient, borderRadius: AppRadii.pill),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n.quizBuilderDetailAction,
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelSmall
+                              ?.copyWith(color: brand.onGradient, fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(width: 3),
+                        Icon(
+                          expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                          size: 15,
+                          color: brand.onGradient,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Material(
+                color: colorScheme.error.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => context.read<QuizBuilderBloc>().add(QuizBuilderCategoryToggled(category.id)),
+                  child: SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: Icon(Icons.delete_outline, size: 16, color: colorScheme.error),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (expanded) ...[
+            const SizedBox(height: 10),
+            Divider(height: 1, color: brand.border),
+            const SizedBox(height: 10),
+            loadingSubcategories
+                ? const AppLoadingIndicator()
+                : Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: subcategories.map((sub) {
+                      final subSelected = selection.subcategoryId == sub.id;
+                      return AppChip(
+                        label: sub.localizedName(locale),
+                        selected: subSelected,
+                        onTap: () => context.read<QuizBuilderBloc>().add(
+                              QuizBuilderSubcategoryChosen(
+                                categoryId: category.id,
+                                subcategoryId: subSelected ? null : sub.id,
+                              ),
+                            ),
+                      );
+                    }).toList(),
+                  ),
+          ],
+        ],
+      ),
     );
   }
 }

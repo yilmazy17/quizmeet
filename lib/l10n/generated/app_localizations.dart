@@ -146,6 +146,156 @@ abstract class AppLocalizations {
   /// **'By continuing, you agree to our Terms of Use.'**
   String get authTermsNote;
 
+  /// No description provided for @landingCreateAccountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get landingCreateAccountAction;
+
+  /// No description provided for @landingSignInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get landingSignInAction;
+
+  /// No description provided for @phoneNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phoneNumberLabel;
+
+  /// No description provided for @sendCodeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCodeAction;
+
+  /// No description provided for @otpCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get otpCodeLabel;
+
+  /// No description provided for @verifyCodeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verifyCodeAction;
+
+  /// No description provided for @resendCodeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get resendCodeAction;
+
+  /// No description provided for @continueWithPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with phone number'**
+  String get continueWithPhoneNumber;
+
+  /// No description provided for @linkAccountsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link your account'**
+  String get linkAccountsTitle;
+
+  /// No description provided for @linkAccountsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — add a faster way to sign in later.'**
+  String get linkAccountsSubtitle;
+
+  /// No description provided for @linkWithGoogleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Link with Google'**
+  String get linkWithGoogleAction;
+
+  /// No description provided for @linkWithAppleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Link with Apple'**
+  String get linkWithAppleAction;
+
+  /// No description provided for @linkedWithGoogleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked with Google'**
+  String get linkedWithGoogleAction;
+
+  /// No description provided for @linkedWithAppleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked with Apple'**
+  String get linkedWithAppleAction;
+
+  /// No description provided for @phoneAccountExistsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an account with this number. Try signing in instead.'**
+  String get phoneAccountExistsMessage;
+
+  /// No description provided for @orphanOAuthAccountMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This account isn\'t linked to any TriviaMeet account. Please sign in with your phone number.'**
+  String get orphanOAuthAccountMessage;
+
+  /// No description provided for @credentialAlreadyLinkedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is already linked to another account.'**
+  String get credentialAlreadyLinkedMessage;
+
+  /// No description provided for @accountNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No account found'**
+  String get accountNotFoundTitle;
+
+  /// No description provided for @accountNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find an account for this number. Would you like to create one?'**
+  String get accountNotFoundMessage;
+
+  /// No description provided for @yesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yesAction;
+
+  /// No description provided for @noAction.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get noAction;
+
+  /// No description provided for @invalidVerificationCodeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t correct. Please try again.'**
+  String get invalidVerificationCodeMessage;
+
+  /// No description provided for @sessionExpiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Please request a new one.'**
+  String get sessionExpiredMessage;
+
+  /// No description provided for @tooManyRequestsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please try again later.'**
+  String get tooManyRequestsMessage;
+
+  /// No description provided for @invalidPhoneNumberMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid phone number.'**
+  String get invalidPhoneNumberMessage;
+
   /// Sign out button label.
   ///
   /// In en, this message translates to:
@@ -485,8 +635,20 @@ abstract class AppLocalizations {
   /// No description provided for @quizBuilderPickCategoryHint.
   ///
   /// In en, this message translates to:
-  /// **'Pick a category above to see its subcategories'**
+  /// **'Use the menu above to add a category'**
   String get quizBuilderPickCategoryHint;
+
+  /// No description provided for @quizBuilderCategoryDropdownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select...'**
+  String get quizBuilderCategoryDropdownHint;
+
+  /// No description provided for @quizBuilderDetailAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get quizBuilderDetailAction;
 
   /// No description provided for @quizBuilderSelectedLabel.
   ///
@@ -655,6 +817,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'ll be able to solve {name}\'s quiz here shortly.'**
   String quizSolveComingSoonMessage(String name);
+
+  /// No description provided for @locationPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are you?'**
+  String get locationPickerTitle;
+
+  /// No description provided for @locationSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a place...'**
+  String get locationSearchHint;
+
+  /// No description provided for @useCurrentLocationAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Use current location'**
+  String get useCurrentLocationAction;
+
+  /// No description provided for @confirmLocationAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm location'**
+  String get confirmLocationAction;
+
+  /// No description provided for @resolvingLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location...'**
+  String get resolvingLocationLabel;
+
+  /// No description provided for @locationPermissionDeniedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is needed for this. Please allow it in your device settings.'**
+  String get locationPermissionDeniedMessage;
+
+  /// No description provided for @locationServicesDisabledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are turned off on this device.'**
+  String get locationServicesDisabledMessage;
 }
 
 class _AppLocalizationsDelegate

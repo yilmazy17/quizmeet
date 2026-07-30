@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/router/fade_page_route.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -84,7 +85,7 @@ class ThresholdReviewStep extends StatelessWidget {
             child: AppCard(
               borderRadius: AppRadii.listRow,
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
+                FadePageRoute(
                   builder: (_) => BlocProvider.value(
                     value: bloc,
                     child: CategoryQuestionsReviewPage(

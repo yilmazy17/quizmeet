@@ -1,4 +1,4 @@
-package com.example.quizmeet
+package com.softrick.quizmeet
 
 import io.flutter.embedding.android.FlutterActivity
 

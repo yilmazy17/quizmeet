@@ -51,21 +51,20 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyD3vUvoQKVg6NJ9blTCobEbAJWdXR5WQhE',
-    appId: '1:35793494495:android:fa753f74e1a4d67101246a',
+    appId: '1:35793494495:android:7e55818f5b764c7801246a',
     messagingSenderId: '35793494495',
     projectId: 'quizmeet-prod-21429',
     databaseURL: 'https://quizmeet-prod-21429-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'quizmeet-prod-21429.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCK_pQFJcThmHCmwc9Pe_cVhkb0t2Wx4aM',
-    appId: '1:35793494495:ios:b603c7905d40e62101246a',
+    appId: '1:35793494495:ios:19ba3025a1398b3f01246a',
     messagingSenderId: '35793494495',
     projectId: 'quizmeet-prod-21429',
     databaseURL: 'https://quizmeet-prod-21429-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'quizmeet-prod-21429.firebasestorage.app',
-    iosClientId: '35793494495-bdn79sfkdc7b042k3408fs1i7gvt75d0.apps.googleusercontent.com',
-    iosBundleId: 'com.example.quizmeet',
+    iosClientId: '35793494495-t9790jc0kg9od7m70lmjfkpusme9thbe.apps.googleusercontent.com',
+    iosBundleId: 'com.softrick.quizmeet',
   );
 }

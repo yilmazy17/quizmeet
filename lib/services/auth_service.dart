@@ -27,16 +27,23 @@ class AuthService {
     _googleSignInInitialized = true;
   }
 
-  Future<fb_auth.User> signInWithGoogle() async {
+  /// Triggers the native Google account picker and returns a credential —
+  /// does not sign in with it. Split out from the old `signInWithGoogle` so
+  /// callers can choose between [signInWithCredential] (fresh sign-in,
+  /// checks `isNewUser`) and [linkWithCredential] (attach to the currently
+  /// signed-in phone account) without duplicating the picker flow.
+  Future<fb_auth.AuthCredential> getGoogleCredential() async {
     await _ensureGoogleSignInInitialized();
     final account = await GoogleSignIn.instance.authenticate();
     final idToken = account.authentication.idToken;
-    final credential = fb_auth.GoogleAuthProvider.credential(idToken: idToken);
-    final userCredential = await _firebaseAuth.signInWithCredential(credential);
-    return userCredential.user!;
+    return fb_auth.GoogleAuthProvider.credential(idToken: idToken);
   }
 
-  Future<fb_auth.User> signInWithApple() async {
+  /// Triggers the native Apple sign-in sheet and returns a credential plus
+  /// whatever display name Apple provided (only ever returned on a user's
+  /// very first authorization) — applying that name is the caller's job,
+  /// once it knows whether it just signed in or linked.
+  Future<(fb_auth.AuthCredential credential, String? displayName)> getAppleCredential() async {
     final rawNonce = _generateNonce();
     final hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
 
@@ -52,19 +59,46 @@ class AuthService {
       idToken: appleCredential.identityToken,
       rawNonce: rawNonce,
     );
-    final userCredential = await _firebaseAuth.signInWithCredential(oauthCredential);
-    final user = userCredential.user!;
-
-    // Apple only ever returns the user's name on their very first
-    // authorization and Firebase doesn't persist it automatically.
     final fullName = [appleCredential.givenName, appleCredential.familyName]
         .whereType<String>()
         .join(' ')
         .trim();
-    if (fullName.isNotEmpty && (user.displayName == null || user.displayName!.isEmpty)) {
-      await user.updateDisplayName(fullName);
+    return (oauthCredential, fullName.isEmpty ? null : fullName);
+  }
+
+  Future<fb_auth.UserCredential> signInWithCredential(fb_auth.AuthCredential credential) {
+    return _firebaseAuth.signInWithCredential(credential);
+  }
+
+  Future<fb_auth.UserCredential> linkWithCredential(fb_auth.AuthCredential credential) {
+    return _firebaseAuth.currentUser!.linkWithCredential(credential);
+  }
+
+  /// Refreshes the current user's cached data (display name, `providerData`,
+  /// etc.) from the server — needed after `linkWithCredential`, since the
+  /// `UserCredential.user` it returns doesn't reliably reflect the
+  /// newly-linked provider in `providerData` without this.
+  Future<void> reloadCurrentUser() async {
+    await _firebaseAuth.currentUser?.reload();
+  }
+
+  /// Applies a display name to the current user if they don't already have
+  /// one — used after Apple sign-in/linking, since Apple only ever hands
+  /// back the user's name on their very first authorization.
+  Future<void> applyDisplayNameIfMissing(String? displayName) async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null || displayName == null || displayName.isEmpty) return;
+    if (user.displayName == null || user.displayName!.isEmpty) {
+      await user.updateDisplayName(displayName);
     }
-    return user;
+  }
+
+  /// Deletes the current Firebase user — used to clean up an orphan account
+  /// Firebase auto-creates when `signInWithCredential`/phone verification
+  /// turns out not to correspond to any intended account (see
+  /// `auth-flow-spec.md`'s `isNewUser` handling).
+  Future<void> deleteCurrentUser() async {
+    await _firebaseAuth.currentUser?.delete();
   }
 
   Future<void> signOut() async {

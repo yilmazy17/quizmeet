@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/error/failure.dart';
+import '../../../../core/error/friendly_error.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../services/auth_service.dart';
 import '../../../../services/firestore_paths.dart';
@@ -30,8 +31,8 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
     try {
       final url = await _storageService.uploadUserPhoto(uid: _uid, slotIndex: slotIndex, file: file);
       return Ok(url);
-    } catch (_) {
-      return const Err(UnknownFailure('photo-upload-failed'));
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'photo-upload-failed'));
     }
   }
 
@@ -70,10 +71,12 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
         'onboardingComplete': true,
       }, SetOptions(merge: true));
       return const Ok(null);
-    } on FirebaseException catch (e) {
-      return Err(UnknownFailure(e.message ?? e.code));
-    } catch (_) {
-      return const Err(UnknownFailure('onboarding-submit-failed'));
+    } on FirebaseException catch (e, st) {
+      return Err(
+        FriendlyError.from(e, st, context: 'onboarding-submit', fallback: UnknownFailure(e.message ?? e.code)),
+      );
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'onboarding-submit-failed'));
     }
   }
 
@@ -82,10 +85,12 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
     try {
       final snapshot = await FirestorePaths.userDoc(_firestore, uid).get();
       return Ok(snapshot.data()?['onboardingComplete'] == true);
-    } on FirebaseException catch (e) {
-      return Err(UnknownFailure(e.message ?? e.code));
-    } catch (_) {
-      return const Err(UnknownFailure('onboarding-status-check-failed'));
+    } on FirebaseException catch (e, st) {
+      return Err(
+        FriendlyError.from(e, st, context: 'onboarding-status-check', fallback: UnknownFailure(e.message ?? e.code)),
+      );
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'onboarding-status-check-failed'));
     }
   }
 

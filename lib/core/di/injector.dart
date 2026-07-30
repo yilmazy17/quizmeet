@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../features/auth/auth_injector.dart';
 import '../../features/browse/browse_injector.dart';
+import '../../features/location/location_injector.dart';
 import '../../features/onboarding/onboarding_injector.dart';
 import '../../features/quiz_builder/quiz_builder_injector.dart';
 
@@ -14,6 +15,7 @@ final GetIt sl = GetIt.instance;
 Future<void> setupInjector() async {
   await setupAuthInjector();
   await setupBrowseInjector();
+  await setupLocationInjector();
   await setupOnboardingInjector();
   await setupQuizBuilderInjector();
 }

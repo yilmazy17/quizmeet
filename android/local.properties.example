@@ -1,0 +1,3 @@
+# Copy the relevant lines into android/local.properties (gitignored) — that
+# file already holds sdk.dir/flutter.sdk locally and isn't committed.
+mapsApiKey=YOUR_API_KEY_HERE

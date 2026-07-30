@@ -8,9 +8,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:35793494495:android:fa753f74e1a4d67101246a",
+        "mobilesdk_app_id": "1:35793494495:android:7e55818f5b764c7801246a",
         "android_client_info": {
-          "package_name": "com.example.quizmeet"
+          "package_name": "com.softrick.quizmeet"
         }
       },
       "oauth_client": [
@@ -30,6 +30,13 @@
             {
               "client_id": "35793494495-ioe5i3c9ip41jkcjhnq0uc0i10mkcph5.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "35793494495-bdn79sfkdc7b042k3408fs1i7gvt75d0.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.quizmeet"
+              }
             }
           ]
         }

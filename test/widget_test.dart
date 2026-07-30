@@ -2,23 +2,28 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:quizmeet/app.dart';
-import 'package:quizmeet/core/di/injector.dart';
-import 'package:quizmeet/core/utils/result.dart';
-import 'package:quizmeet/features/auth/domain/entities/app_user.dart';
-import 'package:quizmeet/features/auth/domain/repositories/auth_repository.dart';
-import 'package:quizmeet/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:quizmeet/features/auth/presentation/pages/sign_in_page.dart';
-import 'package:quizmeet/features/onboarding/domain/entities/onboarding_draft.dart';
-import 'package:quizmeet/features/onboarding/domain/repositories/onboarding_repository.dart';
-import 'package:quizmeet/features/onboarding/presentation/bloc/onboarding_bloc.dart';
-import 'package:quizmeet/features/onboarding/presentation/pages/onboarding_page.dart';
-import 'package:quizmeet/features/quiz_builder/domain/entities/category.dart';
-import 'package:quizmeet/features/quiz_builder/domain/entities/quiz_draft.dart';
-import 'package:quizmeet/features/quiz_builder/domain/entities/seed_question_suggestion.dart';
-import 'package:quizmeet/features/quiz_builder/domain/repositories/quiz_builder_repository.dart';
-import 'package:quizmeet/features/quiz_builder/presentation/bloc/quiz_builder_bloc.dart';
-import 'package:quizmeet/features/quiz_builder/presentation/pages/quiz_builder_page.dart';
+import 'package:triviameet/app.dart';
+import 'package:triviameet/core/di/injector.dart';
+import 'package:triviameet/core/utils/result.dart';
+import 'package:triviameet/features/auth/domain/entities/app_user.dart';
+import 'package:triviameet/features/auth/domain/repositories/auth_repository.dart';
+import 'package:triviameet/features/auth/domain/entities/phone_verification_outcome.dart';
+import 'package:triviameet/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:triviameet/features/auth/presentation/bloc/auth_flow_bloc.dart';
+import 'package:triviameet/features/auth/presentation/pages/auth_flow_page.dart';
+import 'package:triviameet/features/location/domain/entities/picked_location.dart';
+import 'package:triviameet/features/location/domain/entities/place_suggestion.dart';
+import 'package:triviameet/features/location/domain/repositories/location_repository.dart';
+import 'package:triviameet/features/onboarding/domain/entities/onboarding_draft.dart';
+import 'package:triviameet/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:triviameet/features/onboarding/presentation/bloc/onboarding_bloc.dart';
+import 'package:triviameet/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:triviameet/features/quiz_builder/domain/entities/category.dart';
+import 'package:triviameet/features/quiz_builder/domain/entities/quiz_draft.dart';
+import 'package:triviameet/features/quiz_builder/domain/entities/seed_question_suggestion.dart';
+import 'package:triviameet/features/quiz_builder/domain/repositories/quiz_builder_repository.dart';
+import 'package:triviameet/features/quiz_builder/presentation/bloc/quiz_builder_bloc.dart';
+import 'package:triviameet/features/quiz_builder/presentation/pages/quiz_builder_page.dart';
 
 class _FakeUnauthenticatedRepository implements AuthRepository {
   @override
@@ -34,7 +39,31 @@ class _FakeUnauthenticatedRepository implements AuthRepository {
   Future<Result<AppUser>> signInWithApple() async => throw UnimplementedError();
 
   @override
+  Future<Result<AppUser>> linkGoogleToCurrentUser() async => throw UnimplementedError();
+
+  @override
+  Future<Result<AppUser>> linkAppleToCurrentUser() async => throw UnimplementedError();
+
+  @override
+  Future<Result<void>> sendPhoneCode(String phoneNumber) async => throw UnimplementedError();
+
+  @override
+  Future<Result<PhoneVerificationOutcome>> verifyPhoneCode(String smsCode) async => throw UnimplementedError();
+
+  @override
+  Future<Result<PhoneVerificationOutcome>> retryHeldPhoneCredential() async => throw UnimplementedError();
+
+  @override
+  void discardHeldPhoneCredential() {}
+
+  @override
+  void confirmPhoneSignIn() {}
+
+  @override
   Future<Result<void>> signOut() async => const Ok(null);
+
+  @override
+  Future<bool> validateSession() async => true;
 }
 
 const _fakeUser = AppUser(uid: 'test-uid', provider: AuthProviderType.google);
@@ -53,7 +82,31 @@ class _FakeAuthenticatedRepository implements AuthRepository {
   Future<Result<AppUser>> signInWithApple() async => throw UnimplementedError();
 
   @override
+  Future<Result<AppUser>> linkGoogleToCurrentUser() async => throw UnimplementedError();
+
+  @override
+  Future<Result<AppUser>> linkAppleToCurrentUser() async => throw UnimplementedError();
+
+  @override
+  Future<Result<void>> sendPhoneCode(String phoneNumber) async => throw UnimplementedError();
+
+  @override
+  Future<Result<PhoneVerificationOutcome>> verifyPhoneCode(String smsCode) async => throw UnimplementedError();
+
+  @override
+  Future<Result<PhoneVerificationOutcome>> retryHeldPhoneCredential() async => throw UnimplementedError();
+
+  @override
+  void discardHeldPhoneCredential() {}
+
+  @override
+  void confirmPhoneSignIn() {}
+
+  @override
   Future<Result<void>> signOut() async => const Ok(null);
+
+  @override
+  Future<bool> validateSession() async => true;
 }
 
 class _FakeOnboardingRepository implements OnboardingRepository {
@@ -69,6 +122,30 @@ class _FakeOnboardingRepository implements OnboardingRepository {
   @override
   Future<Result<String>> uploadPhoto({required File file, required int slotIndex}) async =>
       throw UnimplementedError();
+}
+
+class _FakeLocationRepository implements LocationRepository {
+  final bool hasLocation;
+  const _FakeLocationRepository({this.hasLocation = true});
+
+  @override
+  Future<Result<bool>> hasSavedLocation(String uid) async => Ok(hasLocation);
+
+  @override
+  Future<Result<PickedLocation>> getCurrentDeviceLocation() async => throw UnimplementedError();
+
+  @override
+  Future<Result<String>> reverseGeocode({required double latitude, required double longitude}) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Result<List<PlaceSuggestion>>> searchPlaces(String query) async => throw UnimplementedError();
+
+  @override
+  Future<Result<PickedLocation>> resolvePlace(String placeId) async => throw UnimplementedError();
+
+  @override
+  Future<Result<void>> saveLocation(PickedLocation location) async => throw UnimplementedError();
 }
 
 class _FakeQuizBuilderRepository implements QuizBuilderRepository {
@@ -96,8 +173,10 @@ class _FakeQuizBuilderRepository implements QuizBuilderRepository {
 void main() {
   setUp(() {
     sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeUnauthenticatedRepository()));
+    sl.registerFactory<AuthFlowBloc>(() => AuthFlowBloc(_FakeUnauthenticatedRepository()));
     sl.registerLazySingleton<OnboardingRepository>(() => const _FakeOnboardingRepository());
     sl.registerFactory<OnboardingBloc>(() => OnboardingBloc(sl<OnboardingRepository>()));
+    sl.registerLazySingleton<LocationRepository>(() => const _FakeLocationRepository());
     sl.registerLazySingleton<QuizBuilderRepository>(() => _FakeQuizBuilderRepository());
     sl.registerFactory<QuizBuilderBloc>(() => QuizBuilderBloc(sl<QuizBuilderRepository>()));
   });
@@ -110,7 +189,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.byType(SignInPage), findsOneWidget);
+    expect(find.byType(AuthFlowPage), findsOneWidget);
   });
 
   testWidgets('Authenticated but incomplete profile lands on onboarding', (WidgetTester tester) async {

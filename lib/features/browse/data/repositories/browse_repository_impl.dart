@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/error/failure.dart';
+import '../../../../core/error/friendly_error.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../services/auth_service.dart';
 import '../../../../services/firestore_paths.dart';
@@ -65,10 +66,12 @@ class BrowseRepositoryImpl implements BrowseRepository {
 
       candidates.sort((a, b) => b.commonCategoryCount.compareTo(a.commonCategoryCount));
       return Ok(candidates.take(_maxResults).toList());
-    } on FirebaseException catch (e) {
-      return Err(UnknownFailure(e.message ?? e.code));
-    } catch (_) {
-      return const Err(UnknownFailure('fetch-candidates-failed'));
+    } on FirebaseException catch (e, st) {
+      return Err(
+        FriendlyError.from(e, st, context: 'fetch-candidates', fallback: UnknownFailure(e.message ?? e.code)),
+      );
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'fetch-candidates-failed'));
     }
   }
 

@@ -48,6 +48,18 @@ class OnboardingPhotoCleared extends OnboardingEvent {
   List<Object?> get props => [slotIndex];
 }
 
+/// Swaps the photos (and their upload/empty state) at two slots — how
+/// drag-to-reorder is expressed, since a plain swap works whether the drop
+/// target is filled or empty.
+class OnboardingPhotosReordered extends OnboardingEvent {
+  const OnboardingPhotosReordered({required this.fromIndex, required this.toIndex});
+  final int fromIndex;
+  final int toIndex;
+
+  @override
+  List<Object?> get props => [fromIndex, toIndex];
+}
+
 /// Any field left null is treated as "unchanged", not "clear it" — every
 /// extended field's minimum user-entered value is `''`/an enum, never a
 /// meaningful null, so this sentinel-free approach is safe here.

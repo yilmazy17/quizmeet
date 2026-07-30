@@ -34,6 +34,90 @@ class AppLocalizationsTr extends AppLocalizations {
       'Devam ederek Kullanım Şartları\'nı kabul etmiş olursun.';
 
   @override
+  String get landingCreateAccountAction => 'Hesap Oluştur';
+
+  @override
+  String get landingSignInAction => 'Giriş Yap';
+
+  @override
+  String get phoneNumberLabel => 'Telefon numarası';
+
+  @override
+  String get sendCodeAction => 'Kod gönder';
+
+  @override
+  String get otpCodeLabel => 'Doğrulama kodu';
+
+  @override
+  String get verifyCodeAction => 'Doğrula';
+
+  @override
+  String get resendCodeAction => 'Kodu tekrar gönder';
+
+  @override
+  String get continueWithPhoneNumber => 'Telefon numarası ile devam et';
+
+  @override
+  String get linkAccountsTitle => 'Hesabını bağla';
+
+  @override
+  String get linkAccountsSubtitle =>
+      'Opsiyonel — ileride daha hızlı giriş yapmak için ekle.';
+
+  @override
+  String get linkWithGoogleAction => 'Google ile bağla';
+
+  @override
+  String get linkWithAppleAction => 'Apple ile bağla';
+
+  @override
+  String get linkedWithGoogleAction => 'Google ile bağlandı';
+
+  @override
+  String get linkedWithAppleAction => 'Apple ile bağlandı';
+
+  @override
+  String get phoneAccountExistsMessage =>
+      'Bu numarayla zaten bir hesabınız var. Giriş yapmayı deneyin.';
+
+  @override
+  String get orphanOAuthAccountMessage =>
+      'Bu hesap herhangi bir TriviaMeet hesabına bağlı değil. Lütfen telefon numaranızla giriş yapın.';
+
+  @override
+  String get credentialAlreadyLinkedMessage =>
+      'Bu hesap zaten başka bir hesaba bağlı.';
+
+  @override
+  String get accountNotFoundTitle => 'Hesap bulunamadı';
+
+  @override
+  String get accountNotFoundMessage =>
+      'Bu numarayla kayıtlı bir hesap bulunamadı. Hesap oluşturmak ister misiniz?';
+
+  @override
+  String get yesAction => 'Evet';
+
+  @override
+  String get noAction => 'Hayır';
+
+  @override
+  String get invalidVerificationCodeMessage =>
+      'Bu kod doğru değil. Lütfen tekrar deneyin.';
+
+  @override
+  String get sessionExpiredMessage =>
+      'Bu kodun süresi doldu. Lütfen yeni bir kod isteyin.';
+
+  @override
+  String get tooManyRequestsMessage =>
+      'Çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin.';
+
+  @override
+  String get invalidPhoneNumberMessage =>
+      'Lütfen geçerli bir telefon numarası girin.';
+
+  @override
   String get signOut => 'Çıkış yap';
 
   @override
@@ -210,7 +294,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quizBuilderPickCategoryHint =>
-      'Alt kategorileri görmek için yukarıdan bir kategori seç';
+      'Kategori eklemek için yukarıdaki menüyü kullan';
+
+  @override
+  String get quizBuilderCategoryDropdownHint => 'Lütfen seçiniz...';
+
+  @override
+  String get quizBuilderDetailAction => 'Detaylandır';
 
   @override
   String quizBuilderSelectedLabel(String category) {
@@ -316,4 +406,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String quizSolveComingSoonMessage(String name) {
     return '$name adlı kullanıcının quizini yakında burada çözebileceksin.';
   }
+
+  @override
+  String get locationPickerTitle => 'Neredesin?';
+
+  @override
+  String get locationSearchHint => 'Bir yer ara...';
+
+  @override
+  String get useCurrentLocationAction => 'Mevcut konumumu kullan';
+
+  @override
+  String get confirmLocationAction => 'Konumu onayla';
+
+  @override
+  String get resolvingLocationLabel => 'Konum bulunuyor...';
+
+  @override
+  String get locationPermissionDeniedMessage =>
+      'Bunun için konum izni gerekiyor. Lütfen cihaz ayarlarından izin ver.';
+
+  @override
+  String get locationServicesDisabledMessage =>
+      'Bu cihazda konum servisleri kapalı.';
 }

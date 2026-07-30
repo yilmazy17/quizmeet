@@ -50,6 +50,7 @@ class QuizBuilderState extends Equatable {
     String? loadingSubcategoriesFor,
     bool clearLoadingSubcategoriesFor = false,
     String? focusedCategoryId,
+    bool clearFocusedCategoryId = false,
     QuizDraft? draft,
     bool? isPublishing,
     Failure? actionFailure,
@@ -65,7 +66,7 @@ class QuizBuilderState extends Equatable {
       subcategoriesByCategory: subcategoriesByCategory ?? this.subcategoriesByCategory,
       loadingSubcategoriesFor:
           clearLoadingSubcategoriesFor ? null : (loadingSubcategoriesFor ?? this.loadingSubcategoriesFor),
-      focusedCategoryId: focusedCategoryId ?? this.focusedCategoryId,
+      focusedCategoryId: clearFocusedCategoryId ? null : (focusedCategoryId ?? this.focusedCategoryId),
       draft: draft ?? this.draft,
       isPublishing: isPublishing ?? this.isPublishing,
       actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),

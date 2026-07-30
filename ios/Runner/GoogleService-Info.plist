@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>35793494495-bdn79sfkdc7b042k3408fs1i7gvt75d0.apps.googleusercontent.com</string>
+	<string>35793494495-t9790jc0kg9od7m70lmjfkpusme9thbe.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.35793494495-bdn79sfkdc7b042k3408fs1i7gvt75d0</string>
+	<string>com.googleusercontent.apps.35793494495-t9790jc0kg9od7m70lmjfkpusme9thbe</string>
 	<key>API_KEY</key>
 	<string>AIzaSyCK_pQFJcThmHCmwc9Pe_cVhkb0t2Wx4aM</string>
 	<key>GCM_SENDER_ID</key>
@@ -13,7 +13,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.quizmeet</string>
+	<string>com.softrick.quizmeet</string>
 	<key>PROJECT_ID</key>
 	<string>quizmeet-prod-21429</string>
 	<key>STORAGE_BUCKET</key>
@@ -29,7 +29,7 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:35793494495:ios:b603c7905d40e62101246a</string>
+	<string>1:35793494495:ios:19ba3025a1398b3f01246a</string>
 	<key>DATABASE_URL</key>
 	<string>https://quizmeet-prod-21429-default-rtdb.europe-west1.firebasedatabase.app</string>
 </dict>

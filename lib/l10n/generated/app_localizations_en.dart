@@ -33,6 +33,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authTermsNote => 'By continuing, you agree to our Terms of Use.';
 
   @override
+  String get landingCreateAccountAction => 'Create Account';
+
+  @override
+  String get landingSignInAction => 'Sign In';
+
+  @override
+  String get phoneNumberLabel => 'Phone number';
+
+  @override
+  String get sendCodeAction => 'Send code';
+
+  @override
+  String get otpCodeLabel => 'Verification code';
+
+  @override
+  String get verifyCodeAction => 'Verify';
+
+  @override
+  String get resendCodeAction => 'Resend code';
+
+  @override
+  String get continueWithPhoneNumber => 'Continue with phone number';
+
+  @override
+  String get linkAccountsTitle => 'Link your account';
+
+  @override
+  String get linkAccountsSubtitle =>
+      'Optional — add a faster way to sign in later.';
+
+  @override
+  String get linkWithGoogleAction => 'Link with Google';
+
+  @override
+  String get linkWithAppleAction => 'Link with Apple';
+
+  @override
+  String get linkedWithGoogleAction => 'Linked with Google';
+
+  @override
+  String get linkedWithAppleAction => 'Linked with Apple';
+
+  @override
+  String get phoneAccountExistsMessage =>
+      'You already have an account with this number. Try signing in instead.';
+
+  @override
+  String get orphanOAuthAccountMessage =>
+      'This account isn\'t linked to any TriviaMeet account. Please sign in with your phone number.';
+
+  @override
+  String get credentialAlreadyLinkedMessage =>
+      'This account is already linked to another account.';
+
+  @override
+  String get accountNotFoundTitle => 'No account found';
+
+  @override
+  String get accountNotFoundMessage =>
+      'We couldn\'t find an account for this number. Would you like to create one?';
+
+  @override
+  String get yesAction => 'Yes';
+
+  @override
+  String get noAction => 'No';
+
+  @override
+  String get invalidVerificationCodeMessage =>
+      'That code isn\'t correct. Please try again.';
+
+  @override
+  String get sessionExpiredMessage =>
+      'This code has expired. Please request a new one.';
+
+  @override
+  String get tooManyRequestsMessage =>
+      'Too many attempts. Please try again later.';
+
+  @override
+  String get invalidPhoneNumberMessage => 'Please enter a valid phone number.';
+
+  @override
   String get signOut => 'Sign out';
 
   @override
@@ -210,7 +293,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quizBuilderPickCategoryHint =>
-      'Pick a category above to see its subcategories';
+      'Use the menu above to add a category';
+
+  @override
+  String get quizBuilderCategoryDropdownHint => 'Please select...';
+
+  @override
+  String get quizBuilderDetailAction => 'Details';
 
   @override
   String quizBuilderSelectedLabel(String category) {
@@ -317,4 +406,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String quizSolveComingSoonMessage(String name) {
     return 'You\'ll be able to solve $name\'s quiz here shortly.';
   }
+
+  @override
+  String get locationPickerTitle => 'Where are you?';
+
+  @override
+  String get locationSearchHint => 'Search for a place...';
+
+  @override
+  String get useCurrentLocationAction => 'Use current location';
+
+  @override
+  String get confirmLocationAction => 'Confirm location';
+
+  @override
+  String get resolvingLocationLabel => 'Finding your location...';
+
+  @override
+  String get locationPermissionDeniedMessage =>
+      'Location permission is needed for this. Please allow it in your device settings.';
+
+  @override
+  String get locationServicesDisabledMessage =>
+      'Location services are turned off on this device.';
 }

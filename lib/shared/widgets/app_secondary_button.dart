@@ -11,12 +11,14 @@ class AppSecondaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.leading,
+    this.trailing,
     this.isLoading = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final Widget? leading;
+  final Widget? trailing;
   final bool isLoading;
 
   @override
@@ -55,6 +57,7 @@ class AppSecondaryButton extends StatelessWidget {
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                     ),
+                    if (trailing != null) ...[const SizedBox(width: 9), trailing!],
                   ],
                 ),
         ),

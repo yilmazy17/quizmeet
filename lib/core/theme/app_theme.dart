@@ -5,7 +5,7 @@ import 'app_colors.dart';
 import 'app_radii.dart';
 import 'quizmeet_colors.dart';
 
-/// Builds the app's light/dark [ThemeData] from the QuizMeet design system:
+/// Builds the app's light/dark [ThemeData] from the TriviaMeet design system:
 /// Baloo 2 for display/headline/title text, Plus Jakarta Sans for the rest,
 /// brand colors mapped onto a Material 3 [ColorScheme] plus the
 /// [QuizmeetColors] extension for the roles that don't fit.

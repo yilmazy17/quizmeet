@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/error/failure.dart';
+import '../../../../core/error/friendly_error.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../services/auth_service.dart';
 import '../../../../services/firestore_paths.dart';
@@ -27,10 +28,10 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
   Future<Result<List<Category>>> fetchCategories() async {
     try {
       return Ok(await _categoryCache.categories());
-    } on FirebaseException catch (e) {
-      return Err(UnknownFailure(e.message ?? e.code));
-    } catch (_) {
-      return const Err(UnknownFailure('fetch-categories-failed'));
+    } on FirebaseException catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'fetch-categories', fallback: UnknownFailure(e.message ?? e.code)));
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'fetch-categories-failed'));
     }
   }
 
@@ -38,10 +39,12 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
   Future<Result<List<Subcategory>>> fetchSubcategories(String categoryId) async {
     try {
       return Ok(await _categoryCache.subcategories(categoryId));
-    } on FirebaseException catch (e) {
-      return Err(UnknownFailure(e.message ?? e.code));
-    } catch (_) {
-      return const Err(UnknownFailure('fetch-subcategories-failed'));
+    } on FirebaseException catch (e, st) {
+      return Err(
+        FriendlyError.from(e, st, context: 'fetch-subcategories', fallback: UnknownFailure(e.message ?? e.code)),
+      );
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'fetch-subcategories-failed'));
     }
   }
 
@@ -63,10 +66,12 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
         );
       }).toList();
       return Ok(suggestions);
-    } on FirebaseException catch (e) {
-      return Err(UnknownFailure(e.message ?? e.code));
-    } catch (_) {
-      return const Err(UnknownFailure('fetch-seed-suggestions-failed'));
+    } on FirebaseException catch (e, st) {
+      return Err(
+        FriendlyError.from(e, st, context: 'fetch-seed-suggestions', fallback: UnknownFailure(e.message ?? e.code)),
+      );
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'fetch-seed-suggestions-failed'));
     }
   }
 
@@ -114,10 +119,10 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
 
       await batch.commit();
       return Ok(quizRef.id);
-    } on FirebaseException catch (e) {
-      return Err(UnknownFailure(e.message ?? e.code));
-    } catch (_) {
-      return const Err(UnknownFailure('publish-quiz-failed'));
+    } on FirebaseException catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'publish-quiz', fallback: UnknownFailure(e.message ?? e.code)));
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'publish-quiz-failed'));
     }
   }
 
@@ -127,10 +132,12 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
       final snapshot = await FirestorePaths.userDoc(_firestore, uid).get();
       final activeQuizId = snapshot.data()?['activeQuizId'];
       return Ok(activeQuizId is String && activeQuizId.isNotEmpty);
-    } on FirebaseException catch (e) {
-      return Err(UnknownFailure(e.message ?? e.code));
-    } catch (_) {
-      return const Err(UnknownFailure('active-quiz-check-failed'));
+    } on FirebaseException catch (e, st) {
+      return Err(
+        FriendlyError.from(e, st, context: 'active-quiz-check', fallback: UnknownFailure(e.message ?? e.code)),
+      );
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'active-quiz-check-failed'));
     }
   }
 }

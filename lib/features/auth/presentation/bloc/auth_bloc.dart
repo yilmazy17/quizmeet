@@ -10,8 +10,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc(this._authRepository) : super(const AuthState.initial()) {
     on<AuthStarted>(_onStarted);
     on<AuthUserChanged>(_onUserChanged);
-    on<AuthGoogleSignInRequested>(_onGoogleSignInRequested);
-    on<AuthAppleSignInRequested>(_onAppleSignInRequested);
     on<AuthSignOutRequested>(_onSignOutRequested);
   }
 
@@ -25,36 +23,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     });
   }
 
-  void _onUserChanged(AuthUserChanged event, Emitter<AuthState> emit) {
-    emit(
-      event.user == null
-          ? const AuthState.unauthenticated()
-          : AuthState.authenticated(event.user!),
-    );
-  }
-
-  Future<void> _onGoogleSignInRequested(
-    AuthGoogleSignInRequested event,
-    Emitter<AuthState> emit,
-  ) async {
-    emit(const AuthState.authenticating());
-    final result = await _authRepository.signInWithGoogle();
-    result.when(
-      ok: (user) => emit(AuthState.authenticated(user)),
-      err: (failure) => emit(AuthState.unauthenticated(failure)),
-    );
-  }
-
-  Future<void> _onAppleSignInRequested(
-    AuthAppleSignInRequested event,
-    Emitter<AuthState> emit,
-  ) async {
-    emit(const AuthState.authenticating());
-    final result = await _authRepository.signInWithApple();
-    result.when(
-      ok: (user) => emit(AuthState.authenticated(user)),
-      err: (failure) => emit(AuthState.unauthenticated(failure)),
-    );
+  Future<void> _onUserChanged(AuthUserChanged event, Emitter<AuthState> emit) async {
+    final user = event.user;
+    if (user == null) {
+      emit(const AuthState.unauthenticated());
+      return;
+    }
+    // Firebase persists sign-in state on-device, so a user deleted directly
+    // from the console still looks signed-in here until this backend round
+    // trip runs (see AuthRepository.validateSession). If it comes back
+    // false, `authStateChanges()` will emit null right after (from the
+    // sign-out this triggers), landing on unauthenticated on its own — no
+    // need to emit anything here for that case.
+    final sessionValid = await _authRepository.validateSession();
+    if (sessionValid) emit(AuthState.authenticated(user));
   }
 
   Future<void> _onSignOutRequested(

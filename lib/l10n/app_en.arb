@@ -32,6 +32,31 @@
   "@authTermsNote": {
     "description": "Fine print shown under the sign-in buttons."
   },
+  "landingCreateAccountAction": "Create Account",
+  "landingSignInAction": "Sign In",
+  "phoneNumberLabel": "Phone number",
+  "sendCodeAction": "Send code",
+  "otpCodeLabel": "Verification code",
+  "verifyCodeAction": "Verify",
+  "resendCodeAction": "Resend code",
+  "continueWithPhoneNumber": "Continue with phone number",
+  "linkAccountsTitle": "Link your account",
+  "linkAccountsSubtitle": "Optional — add a faster way to sign in later.",
+  "linkWithGoogleAction": "Link with Google",
+  "linkWithAppleAction": "Link with Apple",
+  "linkedWithGoogleAction": "Linked with Google",
+  "linkedWithAppleAction": "Linked with Apple",
+  "phoneAccountExistsMessage": "You already have an account with this number. Try signing in instead.",
+  "orphanOAuthAccountMessage": "This account isn't linked to any TriviaMeet account. Please sign in with your phone number.",
+  "credentialAlreadyLinkedMessage": "This account is already linked to another account.",
+  "accountNotFoundTitle": "No account found",
+  "accountNotFoundMessage": "We couldn't find an account for this number. Would you like to create one?",
+  "yesAction": "Yes",
+  "noAction": "No",
+  "invalidVerificationCodeMessage": "That code isn't correct. Please try again.",
+  "sessionExpiredMessage": "This code has expired. Please request a new one.",
+  "tooManyRequestsMessage": "Too many attempts. Please try again later.",
+  "invalidPhoneNumberMessage": "Please enter a valid phone number.",
   "signOut": "Sign out",
   "@signOut": {
     "description": "Sign out button label."
@@ -115,7 +140,9 @@
   "@quizBuilderSelectedCount": {
     "placeholders": {"count": {"type": "int"}}
   },
-  "quizBuilderPickCategoryHint": "Pick a category above to see its subcategories",
+  "quizBuilderPickCategoryHint": "Use the menu above to add a category",
+  "quizBuilderCategoryDropdownHint": "Please select...",
+  "quizBuilderDetailAction": "Details",
   "quizBuilderSelectedLabel": "Selected: {category}",
   "@quizBuilderSelectedLabel": {
     "placeholders": {"category": {"type": "String"}}
@@ -174,5 +201,13 @@
   "quizSolveComingSoonMessage": "You'll be able to solve {name}'s quiz here shortly.",
   "@quizSolveComingSoonMessage": {
     "placeholders": {"name": {"type": "String"}}
-  }
+  },
+
+  "locationPickerTitle": "Where are you?",
+  "locationSearchHint": "Search for a place...",
+  "useCurrentLocationAction": "Use current location",
+  "confirmLocationAction": "Confirm location",
+  "resolvingLocationLabel": "Finding your location...",
+  "locationPermissionDeniedMessage": "Location permission is needed for this. Please allow it in your device settings.",
+  "locationServicesDisabledMessage": "Location services are turned off on this device."
 }

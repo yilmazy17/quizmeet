@@ -38,7 +38,7 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
       selections.removeAt(existingIndex);
       emit(state.copyWith(
         draft: state.draft.copyWith(categorySelections: selections),
-        focusedCategoryId: state.focusedCategoryId == event.categoryId ? null : state.focusedCategoryId,
+        clearFocusedCategoryId: state.focusedCategoryId == event.categoryId,
       ));
       return;
     }
@@ -48,6 +48,11 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
   }
 
   Future<void> _onCategoryFocused(QuizBuilderCategoryFocused event, Emitter<QuizBuilderState> emit) async {
+    // Tapping "Detaylandır" on the already-expanded card collapses it.
+    if (state.focusedCategoryId == event.categoryId) {
+      emit(state.copyWith(clearFocusedCategoryId: true));
+      return;
+    }
     emit(state.copyWith(focusedCategoryId: event.categoryId));
     if (state.subcategoriesByCategory.containsKey(event.categoryId)) return;
 

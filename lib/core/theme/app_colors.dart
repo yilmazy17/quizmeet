@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Raw brand color values lifted from the QuizMeet design system
+/// Raw brand color values lifted from the TriviaMeet design system
 /// (`quizmeet_design_system.html`), one set per CSS `:root` /
 /// `html[data-theme="dark"]` block.
 class AppColors {

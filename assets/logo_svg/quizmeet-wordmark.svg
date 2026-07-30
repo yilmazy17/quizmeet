@@ -1,7 +1,0 @@
-<svg width="220" height="52" viewBox="0 0 220 52" xmlns="http://www.w3.org/2000/svg">
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&amp;display=swap');
-    .word { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 38px; }
-  </style>
-  <text x="2" y="38" class="word" fill="#E8752E">Quiz<tspan fill="#6E1F4A">meet</tspan></text>
-</svg>

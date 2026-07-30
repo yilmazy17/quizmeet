@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -8,8 +11,18 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Local-only secrets (gitignored, alongside sdk.dir/flutter.sdk) — see
+// LocationRepositoryImpl / android/local.properties.example for the
+// matching Dart-side and iOS-side key setup.
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localProperties.load(FileInputStream(localPropertiesFile))
+}
+val mapsApiKey: String = localProperties.getProperty("mapsApiKey", "YOUR_API_KEY_HERE")
+
 android {
-    namespace = "com.example.quizmeet"
+    namespace = "com.softrick.quizmeet"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -24,13 +37,15 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.quizmeet"
+        applicationId = "com.softrick.quizmeet"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        manifestPlaceholders["mapsApiKey"] = mapsApiKey
     }
 
     buildTypes {
