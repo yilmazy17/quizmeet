@@ -19,19 +19,27 @@ import '../bloc/location_picker_state.dart';
 /// see `AppGateCubit.needsLocationSetup`/`routes.dart`) rather than an
 /// onboarding step — a full-screen map isn't a form field.
 class LocationPickerPage extends StatelessWidget {
-  const LocationPickerPage({super.key});
+  const LocationPickerPage({super.key, this.onSaved});
+
+  /// Called once the location is saved, right before popping back (if this
+  /// page was pushed, e.g. from Profile's "Change" link — null/no-op when
+  /// reached via the onboarding gate route, which is the root of its own
+  /// navigation stack and has nothing to pop to).
+  final VoidCallback? onSaved;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<LocationPickerBloc>()..add(const LocationPickerStarted()),
-      child: const _LocationPickerView(),
+      child: _LocationPickerView(onSaved: onSaved),
     );
   }
 }
 
 class _LocationPickerView extends StatefulWidget {
-  const _LocationPickerView();
+  const _LocationPickerView({this.onSaved});
+
+  final VoidCallback? onSaved;
 
   @override
   State<_LocationPickerView> createState() => _LocationPickerViewState();
@@ -72,7 +80,11 @@ class _LocationPickerViewState extends State<_LocationPickerView> {
           ),
           BlocListener<LocationPickerBloc, LocationPickerState>(
             listenWhen: (previous, current) => current.isComplete && !previous.isComplete,
-            listener: (context, state) => context.read<AppGateCubit>().refresh(),
+            listener: (context, state) {
+              context.read<AppGateCubit>().refresh();
+              widget.onSaved?.call();
+              if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+            },
           ),
         ],
         child: Stack(

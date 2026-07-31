@@ -1,0 +1,304 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart' hide Result;
+import 'package:firebase_database/firebase_database.dart';
+
+import '../../../../core/error/failure.dart';
+import '../../../../core/error/friendly_error.dart';
+import '../../../../core/utils/result.dart';
+import '../../../../services/auth_service.dart';
+import '../../../../services/firestore_paths.dart';
+import '../../../browse/data/browse_candidate_mapper.dart';
+import '../../domain/entities/chat_bucket.dart';
+import '../../domain/entities/chat_message.dart';
+import '../../domain/entities/chat_thread_detail.dart';
+import '../../domain/entities/chat_thread_summary.dart';
+import '../../domain/repositories/chat_repository.dart';
+
+class ChatRepositoryImpl implements ChatRepository {
+  ChatRepositoryImpl({
+    required AuthService authService,
+    FirebaseFirestore? firestore,
+    FirebaseFunctions? functions,
+    FirebaseDatabase? database,
+  })  : _authService = authService,
+        _firestore = firestore ?? FirestorePaths.instance,
+        _functions = functions ?? FirebaseFunctions.instance,
+        _database = database ?? FirebaseDatabase.instance;
+
+  final AuthService _authService;
+  final FirebaseFirestore _firestore;
+  final FirebaseFunctions _functions;
+  final FirebaseDatabase _database;
+
+  @override
+  Future<Result<List<ChatThreadSummary>>> fetchThreads() async {
+    try {
+      final uid = _authService.currentUser!.uid;
+      final attempts = _firestore.collection(FirestorePaths.quizAttempts);
+
+      final solverSnap = await attempts
+          .where('solverId', isEqualTo: uid)
+          .where('passed', isEqualTo: true)
+          .where('status', isEqualTo: 'pendingReply')
+          .get();
+      final targetSnap = await attempts
+          .where('targetId', isEqualTo: uid)
+          .where('passed', isEqualTo: true)
+          .where('status', isEqualTo: 'pendingReply')
+          .get();
+
+      // The target can't see a thread until the solver's opening message
+      // exists (spec: nothing to reveal until then) — filtered client-side
+      // since a `!=` filter combined with the equality filters above would
+      // need a composite index for little benefit at this data volume.
+      final relevantDocs = [
+        ...solverSnap.docs.map((d) => (doc: d, isSolver: true)),
+        ...targetSnap.docs.where((d) => d.data()['firstMessageAt'] != null).map((d) => (doc: d, isSolver: false)),
+      ];
+
+      final counterpartyIds = relevantDocs
+          .map((e) => e.isSolver ? e.doc.data()['targetId'] as String : e.doc.data()['solverId'] as String)
+          .toSet();
+      final counterpartyDocs = await Future.wait(
+        counterpartyIds.map((id) => FirestorePaths.userDoc(_firestore, id).get()),
+      );
+      final counterpartyById = {
+        for (final snap in counterpartyDocs)
+          if (snap.data() != null) snap.id: snap.data()!,
+      };
+
+      final threads = <ChatThreadSummary>[];
+      for (final entry in relevantDocs) {
+        final data = entry.doc.data();
+        final counterpartyId = entry.isSolver ? data['targetId'] as String : data['solverId'] as String;
+        final counterpartyData = counterpartyById[counterpartyId];
+        if (counterpartyData == null) continue;
+
+        final firstMessageAt = data['firstMessageAt'] as Timestamp?;
+        final repliedAt = data['repliedAt'] as Timestamp?;
+        final bucket = _bucketFor(isSolver: entry.isSolver, firstMessageAt: firstMessageAt, repliedAt: repliedAt);
+
+        final lastMessageAt = data['lastMessageAt'] as Timestamp?;
+        final createdAt = data['createdAt'] as Timestamp?;
+        final lastMessageSenderId = data['lastMessageSenderId'] as String?;
+        final ownReadAt = (entry.isSolver ? data['solverReadAt'] : data['targetReadAt']) as Timestamp?;
+        final isUnread = lastMessageSenderId != null &&
+            lastMessageSenderId != uid &&
+            (ownReadAt == null || (lastMessageAt != null && lastMessageAt.compareTo(ownReadAt) > 0));
+
+        final counterparty = mapUserDocToBrowseCandidate(
+          uid: counterpartyId,
+          data: counterpartyData,
+          commonCategoryCount: 0,
+          categoryIds: const [],
+          activeQuizId: counterpartyData['activeQuizId'] as String? ?? '',
+        );
+
+        threads.add(ChatThreadSummary(
+          attemptId: entry.doc.id,
+          counterpartyUid: counterpartyId,
+          counterpartyDisplayName: counterparty.displayName,
+          counterpartyMainPhotoUrl: counterparty.mainPhotoUrl,
+          bucket: bucket,
+          isSolver: entry.isSolver,
+          updatedAt: (lastMessageAt ?? createdAt)?.toDate() ?? DateTime.now(),
+          isUnread: isUnread,
+          lastMessageText: data['lastMessageText'] as String?,
+        ));
+      }
+
+      threads.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      return Ok(threads);
+    } on FirebaseException catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'fetch-threads', fallback: UnknownFailure(e.message ?? e.code)));
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'fetch-threads-failed'));
+    }
+  }
+
+  @override
+  Stream<Result<List<ChatThreadSummary>>> watchThreads() {
+    final controller = StreamController<Result<List<ChatThreadSummary>>>();
+    final uid = _authService.currentUser!.uid;
+    final attempts = _firestore.collection(FirestorePaths.quizAttempts);
+
+    Future<void> reload() async {
+      final result = await fetchThreads();
+      if (!controller.isClosed) controller.add(result);
+    }
+
+    void onError(Object e, StackTrace st) {
+      if (!controller.isClosed) controller.add(Err(FriendlyError.from(e, st, context: 'watch-threads')));
+    }
+
+    // Two separate listeners (solver-role matches, target-role matches) —
+    // either changing (a new match, a message sent, a reply arriving)
+    // triggers a full reload via `fetchThreads` rather than trying to patch
+    // just the one changed doc, which keeps this in lockstep with that
+    // method's bucketing/unread logic instead of duplicating it.
+    final solverSub = attempts
+        .where('solverId', isEqualTo: uid)
+        .where('passed', isEqualTo: true)
+        .where('status', isEqualTo: 'pendingReply')
+        .snapshots()
+        .listen((_) => reload(), onError: onError);
+    final targetSub = attempts
+        .where('targetId', isEqualTo: uid)
+        .where('passed', isEqualTo: true)
+        .where('status', isEqualTo: 'pendingReply')
+        .snapshots()
+        .listen((_) => reload(), onError: onError);
+
+    controller.onCancel = () async {
+      await solverSub.cancel();
+      await targetSub.cancel();
+    };
+    return controller.stream;
+  }
+
+  @override
+  Stream<Result<ChatThreadDetail>> watchThreadDetail(String attemptId) {
+    final controller = StreamController<Result<ChatThreadDetail>>();
+    final uid = _authService.currentUser!.uid;
+
+    final subscription =
+        _firestore.collection(FirestorePaths.quizAttempts).doc(attemptId).snapshots().listen((snapshot) async {
+      try {
+        final data = snapshot.data();
+        if (data == null) {
+          if (!controller.isClosed) controller.add(const Err(NotFoundFailure('attempt-not-found')));
+          return;
+        }
+
+        final solverId = data['solverId'] as String;
+        final targetId = data['targetId'] as String;
+        final isSolver = uid == solverId;
+        final counterpartyId = isSolver ? targetId : solverId;
+
+        final ownSnapshot = await FirestorePaths.userDoc(_firestore, uid).get();
+        final ownCategoryIds = (ownSnapshot.data()?['activeQuizCategoryIds'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .toSet();
+
+        final counterpartySnapshot = await FirestorePaths.userDoc(_firestore, counterpartyId).get();
+        final counterpartyData = counterpartySnapshot.data();
+        if (counterpartyData == null) {
+          if (!controller.isClosed) controller.add(const Err(NotFoundFailure('counterparty-not-found')));
+          return;
+        }
+        final counterpartyCategoryIds = (counterpartyData['activeQuizCategoryIds'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .toList();
+
+        final counterparty = mapUserDocToBrowseCandidate(
+          uid: counterpartyId,
+          data: counterpartyData,
+          commonCategoryCount: ownCategoryIds.intersection(counterpartyCategoryIds.toSet()).length,
+          categoryIds: counterpartyCategoryIds,
+          activeQuizId: counterpartyData['activeQuizId'] as String? ?? '',
+        );
+
+        final bucket = _bucketFor(
+          isSolver: isSolver,
+          firstMessageAt: data['firstMessageAt'] as Timestamp?,
+          repliedAt: data['repliedAt'] as Timestamp?,
+        );
+
+        if (!controller.isClosed) {
+          controller.add(
+            Ok(ChatThreadDetail(attemptId: attemptId, isSolver: isSolver, bucket: bucket, counterparty: counterparty)),
+          );
+        }
+      } catch (e, st) {
+        if (!controller.isClosed) controller.add(Err(FriendlyError.from(e, st, context: 'watch-thread-detail')));
+      }
+    }, onError: (Object e, StackTrace st) {
+      if (!controller.isClosed) controller.add(Err(FriendlyError.from(e, st, context: 'watch-thread-detail')));
+    });
+
+    controller.onCancel = subscription.cancel;
+    return controller.stream;
+  }
+
+  @override
+  Stream<Result<List<ChatMessage>>> watchMessages(String attemptId) {
+    // Message content lives in Realtime Database, not Firestore — see the
+    // note on `rtdb` in `functions/src/index.ts`. `chatMessages/{attemptId}`
+    // only exists once `chatParticipants/{attemptId}` has been written
+    // (by `submitQuizAttempt` on a pass), which is also what the RTDB rules
+    // check to authorize this read.
+    final controller = StreamController<Result<List<ChatMessage>>>();
+    final subscription = _database.ref('chatMessages/$attemptId').onValue.listen(
+      (event) {
+        final raw = event.snapshot.value;
+        final messages = <ChatMessage>[];
+        if (raw is Map) {
+          for (final entry in raw.entries) {
+            final value = entry.value;
+            if (value is! Map) continue;
+            final createdAtMs = (value['createdAt'] as num?)?.toInt();
+            messages.add(ChatMessage(
+              id: entry.key as String,
+              senderId: value['senderId'] as String,
+              text: value['text'] as String,
+              createdAt: createdAtMs == null ? null : DateTime.fromMillisecondsSinceEpoch(createdAtMs),
+            ));
+          }
+        }
+        messages.sort((a, b) {
+          if (a.createdAt == null || b.createdAt == null) return 0;
+          return a.createdAt!.compareTo(b.createdAt!);
+        });
+        if (!controller.isClosed) controller.add(Ok(messages));
+      },
+      onError: (Object e, StackTrace st) {
+        if (!controller.isClosed) controller.add(Err(FriendlyError.from(e, st, context: 'watch-messages')));
+      },
+    );
+    controller.onCancel = subscription.cancel;
+    return controller.stream;
+  }
+
+  @override
+  Future<Result<void>> sendMessage({required String attemptId, required String text}) async {
+    try {
+      final callable = _functions.httpsCallable('sendChatMessage');
+      await callable.call<Map<String, dynamic>>({'attemptId': attemptId, 'text': text});
+      return const Ok(null);
+    } on FirebaseFunctionsException catch (e, st) {
+      final code = e.message ?? e.code;
+      return Err(FriendlyError.from(e, st, context: 'send-chat-message', fallback: BusinessRuleFailure(code)));
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'send-chat-message-failed'));
+    }
+  }
+
+  @override
+  Future<Result<void>> markThreadRead(String attemptId) async {
+    try {
+      final uid = _authService.currentUser!.uid;
+      final ref = _firestore.collection(FirestorePaths.quizAttempts).doc(attemptId);
+      final snapshot = await ref.get();
+      final data = snapshot.data();
+      if (data == null) return const Ok(null);
+      final field = uid == data['solverId'] ? 'solverReadAt' : 'targetReadAt';
+      await ref.update({field: FieldValue.serverTimestamp()});
+      return const Ok(null);
+    } on FirebaseException catch (e, st) {
+      return Err(
+        FriendlyError.from(e, st, context: 'mark-thread-read', fallback: UnknownFailure(e.message ?? e.code)),
+      );
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'mark-thread-read-failed'));
+    }
+  }
+
+  ChatBucket _bucketFor({required bool isSolver, Timestamp? firstMessageAt, Timestamp? repliedAt}) {
+    if (!isSolver) return ChatBucket.chat;
+    if (firstMessageAt == null) return ChatBucket.firstTouch;
+    if (repliedAt == null) return ChatBucket.firstTouchPending;
+    return ChatBucket.chat;
+  }
+}

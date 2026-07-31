@@ -326,6 +326,12 @@ abstract class AppLocalizations {
   /// **'Save and continue'**
   String get saveAndContinueAction;
 
+  /// No description provided for @saveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveAction;
+
   /// No description provided for @skipAction.
   ///
   /// In en, this message translates to:
@@ -457,18 +463,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'e.g. Boğaziçi University'**
   String get schoolPlaceholder;
-
-  /// No description provided for @cityLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'City'**
-  String get cityLabel;
-
-  /// No description provided for @cityPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Istanbul'**
-  String get cityPlaceholder;
 
   /// No description provided for @heightLabel.
   ///
@@ -692,6 +686,12 @@ abstract class AppLocalizations {
   /// **'Add a question'**
   String get addQuestionPageTitle;
 
+  /// No description provided for @editQuestionPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit question'**
+  String get editQuestionPageTitle;
+
   /// No description provided for @suggestAnotherQuestion.
   ///
   /// In en, this message translates to:
@@ -782,6 +782,234 @@ abstract class AppLocalizations {
   /// **'Discover'**
   String get browsePageTitle;
 
+  /// No description provided for @chatTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chatTabLabel;
+
+  /// No description provided for @chatThreadChatTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chatThreadChatTabLabel;
+
+  /// No description provided for @chatThreadProfileTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get chatThreadProfileTabLabel;
+
+  /// No description provided for @chatEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches yet'**
+  String get chatEmptyTitle;
+
+  /// No description provided for @chatEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve someone\'s quiz in Discover to start a match'**
+  String get chatEmptySubtitle;
+
+  /// No description provided for @chatFirstTouchSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'First Touch'**
+  String get chatFirstTouchSectionTitle;
+
+  /// No description provided for @chatFirstTouchPendingSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for reply'**
+  String get chatFirstTouchPendingSectionTitle;
+
+  /// No description provided for @chatOpenSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chatOpenSectionTitle;
+
+  /// No description provided for @chatFirstTouchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You matched! Send the first message.'**
+  String get chatFirstTouchHint;
+
+  /// No description provided for @chatFirstTouchPendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a reply...'**
+  String get chatFirstTouchPendingHint;
+
+  /// No description provided for @chatIncomingFirstTouchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They solved your quiz and said hi — reply to open the chat.'**
+  String get chatIncomingFirstTouchHint;
+
+  /// No description provided for @chatWaitingForReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be able to send another message once they reply.'**
+  String get chatWaitingForReplyHint;
+
+  /// No description provided for @chatMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message...'**
+  String get chatMessageHint;
+
+  /// No description provided for @myQuizzesTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'My Quizzes'**
+  String get myQuizzesTabLabel;
+
+  /// No description provided for @myQuizzesActiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get myQuizzesActiveBadge;
+
+  /// No description provided for @myQuizzesActivateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get myQuizzesActivateAction;
+
+  /// No description provided for @myQuizzesEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get myQuizzesEditAction;
+
+  /// No description provided for @myQuizzesCreateNewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new quiz'**
+  String get myQuizzesCreateNewAction;
+
+  /// No description provided for @myQuizzesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No quiz yet'**
+  String get myQuizzesEmptyTitle;
+
+  /// No description provided for @myQuizzesEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a quiz so people can discover you'**
+  String get myQuizzesEmptySubtitle;
+
+  /// No description provided for @myQuizzesLimitReachedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can have up to 3 quizzes. Delete one to add a new one.'**
+  String get myQuizzesLimitReachedMessage;
+
+  /// No description provided for @myQuizzesDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this quiz?'**
+  String get myQuizzesDeleteConfirmTitle;
+
+  /// No description provided for @myQuizzesDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes the quiz and its questions.'**
+  String get myQuizzesDeleteConfirmBody;
+
+  /// No description provided for @myQuizzesCannotDeleteActiveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t delete your active quiz — activate another one first.'**
+  String get myQuizzesCannotDeleteActiveMessage;
+
+  /// No description provided for @myQuizzesQuestionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions'**
+  String myQuizzesQuestionCount(int count);
+
+  /// No description provided for @myQuizzesThresholdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass with {threshold}/{count}'**
+  String myQuizzesThresholdLabel(int threshold, int count);
+
+  /// No description provided for @profileTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTabLabel;
+
+  /// No description provided for @profileAboutSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get profileAboutSectionTitle;
+
+  /// No description provided for @profileLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get profileLocationLabel;
+
+  /// No description provided for @profileNoLocationSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get profileNoLocationSet;
+
+  /// No description provided for @profileChangeLocationAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get profileChangeLocationAction;
+
+  /// No description provided for @profileSignOutAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get profileSignOutAction;
+
+  /// No description provided for @profileSignOutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get profileSignOutConfirmTitle;
+
+  /// No description provided for @profileSignOutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll need to sign in again to come back.'**
+  String get profileSignOutConfirmBody;
+
+  /// No description provided for @profileDeleteAccountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get profileDeleteAccountAction;
+
+  /// No description provided for @profileDeleteAccountConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get profileDeleteAccountConfirmTitle;
+
+  /// No description provided for @profileDeleteAccountConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your profile, quizzes, matches, messages, and photos. This can\'t be undone.'**
+  String get profileDeleteAccountConfirmBody;
+
+  /// No description provided for @notImplementedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Not implemented yet'**
+  String get notImplementedMessage;
+
   /// No description provided for @browseEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -806,17 +1034,155 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retryAction;
 
-  /// No description provided for @quizSolveComingSoonTitle.
+  /// No description provided for @browseDistanceFilterLabel.
   ///
   /// In en, this message translates to:
-  /// **'Quiz solving is coming soon'**
-  String get quizSolveComingSoonTitle;
+  /// **'Distance'**
+  String get browseDistanceFilterLabel;
 
-  /// No description provided for @quizSolveComingSoonMessage.
+  /// No description provided for @browseDistanceValueKm.
   ///
   /// In en, this message translates to:
-  /// **'You\'ll be able to solve {name}\'s quiz here shortly.'**
-  String quizSolveComingSoonMessage(String name);
+  /// **'{km} km'**
+  String browseDistanceValueKm(int km);
+
+  /// No description provided for @browseDistanceRangeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}-{max} km'**
+  String browseDistanceRangeValue(int min, int max);
+
+  /// No description provided for @browseAgeFilterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get browseAgeFilterLabel;
+
+  /// No description provided for @browseAgeValueYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{age}'**
+  String browseAgeValueYears(int age);
+
+  /// No description provided for @browseAgeRangeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}-{max}'**
+  String browseAgeRangeValue(int min, int max);
+
+  /// No description provided for @browseFilterDoneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get browseFilterDoneAction;
+
+  /// No description provided for @browseInterestsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Interests'**
+  String get browseInterestsLabel;
+
+  /// No description provided for @browseHeightValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{height} cm'**
+  String browseHeightValue(int height);
+
+  /// No description provided for @browseSolveQuizAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve {name}\'s quiz'**
+  String browseSolveQuizAction(String name);
+
+  /// No description provided for @browseDistanceAwayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km away'**
+  String browseDistanceAwayLabel(int km);
+
+  /// No description provided for @quizSolvePageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s quiz'**
+  String quizSolvePageTitle(String name);
+
+  /// No description provided for @quizSolveQuestionCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String quizSolveQuestionCounter(int current, int total);
+
+  /// No description provided for @quizSolveSubmitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit answers'**
+  String get quizSolveSubmitAction;
+
+  /// No description provided for @quizSolveDoneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get quizSolveDoneAction;
+
+  /// No description provided for @quizSolveMessageAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Message {name}'**
+  String quizSolveMessageAction(String name);
+
+  /// No description provided for @quizSolveKeepSolvingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep solving quizzes'**
+  String get quizSolveKeepSolvingAction;
+
+  /// No description provided for @quizSolvePassedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You matched!'**
+  String get quizSolvePassedTitle;
+
+  /// No description provided for @quizSolveFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite this time'**
+  String get quizSolveFailedTitle;
+
+  /// No description provided for @quizSolveScoreSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{score}/{total} correct — {threshold} needed to match'**
+  String quizSolveScoreSummary(int score, int total, int threshold);
+
+  /// No description provided for @quizSolveAttemptPendingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an answer waiting on this person\'s reply.'**
+  String get quizSolveAttemptPendingMessage;
+
+  /// No description provided for @quizSolveMaxAttemptsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used all your attempts on this person\'s quiz.'**
+  String get quizSolveMaxAttemptsMessage;
+
+  /// No description provided for @quizSolveCooldownMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can try this person\'s quiz again later.'**
+  String get quizSolveCooldownMessage;
+
+  /// No description provided for @quizSolveAlreadyMatchedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already matched with this person — check Chat.'**
+  String get quizSolveAlreadyMatchedMessage;
+
+  /// No description provided for @quizSolveQuizUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This quiz isn\'t available anymore.'**
+  String get quizSolveQuizUnavailableMessage;
 
   /// No description provided for @locationPickerTitle.
   ///

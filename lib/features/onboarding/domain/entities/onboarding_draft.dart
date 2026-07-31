@@ -9,7 +9,6 @@ class ExtendedInfoDraft extends Equatable {
   const ExtendedInfoDraft({
     this.job = '',
     this.school = '',
-    this.city = '',
     this.height,
     this.relationshipGoal,
     this.smokingDrinking,
@@ -19,7 +18,6 @@ class ExtendedInfoDraft extends Equatable {
 
   final String job;
   final String school;
-  final String city;
   final int? height;
   final RelationshipGoal? relationshipGoal;
   final SmokingDrinkingStatus? smokingDrinking;
@@ -29,7 +27,6 @@ class ExtendedInfoDraft extends Equatable {
   ExtendedInfoDraft copyWith({
     String? job,
     String? school,
-    String? city,
     int? height,
     RelationshipGoal? relationshipGoal,
     SmokingDrinkingStatus? smokingDrinking,
@@ -39,7 +36,6 @@ class ExtendedInfoDraft extends Equatable {
     return ExtendedInfoDraft(
       job: job ?? this.job,
       school: school ?? this.school,
-      city: city ?? this.city,
       height: height ?? this.height,
       relationshipGoal: relationshipGoal ?? this.relationshipGoal,
       smokingDrinking: smokingDrinking ?? this.smokingDrinking,
@@ -49,7 +45,7 @@ class ExtendedInfoDraft extends Equatable {
   }
 
   @override
-  List<Object?> get props => [job, school, city, height, relationshipGoal, smokingDrinking, religion, zodiacSign];
+  List<Object?> get props => [job, school, height, relationshipGoal, smokingDrinking, religion, zodiacSign];
 }
 
 class OnboardingDraft extends Equatable {

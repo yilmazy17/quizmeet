@@ -81,6 +81,7 @@
   },
   "continueAction": "Continue",
   "saveAndContinueAction": "Save and continue",
+  "saveAction": "Save",
   "skipAction": "Skip →",
 
   "onboardingStep1Title": "Let's get to know you",
@@ -107,8 +108,6 @@
   "jobPlaceholder": "e.g. Graphic Designer",
   "schoolLabel": "School / university",
   "schoolPlaceholder": "e.g. Boğaziçi University",
-  "cityLabel": "City",
-  "cityPlaceholder": "e.g. Istanbul",
   "heightLabel": "Height (cm)",
   "heightPlaceholder": "e.g. 172",
   "relationshipGoalLabel": "Relationship goal",
@@ -158,6 +157,7 @@
   "noQuestionsYetWarning": "No questions yet — at least 1 required",
 
   "addQuestionPageTitle": "Add a question",
+  "editQuestionPageTitle": "Edit question",
   "suggestAnotherQuestion": "↻ Suggest another question",
   "writeYourOwnQuestionHint": "No suggestion yet — write your own question",
   "questionTextLabel": "Question",
@@ -190,6 +190,50 @@
   "deleteAction": "Delete",
 
   "browsePageTitle": "Discover",
+  "chatTabLabel": "Chat",
+  "chatThreadChatTabLabel": "Chat",
+  "chatThreadProfileTabLabel": "Profile",
+  "chatEmptyTitle": "No matches yet",
+  "chatEmptySubtitle": "Solve someone's quiz in Discover to start a match",
+  "chatFirstTouchSectionTitle": "First Touch",
+  "chatFirstTouchPendingSectionTitle": "Waiting for reply",
+  "chatOpenSectionTitle": "Chat",
+  "chatFirstTouchHint": "You matched! Send the first message.",
+  "chatFirstTouchPendingHint": "Waiting for a reply...",
+  "chatIncomingFirstTouchHint": "They solved your quiz and said hi — reply to open the chat.",
+  "chatWaitingForReplyHint": "You'll be able to send another message once they reply.",
+  "chatMessageHint": "Message...",
+  "myQuizzesTabLabel": "My Quizzes",
+  "myQuizzesActiveBadge": "Active",
+  "myQuizzesActivateAction": "Activate",
+  "myQuizzesEditAction": "Edit",
+  "myQuizzesCreateNewAction": "Create a new quiz",
+  "myQuizzesEmptyTitle": "No quiz yet",
+  "myQuizzesEmptySubtitle": "Create a quiz so people can discover you",
+  "myQuizzesLimitReachedMessage": "You can have up to 3 quizzes. Delete one to add a new one.",
+  "myQuizzesDeleteConfirmTitle": "Delete this quiz?",
+  "myQuizzesDeleteConfirmBody": "This permanently deletes the quiz and its questions.",
+  "myQuizzesCannotDeleteActiveMessage": "You can't delete your active quiz — activate another one first.",
+  "myQuizzesQuestionCount": "{count} questions",
+  "@myQuizzesQuestionCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "myQuizzesThresholdLabel": "Pass with {threshold}/{count}",
+  "@myQuizzesThresholdLabel": {
+    "placeholders": {"threshold": {"type": "int"}, "count": {"type": "int"}}
+  },
+  "profileTabLabel": "Profile",
+  "profileAboutSectionTitle": "About",
+  "profileLocationLabel": "Location",
+  "profileNoLocationSet": "Not set",
+  "profileChangeLocationAction": "Change",
+  "profileSignOutAction": "Sign out",
+  "profileSignOutConfirmTitle": "Sign out?",
+  "profileSignOutConfirmBody": "You'll need to sign in again to come back.",
+  "profileDeleteAccountAction": "Delete account",
+  "profileDeleteAccountConfirmTitle": "Delete your account?",
+  "profileDeleteAccountConfirmBody": "This permanently deletes your profile, quizzes, matches, messages, and photos. This can't be undone.",
+  "notImplementedMessage": "Not implemented yet",
   "browseEmptyTitle": "No one to show right now",
   "browseEmptySubtitle": "Check back later, or adjust your quiz categories to widen your matches",
   "commonInterestsCount": "{count} shared interests",
@@ -197,11 +241,65 @@
     "placeholders": {"count": {"type": "int"}}
   },
   "retryAction": "Retry",
-  "quizSolveComingSoonTitle": "Quiz solving is coming soon",
-  "quizSolveComingSoonMessage": "You'll be able to solve {name}'s quiz here shortly.",
-  "@quizSolveComingSoonMessage": {
+  "browseDistanceFilterLabel": "Distance",
+  "browseDistanceValueKm": "{km} km",
+  "@browseDistanceValueKm": {
+    "placeholders": {"km": {"type": "int"}}
+  },
+  "browseDistanceRangeValue": "{min}-{max} km",
+  "@browseDistanceRangeValue": {
+    "placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}
+  },
+  "browseAgeFilterLabel": "Age",
+  "browseAgeValueYears": "{age}",
+  "@browseAgeValueYears": {
+    "placeholders": {"age": {"type": "int"}}
+  },
+  "browseAgeRangeValue": "{min}-{max}",
+  "@browseAgeRangeValue": {
+    "placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}
+  },
+  "browseFilterDoneAction": "Done",
+  "browseInterestsLabel": "Interests",
+  "browseHeightValue": "{height} cm",
+  "@browseHeightValue": {
+    "placeholders": {"height": {"type": "int"}}
+  },
+  "browseSolveQuizAction": "Solve {name}'s quiz",
+  "@browseSolveQuizAction": {
     "placeholders": {"name": {"type": "String"}}
   },
+  "browseDistanceAwayLabel": "{km} km away",
+  "@browseDistanceAwayLabel": {
+    "placeholders": {"km": {"type": "int"}}
+  },
+
+  "quizSolvePageTitle": "{name}'s quiz",
+  "@quizSolvePageTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "quizSolveQuestionCounter": "Question {current} of {total}",
+  "@quizSolveQuestionCounter": {
+    "placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}
+  },
+  "quizSolveSubmitAction": "Submit answers",
+  "quizSolveDoneAction": "Done",
+  "quizSolveMessageAction": "Message {name}",
+  "@quizSolveMessageAction": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "quizSolveKeepSolvingAction": "Keep solving quizzes",
+  "quizSolvePassedTitle": "You matched!",
+  "quizSolveFailedTitle": "Not quite this time",
+  "quizSolveScoreSummary": "{score}/{total} correct — {threshold} needed to match",
+  "@quizSolveScoreSummary": {
+    "placeholders": {"score": {"type": "int"}, "total": {"type": "int"}, "threshold": {"type": "int"}}
+  },
+  "quizSolveAttemptPendingMessage": "You already have an answer waiting on this person's reply.",
+  "quizSolveMaxAttemptsMessage": "You've used all your attempts on this person's quiz.",
+  "quizSolveCooldownMessage": "You can try this person's quiz again later.",
+  "quizSolveAlreadyMatchedMessage": "You're already matched with this person — check Chat.",
+  "quizSolveQuizUnavailableMessage": "This quiz isn't available anymore.",
 
   "locationPickerTitle": "Where are you?",
   "locationSearchHint": "Search for a place...",

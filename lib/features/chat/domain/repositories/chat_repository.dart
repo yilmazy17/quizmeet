@@ -1,0 +1,36 @@
+import '../../../../core/utils/result.dart';
+import '../entities/chat_message.dart';
+import '../entities/chat_thread_detail.dart';
+import '../entities/chat_thread_summary.dart';
+
+abstract class ChatRepository {
+  /// One-shot read of all of the current user's active matches (as solver
+  /// or target), bucketed for `ChatListPage`. Expired/failed attempts are
+  /// excluded — they've already dropped out of both Browse and Chat.
+  Future<Result<List<ChatThreadSummary>>> fetchThreads();
+
+  /// Live version of [fetchThreads] — re-emits on any relevant
+  /// `quizAttempts` change (new match, first message sent, reply arrives),
+  /// so the list and the bottom-tab unread badge never need a manual
+  /// refresh.
+  Stream<Result<List<ChatThreadSummary>>> watchThreads();
+
+  /// Live thread detail (counterparty profile + bucket/`canSend`) — updates
+  /// automatically when the counterparty sends the opener or replies,
+  /// without the viewer needing to leave and reopen the thread.
+  Stream<Result<ChatThreadDetail>> watchThreadDetail(String attemptId);
+
+  /// Live-updating message history, oldest first.
+  Stream<Result<List<ChatMessage>>> watchMessages(String attemptId);
+
+  /// Goes through the `sendChatMessage` Cloud Function, which enforces the
+  /// first-touch/wait-for-reply rule server-side — never a direct Firestore
+  /// write (see `firestore.rules`, which denies client writes here).
+  Future<Result<void>> sendMessage({required String attemptId, required String text});
+
+  /// Stamps the viewer's own `solverReadAt`/`targetReadAt` field with now —
+  /// a direct Firestore write (not a Cloud Function), permitted by a
+  /// narrowly-scoped rule that only lets a participant touch their own
+  /// read-receipt field and nothing else on the doc.
+  Future<Result<void>> markThreadRead(String attemptId);
+}

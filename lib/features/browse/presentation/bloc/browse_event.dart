@@ -14,3 +14,23 @@ class BrowseStarted extends BrowseEvent {
 class BrowseRefreshRequested extends BrowseEvent {
   const BrowseRefreshRequested();
 }
+
+class BrowseDistanceRangeChanged extends BrowseEvent {
+  const BrowseDistanceRangeChanged({required this.minDistanceKm, required this.maxDistanceKm});
+
+  final int minDistanceKm;
+  final int maxDistanceKm;
+
+  @override
+  List<Object?> get props => [minDistanceKm, maxDistanceKm];
+}
+
+class BrowseAgeRangeChanged extends BrowseEvent {
+  const BrowseAgeRangeChanged({required this.minAgeYears, required this.maxAgeYears});
+
+  final int minAgeYears;
+  final int maxAgeYears;
+
+  @override
+  List<Object?> get props => [minAgeYears, maxAgeYears];
+}

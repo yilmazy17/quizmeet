@@ -137,6 +137,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get saveAndContinueAction => 'Kaydet ve devam et';
 
   @override
+  String get saveAction => 'Kaydet';
+
+  @override
   String get skipAction => 'Atla →';
 
   @override
@@ -202,12 +205,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get schoolPlaceholder => 'Örn. Boğaziçi Üniversitesi';
-
-  @override
-  String get cityLabel => 'Şehir';
-
-  @override
-  String get cityPlaceholder => 'Örn. İstanbul';
 
   @override
   String get heightLabel => 'Boy (cm)';
@@ -329,6 +326,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get addQuestionPageTitle => 'Soru ekle';
 
   @override
+  String get editQuestionPageTitle => 'Soruyu düzenle';
+
+  @override
   String get suggestAnotherQuestion => '↻ Farklı bir soru öner';
 
   @override
@@ -385,6 +385,133 @@ class AppLocalizationsTr extends AppLocalizations {
   String get browsePageTitle => 'Keşfet';
 
   @override
+  String get chatTabLabel => 'Sohbet';
+
+  @override
+  String get chatThreadChatTabLabel => 'Sohbet';
+
+  @override
+  String get chatThreadProfileTabLabel => 'Profil';
+
+  @override
+  String get chatEmptyTitle => 'Henüz eşleşme yok';
+
+  @override
+  String get chatEmptySubtitle =>
+      'Eşleşmeye başlamak için Keşfet\'ten birinin quizini çöz';
+
+  @override
+  String get chatFirstTouchSectionTitle => 'İlk Mesaj';
+
+  @override
+  String get chatFirstTouchPendingSectionTitle => 'Cevap bekleniyor';
+
+  @override
+  String get chatOpenSectionTitle => 'Sohbet';
+
+  @override
+  String get chatFirstTouchHint => 'Eşleştiniz! İlk mesajı gönder.';
+
+  @override
+  String get chatFirstTouchPendingHint => 'Cevap bekleniyor...';
+
+  @override
+  String get chatIncomingFirstTouchHint =>
+      'Quizini çözdü ve merhaba dedi — sohbeti açmak için cevap ver.';
+
+  @override
+  String get chatWaitingForReplyHint =>
+      'Karşı taraf cevap verince tekrar mesaj gönderebilirsin.';
+
+  @override
+  String get chatMessageHint => 'Mesaj...';
+
+  @override
+  String get myQuizzesTabLabel => 'Quizlerim';
+
+  @override
+  String get myQuizzesActiveBadge => 'Aktif';
+
+  @override
+  String get myQuizzesActivateAction => 'Aktif et';
+
+  @override
+  String get myQuizzesEditAction => 'Düzenle';
+
+  @override
+  String get myQuizzesCreateNewAction => 'Yeni quiz oluştur';
+
+  @override
+  String get myQuizzesEmptyTitle => 'Henüz quiz yok';
+
+  @override
+  String get myQuizzesEmptySubtitle =>
+      'İnsanların seni keşfedebilmesi için bir quiz oluştur';
+
+  @override
+  String get myQuizzesLimitReachedMessage =>
+      'En fazla 3 quiziniz olabilir. Yeni bir quiz eklemek için önce birini silmelisiniz.';
+
+  @override
+  String get myQuizzesDeleteConfirmTitle => 'Bu quiz silinsin mi?';
+
+  @override
+  String get myQuizzesDeleteConfirmBody =>
+      'Bu işlem quizi ve sorularını kalıcı olarak siler.';
+
+  @override
+  String get myQuizzesCannotDeleteActiveMessage =>
+      'Aktif quizini silemezsin — önce başka bir quizi aktif etmelisin.';
+
+  @override
+  String myQuizzesQuestionCount(int count) {
+    return '$count soru';
+  }
+
+  @override
+  String myQuizzesThresholdLabel(int threshold, int count) {
+    return '$count sorudan $threshold doğru geçer';
+  }
+
+  @override
+  String get profileTabLabel => 'Profil';
+
+  @override
+  String get profileAboutSectionTitle => 'Hakkında';
+
+  @override
+  String get profileLocationLabel => 'Konum';
+
+  @override
+  String get profileNoLocationSet => 'Belirtilmedi';
+
+  @override
+  String get profileChangeLocationAction => 'Değiştir';
+
+  @override
+  String get profileSignOutAction => 'Çıkış yap';
+
+  @override
+  String get profileSignOutConfirmTitle => 'Çıkış yapılsın mı?';
+
+  @override
+  String get profileSignOutConfirmBody =>
+      'Geri dönmek için tekrar giriş yapman gerekecek.';
+
+  @override
+  String get profileDeleteAccountAction => 'Hesabı sil';
+
+  @override
+  String get profileDeleteAccountConfirmTitle => 'Hesabın silinsin mi?';
+
+  @override
+  String get profileDeleteAccountConfirmBody =>
+      'Bu işlem profilini, quizlerini, eşleşmelerini, mesajlarını ve fotoğraflarını kalıcı olarak siler. Bu işlem geri alınamaz.';
+
+  @override
+  String get notImplementedMessage => 'Henüz eklenmedi';
+
+  @override
   String get browseEmptyTitle => 'Şu an gösterecek kimse yok';
 
   @override
@@ -400,12 +527,105 @@ class AppLocalizationsTr extends AppLocalizations {
   String get retryAction => 'Tekrar dene';
 
   @override
-  String get quizSolveComingSoonTitle => 'Quiz çözme yakında geliyor';
+  String get browseDistanceFilterLabel => 'Mesafe';
 
   @override
-  String quizSolveComingSoonMessage(String name) {
-    return '$name adlı kullanıcının quizini yakında burada çözebileceksin.';
+  String browseDistanceValueKm(int km) {
+    return '$km km';
   }
+
+  @override
+  String browseDistanceRangeValue(int min, int max) {
+    return '$min-$max km';
+  }
+
+  @override
+  String get browseAgeFilterLabel => 'Yaş';
+
+  @override
+  String browseAgeValueYears(int age) {
+    return '$age';
+  }
+
+  @override
+  String browseAgeRangeValue(int min, int max) {
+    return '$min-$max';
+  }
+
+  @override
+  String get browseFilterDoneAction => 'Tamam';
+
+  @override
+  String get browseInterestsLabel => 'İlgi alanları';
+
+  @override
+  String browseHeightValue(int height) {
+    return '$height cm';
+  }
+
+  @override
+  String browseSolveQuizAction(String name) {
+    return '$name adlı kişinin quizini çöz';
+  }
+
+  @override
+  String browseDistanceAwayLabel(int km) {
+    return '$km km uzaklıkta';
+  }
+
+  @override
+  String quizSolvePageTitle(String name) {
+    return '$name adlı kişinin quizi';
+  }
+
+  @override
+  String quizSolveQuestionCounter(int current, int total) {
+    return '$total sorudan $current.';
+  }
+
+  @override
+  String get quizSolveSubmitAction => 'Cevapları gönder';
+
+  @override
+  String get quizSolveDoneAction => 'Tamam';
+
+  @override
+  String quizSolveMessageAction(String name) {
+    return '$name\'a mesaj gönder';
+  }
+
+  @override
+  String get quizSolveKeepSolvingAction => 'Quiz çözmeye devam et';
+
+  @override
+  String get quizSolvePassedTitle => 'Eşleştiniz!';
+
+  @override
+  String get quizSolveFailedTitle => 'Bu sefer olmadı';
+
+  @override
+  String quizSolveScoreSummary(int score, int total, int threshold) {
+    return '$total sorudan $score doğru — eşleşmek için $threshold gerekiyor';
+  }
+
+  @override
+  String get quizSolveAttemptPendingMessage =>
+      'Bu kişinin cevap vermesini bekleyen bir denemen zaten var.';
+
+  @override
+  String get quizSolveMaxAttemptsMessage =>
+      'Bu kişinin quizi için tüm deneme hakların doldu.';
+
+  @override
+  String get quizSolveCooldownMessage =>
+      'Bu kişinin quizini daha sonra tekrar deneyebilirsin.';
+
+  @override
+  String get quizSolveAlreadyMatchedMessage =>
+      'Bu kişiyle zaten eşleştin — Sohbet\'e bak.';
+
+  @override
+  String get quizSolveQuizUnavailableMessage => 'Bu quiz artık mevcut değil.';
 
   @override
   String get locationPickerTitle => 'Neredesin?';

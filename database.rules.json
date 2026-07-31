@@ -1,0 +1,23 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "chatParticipants": {
+      "$attemptId": {
+        ".read": "auth != null && (data.child('solverId').val() === auth.uid || data.child('targetId').val() === auth.uid)",
+        ".write": false
+      }
+    },
+
+    "chatMessages": {
+      "$attemptId": {
+        ".read": "auth != null && (root.child('chatParticipants').child($attemptId).child('solverId').val() === auth.uid || root.child('chatParticipants').child($attemptId).child('targetId').val() === auth.uid)",
+        ".write": false,
+        "$messageId": {
+          ".validate": "newData.hasChildren(['senderId', 'text', 'createdAt'])"
+        }
+      }
+    }
+  }
+}

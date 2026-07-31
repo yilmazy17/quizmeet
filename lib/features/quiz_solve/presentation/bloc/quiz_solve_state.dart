@@ -1,0 +1,83 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../../core/error/failure.dart';
+import '../../domain/entities/quiz_attempt_result.dart';
+import '../../domain/entities/quiz_to_solve.dart';
+
+class QuizSolveState extends Equatable {
+  const QuizSolveState({
+    this.isLoading = true,
+    this.quiz,
+    this.loadFailure,
+    this.currentIndex = 0,
+    this.optionOrder = const {},
+    this.selectedDisplayIndex = const {},
+    this.isSubmitting = false,
+    this.result,
+    this.actionFailure,
+  });
+
+  final bool isLoading;
+  final QuizToSolve? quiz;
+  final Failure? loadFailure;
+
+  final int currentIndex;
+
+  /// questionIndex -> shuffled option positions, each value the index into
+  /// that question's original `options` list. Generated once when the quiz
+  /// loads so option order stays put while paging back and forth, but is
+  /// freshly randomized on every new `loadQuiz` (i.e. every render/attempt).
+  final Map<int, List<int>> optionOrder;
+
+  /// questionIndex -> tapped position within `optionOrder[questionIndex]`.
+  final Map<int, int> selectedDisplayIndex;
+
+  final bool isSubmitting;
+  final QuizAttemptResult? result;
+
+  /// Terminal submission failure (cooldown active, attempt cap reached, an
+  /// already-pending attempt, or the quiz stopped being active mid-flow).
+  final Failure? actionFailure;
+
+  bool get isLastQuestion => quiz != null && currentIndex == quiz!.questions.length - 1;
+
+  bool get canProceed => selectedDisplayIndex.containsKey(currentIndex);
+
+  QuizSolveState copyWith({
+    bool? isLoading,
+    QuizToSolve? quiz,
+    Failure? loadFailure,
+    int? currentIndex,
+    Map<int, List<int>>? optionOrder,
+    Map<int, int>? selectedDisplayIndex,
+    bool? isSubmitting,
+    QuizAttemptResult? result,
+    Failure? actionFailure,
+    bool clearActionFailure = false,
+  }) {
+    return QuizSolveState(
+      isLoading: isLoading ?? this.isLoading,
+      quiz: quiz ?? this.quiz,
+      loadFailure: loadFailure ?? this.loadFailure,
+      currentIndex: currentIndex ?? this.currentIndex,
+      optionOrder: optionOrder ?? this.optionOrder,
+      selectedDisplayIndex: selectedDisplayIndex ?? this.selectedDisplayIndex,
+      isSubmitting: isSubmitting ?? this.isSubmitting,
+      result: result ?? this.result,
+      actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+        isLoading,
+        quiz,
+        loadFailure,
+        currentIndex,
+        optionOrder,
+        selectedDisplayIndex,
+        isSubmitting,
+        result,
+        actionFailure,
+      ];
+}

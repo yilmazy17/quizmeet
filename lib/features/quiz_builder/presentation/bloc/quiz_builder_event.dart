@@ -10,7 +10,14 @@ sealed class QuizBuilderEvent extends Equatable {
 }
 
 class QuizBuilderStarted extends QuizBuilderEvent {
-  const QuizBuilderStarted();
+  const QuizBuilderStarted({this.editingQuizId});
+
+  /// When set, the bloc loads this existing quiz's data into the draft
+  /// instead of starting from an empty one — see My Quizzes' "Edit" action.
+  final String? editingQuizId;
+
+  @override
+  List<Object?> get props => [editingQuizId];
 }
 
 class QuizBuilderCategoryToggled extends QuizBuilderEvent {
@@ -48,6 +55,14 @@ class QuizBuilderStepBackRequested extends QuizBuilderEvent {
 
 class QuizBuilderQuestionAdded extends QuizBuilderEvent {
   const QuizBuilderQuestionAdded(this.question);
+  final QuizQuestionDraft question;
+
+  @override
+  List<Object?> get props => [question];
+}
+
+class QuizBuilderQuestionUpdated extends QuizBuilderEvent {
+  const QuizBuilderQuestionUpdated(this.question);
   final QuizQuestionDraft question;
 
   @override

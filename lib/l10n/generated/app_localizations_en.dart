@@ -135,6 +135,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAndContinueAction => 'Save and continue';
 
   @override
+  String get saveAction => 'Save';
+
+  @override
   String get skipAction => 'Skip →';
 
   @override
@@ -201,12 +204,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get schoolPlaceholder => 'e.g. Boğaziçi University';
-
-  @override
-  String get cityLabel => 'City';
-
-  @override
-  String get cityPlaceholder => 'e.g. Istanbul';
 
   @override
   String get heightLabel => 'Height (cm)';
@@ -328,6 +325,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addQuestionPageTitle => 'Add a question';
 
   @override
+  String get editQuestionPageTitle => 'Edit question';
+
+  @override
   String get suggestAnotherQuestion => '↻ Suggest another question';
 
   @override
@@ -385,6 +385,133 @@ class AppLocalizationsEn extends AppLocalizations {
   String get browsePageTitle => 'Discover';
 
   @override
+  String get chatTabLabel => 'Chat';
+
+  @override
+  String get chatThreadChatTabLabel => 'Chat';
+
+  @override
+  String get chatThreadProfileTabLabel => 'Profile';
+
+  @override
+  String get chatEmptyTitle => 'No matches yet';
+
+  @override
+  String get chatEmptySubtitle =>
+      'Solve someone\'s quiz in Discover to start a match';
+
+  @override
+  String get chatFirstTouchSectionTitle => 'First Touch';
+
+  @override
+  String get chatFirstTouchPendingSectionTitle => 'Waiting for reply';
+
+  @override
+  String get chatOpenSectionTitle => 'Chat';
+
+  @override
+  String get chatFirstTouchHint => 'You matched! Send the first message.';
+
+  @override
+  String get chatFirstTouchPendingHint => 'Waiting for a reply...';
+
+  @override
+  String get chatIncomingFirstTouchHint =>
+      'They solved your quiz and said hi — reply to open the chat.';
+
+  @override
+  String get chatWaitingForReplyHint =>
+      'You\'ll be able to send another message once they reply.';
+
+  @override
+  String get chatMessageHint => 'Message...';
+
+  @override
+  String get myQuizzesTabLabel => 'My Quizzes';
+
+  @override
+  String get myQuizzesActiveBadge => 'Active';
+
+  @override
+  String get myQuizzesActivateAction => 'Activate';
+
+  @override
+  String get myQuizzesEditAction => 'Edit';
+
+  @override
+  String get myQuizzesCreateNewAction => 'Create a new quiz';
+
+  @override
+  String get myQuizzesEmptyTitle => 'No quiz yet';
+
+  @override
+  String get myQuizzesEmptySubtitle =>
+      'Create a quiz so people can discover you';
+
+  @override
+  String get myQuizzesLimitReachedMessage =>
+      'You can have up to 3 quizzes. Delete one to add a new one.';
+
+  @override
+  String get myQuizzesDeleteConfirmTitle => 'Delete this quiz?';
+
+  @override
+  String get myQuizzesDeleteConfirmBody =>
+      'This permanently deletes the quiz and its questions.';
+
+  @override
+  String get myQuizzesCannotDeleteActiveMessage =>
+      'You can\'t delete your active quiz — activate another one first.';
+
+  @override
+  String myQuizzesQuestionCount(int count) {
+    return '$count questions';
+  }
+
+  @override
+  String myQuizzesThresholdLabel(int threshold, int count) {
+    return 'Pass with $threshold/$count';
+  }
+
+  @override
+  String get profileTabLabel => 'Profile';
+
+  @override
+  String get profileAboutSectionTitle => 'About';
+
+  @override
+  String get profileLocationLabel => 'Location';
+
+  @override
+  String get profileNoLocationSet => 'Not set';
+
+  @override
+  String get profileChangeLocationAction => 'Change';
+
+  @override
+  String get profileSignOutAction => 'Sign out';
+
+  @override
+  String get profileSignOutConfirmTitle => 'Sign out?';
+
+  @override
+  String get profileSignOutConfirmBody =>
+      'You\'ll need to sign in again to come back.';
+
+  @override
+  String get profileDeleteAccountAction => 'Delete account';
+
+  @override
+  String get profileDeleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get profileDeleteAccountConfirmBody =>
+      'This permanently deletes your profile, quizzes, matches, messages, and photos. This can\'t be undone.';
+
+  @override
+  String get notImplementedMessage => 'Not implemented yet';
+
+  @override
   String get browseEmptyTitle => 'No one to show right now';
 
   @override
@@ -400,12 +527,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retryAction => 'Retry';
 
   @override
-  String get quizSolveComingSoonTitle => 'Quiz solving is coming soon';
+  String get browseDistanceFilterLabel => 'Distance';
 
   @override
-  String quizSolveComingSoonMessage(String name) {
-    return 'You\'ll be able to solve $name\'s quiz here shortly.';
+  String browseDistanceValueKm(int km) {
+    return '$km km';
   }
+
+  @override
+  String browseDistanceRangeValue(int min, int max) {
+    return '$min-$max km';
+  }
+
+  @override
+  String get browseAgeFilterLabel => 'Age';
+
+  @override
+  String browseAgeValueYears(int age) {
+    return '$age';
+  }
+
+  @override
+  String browseAgeRangeValue(int min, int max) {
+    return '$min-$max';
+  }
+
+  @override
+  String get browseFilterDoneAction => 'Done';
+
+  @override
+  String get browseInterestsLabel => 'Interests';
+
+  @override
+  String browseHeightValue(int height) {
+    return '$height cm';
+  }
+
+  @override
+  String browseSolveQuizAction(String name) {
+    return 'Solve $name\'s quiz';
+  }
+
+  @override
+  String browseDistanceAwayLabel(int km) {
+    return '$km km away';
+  }
+
+  @override
+  String quizSolvePageTitle(String name) {
+    return '$name\'s quiz';
+  }
+
+  @override
+  String quizSolveQuestionCounter(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String get quizSolveSubmitAction => 'Submit answers';
+
+  @override
+  String get quizSolveDoneAction => 'Done';
+
+  @override
+  String quizSolveMessageAction(String name) {
+    return 'Message $name';
+  }
+
+  @override
+  String get quizSolveKeepSolvingAction => 'Keep solving quizzes';
+
+  @override
+  String get quizSolvePassedTitle => 'You matched!';
+
+  @override
+  String get quizSolveFailedTitle => 'Not quite this time';
+
+  @override
+  String quizSolveScoreSummary(int score, int total, int threshold) {
+    return '$score/$total correct — $threshold needed to match';
+  }
+
+  @override
+  String get quizSolveAttemptPendingMessage =>
+      'You already have an answer waiting on this person\'s reply.';
+
+  @override
+  String get quizSolveMaxAttemptsMessage =>
+      'You\'ve used all your attempts on this person\'s quiz.';
+
+  @override
+  String get quizSolveCooldownMessage =>
+      'You can try this person\'s quiz again later.';
+
+  @override
+  String get quizSolveAlreadyMatchedMessage =>
+      'You\'re already matched with this person — check Chat.';
+
+  @override
+  String get quizSolveQuizUnavailableMessage =>
+      'This quiz isn\'t available anymore.';
 
   @override
   String get locationPickerTitle => 'Where are you?';

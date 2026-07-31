@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/utils/result.dart';
+import '../../domain/entities/category.dart';
 import '../../domain/entities/quiz_draft.dart';
 import '../../domain/repositories/quiz_builder_repository.dart';
 import 'quiz_builder_event.dart';
@@ -14,6 +16,7 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     on<QuizBuilderStepNextRequested>(_onStepNext);
     on<QuizBuilderStepBackRequested>(_onStepBack);
     on<QuizBuilderQuestionAdded>(_onQuestionAdded);
+    on<QuizBuilderQuestionUpdated>(_onQuestionUpdated);
     on<QuizBuilderQuestionRemoved>(_onQuestionRemoved);
     on<QuizBuilderThresholdChanged>(_onThresholdChanged);
     on<QuizBuilderPublishRequested>(_onPublishRequested);
@@ -24,10 +27,23 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
 
   Future<void> _onStarted(QuizBuilderStarted event, Emitter<QuizBuilderState> emit) async {
     emit(state.copyWith(isLoadingCategories: true));
-    final result = await _repository.fetchCategories();
-    result.when(
-      ok: (categories) => emit(state.copyWith(categories: categories, isLoadingCategories: false)),
-      err: (failure) => emit(state.copyWith(isLoadingCategories: false, actionFailure: failure)),
+    final categoriesResult = await _repository.fetchCategories();
+    if (categoriesResult case Err(:final failure)) {
+      emit(state.copyWith(isLoadingCategories: false, actionFailure: failure));
+      return;
+    }
+    final categories = (categoriesResult as Ok<List<Category>>).value;
+
+    final editingQuizId = event.editingQuizId;
+    if (editingQuizId == null) {
+      emit(state.copyWith(categories: categories, isLoadingCategories: false));
+      return;
+    }
+
+    final draftResult = await _repository.loadQuizForEdit(editingQuizId);
+    draftResult.when(
+      ok: (draft) => emit(state.copyWith(categories: categories, isLoadingCategories: false, draft: draft)),
+      err: (failure) => emit(state.copyWith(categories: categories, isLoadingCategories: false, actionFailure: failure)),
     );
   }
 
@@ -107,6 +123,12 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
 
   void _onQuestionAdded(QuizBuilderQuestionAdded event, Emitter<QuizBuilderState> emit) {
     emit(state.copyWith(draft: state.draft.copyWith(questions: [...state.draft.questions, event.question])));
+  }
+
+  void _onQuestionUpdated(QuizBuilderQuestionUpdated event, Emitter<QuizBuilderState> emit) {
+    final questions =
+        state.draft.questions.map((q) => q.localId == event.question.localId ? event.question : q).toList();
+    emit(state.copyWith(draft: state.draft.copyWith(questions: questions)));
   }
 
   void _onQuestionRemoved(QuizBuilderQuestionRemoved event, Emitter<QuizBuilderState> emit) {

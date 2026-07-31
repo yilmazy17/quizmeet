@@ -1,0 +1,329 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+
+import '../../../../core/di/injector.dart';
+import '../../../../core/router/fade_page_route.dart';
+import '../../../../core/theme/app_radii.dart';
+import '../../../../core/theme/quizmeet_colors.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/widgets/app_chip.dart';
+import '../../../../shared/widgets/app_loading_indicator.dart';
+import '../../../../shared/widgets/app_primary_button.dart';
+import '../../../../shared/widgets/step_progress_bar.dart';
+import '../../../onboarding/presentation/extended_info_labels.dart';
+import '../../../quiz_builder/data/category_cache_service.dart';
+import '../../../quiz_builder/domain/entities/category.dart';
+import '../../../quiz_solve/presentation/pages/quiz_solve_page.dart';
+import '../../domain/entities/browse_candidate.dart';
+
+/// Shown before a solve attempt starts — a blurred main photo (photos only
+/// reveal on a chat reply per spec §2.1, not built yet), the extended-info
+/// fields collected at onboarding, and this candidate's top-level interest
+/// categories — so tapping a browse row isn't an immediate commitment to
+/// solving their quiz.
+///
+/// Note: spec §2.1 says extended info should stay hidden until a
+/// solve-match/reply reveal fires — shown unconditionally here per explicit
+/// product direction (2026-08-01), ahead of Chat landing the real reveal
+/// mechanism. Revisit once that exists.
+///
+/// Just a `Scaffold`+`AppBar` wrapper around [CandidateProfileBody] — that
+/// widget is the reusable part, also embedded directly (no Scaffold) as the
+/// "Profile" tab on `ChatThreadPage`.
+class CandidateProfilePreviewPage extends StatelessWidget {
+  const CandidateProfilePreviewPage({
+    super.key,
+    required this.candidate,
+    this.alreadyMatched = false,
+    this.onMatchCreated,
+  });
+
+  final BrowseCandidate candidate;
+
+  /// True when opened from a Chat thread rather than Browse — the solver
+  /// already passed this person's quiz, so the photo shows unblurred and
+  /// there's no "solve their quiz" action to offer.
+  final bool alreadyMatched;
+
+  /// Called right before popping back to Browse after a new match is
+  /// created (via the "solve their quiz" flow this page leads to) — Browse
+  /// can't discover this on its own since a match created several pushed
+  /// pages deep isn't visible to its own `BrowseBloc` through `Provider`.
+  /// Unused when [alreadyMatched] is true (no solve action to offer then).
+  final VoidCallback? onMatchCreated;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(candidate.displayName)),
+      body: SafeArea(
+        child: CandidateProfileBody(candidate: candidate, alreadyMatched: alreadyMatched, onMatchCreated: onMatchCreated),
+      ),
+    );
+  }
+}
+
+/// The actual profile content (photo, name/age, location, extended info,
+/// interests, and — unless [alreadyMatched] — a "solve their quiz" button).
+/// Self-contained (brings its own padding) so it can be dropped into any
+/// body: [CandidateProfilePreviewPage]'s `Scaffold`, or a `TabBarView` page.
+class CandidateProfileBody extends StatefulWidget {
+  const CandidateProfileBody({super.key, required this.candidate, this.alreadyMatched = false, this.onMatchCreated});
+
+  final BrowseCandidate candidate;
+  final bool alreadyMatched;
+  final VoidCallback? onMatchCreated;
+
+  @override
+  State<CandidateProfileBody> createState() => _CandidateProfileBodyState();
+}
+
+class _CandidateProfileBodyState extends State<CandidateProfileBody> {
+  List<Category>? _categories;
+
+  @override
+  void initState() {
+    super.initState();
+    sl<CategoryCacheService>().categories().then((categories) {
+      if (mounted) setState(() => _categories = categories);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final brand = context.quizmeetColors;
+    final locale = Localizations.localeOf(context).languageCode;
+    final candidate = widget.candidate;
+    final categories = _categories;
+
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: AppRadii.card,
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 320,
+                      child: candidate.mainPhotoUrl == null
+                          ? ColoredBox(color: brand.elevatedSurface)
+                          : (widget.alreadyMatched && candidate.photoUrls.length > 1)
+                              ? _PhotoGallery(photoUrls: candidate.photoUrls)
+                              : _buildMaybeBlurredPhoto(brand),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    candidate.age == null ? candidate.displayName : '${candidate.displayName}, ${candidate.age}',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  if (candidate.locationDisplayName != null) ...[
+                    const SizedBox(height: 4),
+                    _InfoRow(icon: Icons.location_on_outlined, text: candidate.locationDisplayName!),
+                  ],
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.commonInterestsCount(candidate.commonCategoryCount),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+                  ),
+                  ..._extendedInfoRows(context, l10n, candidate),
+                  const SizedBox(height: 16),
+                  Text(l10n.browseInterestsLabel, style: Theme.of(context).textTheme.labelMedium),
+                  const SizedBox(height: 9),
+                  if (categories == null)
+                    const AppLoadingIndicator()
+                  else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final categoryId in candidate.categoryIds)
+                          AppChip(label: _nameFor(categories, categoryId, locale), selected: false),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (!widget.alreadyMatched) ...[
+            const SizedBox(height: 12),
+            AppPrimaryButton(
+              label: l10n.browseSolveQuizAction(candidate.displayName),
+              onPressed: () => Navigator.of(context).push(
+                FadePageRoute(
+                  builder: (_) => QuizSolvePage(
+                    targetId: candidate.uid,
+                    targetDisplayName: candidate.displayName,
+                    onMatchCreated: widget.onMatchCreated,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMaybeBlurredPhoto(QuizmeetColors brand) {
+    final photo = Image.network(
+      widget.candidate.mainPhotoUrl!,
+      fit: BoxFit.cover,
+      // Browse precaches this URL before the page ever opens, so the
+      // common case is `wasSynchronouslyLoaded: true` (cache hit) — paint
+      // immediately, no fade. On a cache miss (precache lost the race,
+      // e.g. tapped in before it finished), show the same tinted
+      // placeholder as the no-photo case instead of a blank/white gap,
+      // then fade the photo in.
+      loadingBuilder: (context, child, progress) =>
+          progress == null ? child : ColoredBox(color: brand.elevatedSurface),
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded) return child;
+        return AnimatedOpacity(
+          opacity: frame == null ? 0 : 1,
+          duration: const Duration(milliseconds: 200),
+          child: child,
+        );
+      },
+    );
+    if (widget.alreadyMatched) return photo;
+    return ImageFiltered(
+      imageFilter: ImageFilter.blur(sigmaX: 30, sigmaY: 30, tileMode: TileMode.decal),
+      child: photo,
+    );
+  }
+
+  List<Widget> _extendedInfoRows(BuildContext context, AppLocalizations l10n, BrowseCandidate candidate) {
+    final rows = <Widget>[
+      if (candidate.job != null) _InfoRow(icon: Icons.work_outline, text: candidate.job!),
+      if (candidate.school != null) _InfoRow(icon: Icons.school_outlined, text: candidate.school!),
+      if (candidate.height != null) _InfoRow(icon: Icons.height, text: l10n.browseHeightValue(candidate.height!)),
+      if (candidate.relationshipGoal != null)
+        _InfoRow(icon: Icons.favorite_border, text: relationshipGoalLabel(l10n, candidate.relationshipGoal!)),
+      if (candidate.smokingDrinking != null)
+        _InfoRow(icon: Icons.local_bar_outlined, text: smokingDrinkingLabel(l10n, candidate.smokingDrinking!)),
+      if (candidate.religion != null) _InfoRow(icon: Icons.self_improvement_outlined, text: candidate.religion!),
+      if (candidate.zodiacSign != null)
+        _InfoRow(icon: Icons.star_border, text: zodiacSignLabel(l10n, candidate.zodiacSign!)),
+    ];
+    return rows.isEmpty ? const [] : [const SizedBox(height: 14), ...rows];
+  }
+
+  String _nameFor(List<Category> categories, String categoryId, String locale) {
+    for (final category in categories) {
+      if (category.id == categoryId) return category.localizedName(locale);
+    }
+    return categoryId;
+  }
+}
+
+/// Swipeable gallery for the already-matched case — only ever shown when
+/// `photoUrls.length > 1`, so there's always at least 2 segments in the
+/// progress bar.
+class _PhotoGallery extends StatefulWidget {
+  const _PhotoGallery({required this.photoUrls});
+
+  final List<String> photoUrls;
+
+  @override
+  State<_PhotoGallery> createState() => _PhotoGalleryState();
+}
+
+class _PhotoGalleryState extends State<_PhotoGallery> {
+  final _controller = PageController();
+  int _index = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        PageView.builder(
+          controller: _controller,
+          itemCount: widget.photoUrls.length,
+          onPageChanged: (index) => setState(() => _index = index),
+          // Without this, PageView disposes a page once it's swiped a
+          // couple of positions away, so swiping back rebuilds a fresh
+          // `Image.network` — even though the bytes are still in Flutter's
+          // image cache, that rebuild briefly shows the loading state
+          // again. `_KeepAlivePage` keeps every visited page's element
+          // (and its already-resolved image stream) alive for the gallery's
+          // lifetime instead, so once a photo has loaded once, it stays
+          // loaded — Instagram-post style.
+          itemBuilder: (context, index) => _KeepAlivePage(
+            child: Image.network(
+              widget.photoUrls[index],
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+            ),
+          ),
+        ),
+        Positioned(
+          top: 10,
+          left: 10,
+          right: 10,
+          child: StepProgressBar(current: _index + 1, total: widget.photoUrls.length),
+        ),
+      ],
+    );
+  }
+}
+
+/// Keeps [child] mounted for as long as its `PageView` ancestor is alive,
+/// even once scrolled off-screen far enough that it would otherwise be
+/// disposed and rebuilt on returning to it.
+class _KeepAlivePage extends StatefulWidget {
+  const _KeepAlivePage({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlivePage> createState() => _KeepAlivePageState();
+}
+
+class _KeepAlivePageState extends State<_KeepAlivePage> with AutomaticKeepAliveClientMixin<_KeepAlivePage> {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.quizmeetColors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: brand.muted),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+        ],
+      ),
+    );
+  }
+}

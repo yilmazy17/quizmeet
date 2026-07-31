@@ -14,10 +14,13 @@ import 'package:triviameet/features/auth/presentation/pages/auth_flow_page.dart'
 import 'package:triviameet/features/location/domain/entities/picked_location.dart';
 import 'package:triviameet/features/location/domain/entities/place_suggestion.dart';
 import 'package:triviameet/features/location/domain/repositories/location_repository.dart';
+import 'package:triviameet/features/onboarding/domain/entities/gender.dart';
 import 'package:triviameet/features/onboarding/domain/entities/onboarding_draft.dart';
 import 'package:triviameet/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:triviameet/features/onboarding/presentation/bloc/onboarding_bloc.dart';
 import 'package:triviameet/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:triviameet/features/profile/domain/entities/profile.dart';
+import 'package:triviameet/features/profile/domain/repositories/profile_repository.dart';
 import 'package:triviameet/features/quiz_builder/domain/entities/category.dart';
 import 'package:triviameet/features/quiz_builder/domain/entities/quiz_draft.dart';
 import 'package:triviameet/features/quiz_builder/domain/entities/seed_question_suggestion.dart';
@@ -168,10 +171,51 @@ class _FakeQuizBuilderRepository implements QuizBuilderRepository {
 
   @override
   Future<Result<String>> publishQuiz(QuizDraft draft) async => const Ok('quiz-id');
+
+  @override
+  Future<Result<QuizDraft>> loadQuizForEdit(String quizId) async => const Ok(QuizDraft());
+}
+
+class _FakeProfileRepository implements ProfileRepository {
+  @override
+  Future<Result<Profile>> fetchProfile() async => const Ok(Profile(
+        name: '',
+        birthday: null,
+        gender: null,
+        photos: [null, null, null, null, null],
+        extendedInfo: ExtendedInfoDraft(),
+        locationDisplayName: null,
+      ));
+
+  @override
+  Future<Result<void>> updateName(String name) async => throw UnimplementedError();
+
+  @override
+  Future<Result<void>> updateBirthday(DateTime birthday) async => throw UnimplementedError();
+
+  @override
+  Future<Result<void>> updateGender(Gender gender) async => throw UnimplementedError();
+
+  @override
+  Future<Result<void>> updateExtendedInfo(ExtendedInfoDraft info) async => throw UnimplementedError();
+
+  @override
+  Future<Result<String>> uploadPhoto({required File file, required int slotIndex}) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Result<void>> updatePhotos(List<String?> photos) async => throw UnimplementedError();
+
+  @override
+  Future<Result<void>> signOut() async => throw UnimplementedError();
+
+  @override
+  Future<Result<void>> deleteAccount() async => throw UnimplementedError();
 }
 
 void main() {
   setUp(() {
+    sl.registerLazySingleton<ProfileRepository>(() => _FakeProfileRepository());
     sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeUnauthenticatedRepository()));
     sl.registerFactory<AuthFlowBloc>(() => AuthFlowBloc(_FakeUnauthenticatedRepository()));
     sl.registerLazySingleton<OnboardingRepository>(() => const _FakeOnboardingRepository());

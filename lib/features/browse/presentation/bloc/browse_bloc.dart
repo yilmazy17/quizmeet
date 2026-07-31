@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/repositories/browse_repository.dart';
@@ -6,15 +8,112 @@ import 'browse_state.dart';
 
 class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
   BrowseBloc(this._repository) : super(const BrowseState()) {
-    on<BrowseStarted>(_onLoad);
-    on<BrowseRefreshRequested>(_onLoad);
+    on<BrowseStarted>(_onStarted);
+    on<BrowseRefreshRequested>(_onRefresh);
+    on<BrowseDistanceRangeChanged>(_onDistanceRangeChanged);
+    on<BrowseAgeRangeChanged>(_onAgeRangeChanged);
   }
 
   final BrowseRepository _repository;
 
-  Future<void> _onLoad(BrowseEvent event, Emitter<BrowseState> emit) async {
+  Future<void> _onStarted(BrowseStarted event, Emitter<BrowseState> emit) async {
     emit(state.copyWith(isLoading: true, clearFailure: true));
-    final result = await _repository.fetchCandidates();
+    var minDistanceKm = state.minDistanceKm;
+    var maxDistanceKm = state.maxDistanceKm;
+    var minAgeYears = state.minAgeYears;
+    var maxAgeYears = state.maxAgeYears;
+
+    final distanceResult = await _repository.fetchDistanceRange();
+    distanceResult.when(
+      ok: (range) {
+        minDistanceKm = range.$1;
+        maxDistanceKm = range.$2;
+      },
+      err: (_) {},
+    );
+    final ageResult = await _repository.fetchAgeRange();
+    ageResult.when(
+      ok: (range) {
+        minAgeYears = range.$1;
+        maxAgeYears = range.$2;
+      },
+      err: (_) {},
+    );
+
+    final result = await _repository.fetchCandidates(
+      minDistanceKm: minDistanceKm,
+      maxDistanceKm: maxDistanceKm,
+      minAgeYears: minAgeYears,
+      maxAgeYears: maxAgeYears,
+    );
+    result.when(
+      ok: (candidates) => emit(state.copyWith(
+        candidates: candidates,
+        isLoading: false,
+        minDistanceKm: minDistanceKm,
+        maxDistanceKm: maxDistanceKm,
+        minAgeYears: minAgeYears,
+        maxAgeYears: maxAgeYears,
+      )),
+      err: (failure) => emit(state.copyWith(
+        isLoading: false,
+        failure: failure,
+        minDistanceKm: minDistanceKm,
+        maxDistanceKm: maxDistanceKm,
+        minAgeYears: minAgeYears,
+        maxAgeYears: maxAgeYears,
+      )),
+    );
+  }
+
+  Future<void> _onRefresh(BrowseRefreshRequested event, Emitter<BrowseState> emit) async {
+    emit(state.copyWith(isLoading: true, clearFailure: true));
+    final result = await _repository.fetchCandidates(
+      minDistanceKm: state.minDistanceKm,
+      maxDistanceKm: state.maxDistanceKm,
+      minAgeYears: state.minAgeYears,
+      maxAgeYears: state.maxAgeYears,
+    );
+    result.when(
+      ok: (candidates) => emit(state.copyWith(candidates: candidates, isLoading: false)),
+      err: (failure) => emit(state.copyWith(isLoading: false, failure: failure)),
+    );
+  }
+
+  Future<void> _onDistanceRangeChanged(BrowseDistanceRangeChanged event, Emitter<BrowseState> emit) async {
+    emit(state.copyWith(
+      minDistanceKm: event.minDistanceKm,
+      maxDistanceKm: event.maxDistanceKm,
+      isLoading: true,
+      clearFailure: true,
+    ));
+    unawaited(_repository.saveDistanceRange(minDistanceKm: event.minDistanceKm, maxDistanceKm: event.maxDistanceKm));
+    final result = await _repository.fetchCandidates(
+      minDistanceKm: event.minDistanceKm,
+      maxDistanceKm: event.maxDistanceKm,
+      minAgeYears: state.minAgeYears,
+      maxAgeYears: state.maxAgeYears,
+    );
+    result.when(
+      ok: (candidates) => emit(state.copyWith(candidates: candidates, isLoading: false)),
+      err: (failure) => emit(state.copyWith(isLoading: false, failure: failure)),
+    );
+  }
+
+  Future<void> _onAgeRangeChanged(BrowseAgeRangeChanged event, Emitter<BrowseState> emit) async {
+    emit(state.copyWith(
+      minAgeYears: event.minAgeYears,
+      maxAgeYears: event.maxAgeYears,
+      isLoading: true,
+      clearFailure: true,
+    ));
+    unawaited(_repository.saveAgeRange(minAgeYears: event.minAgeYears, maxAgeYears: event.maxAgeYears));
+    final result = await _repository.fetchCandidates(
+      minDistanceKm: state.minDistanceKm,
+      maxDistanceKm: state.maxDistanceKm,
+      minAgeYears: event.minAgeYears,
+      maxAgeYears: event.maxAgeYears,
+    );
     result.when(
       ok: (candidates) => emit(state.copyWith(candidates: candidates, isLoading: false)),
       err: (failure) => emit(state.copyWith(isLoading: false, failure: failure)),

@@ -2,6 +2,10 @@ import 'package:equatable/equatable.dart';
 
 const kQuizCategoryCount = 5;
 
+/// A user may have at most this many quizzes at once (one active, the rest
+/// inactive) — see My Quizzes' "create new"/"delete" flows.
+const kMaxQuizzesPerOwner = 3;
+
 /// One of the 5 category slots chosen for a quiz. [subcategoryId] is
 /// optional — a category can be picked without narrowing to a subcategory.
 class QuizCategorySelection extends Equatable {
@@ -52,11 +56,18 @@ class QuizDraft extends Equatable {
     this.categorySelections = const [],
     this.questions = const [],
     this.threshold = 1,
+    this.editingQuizId,
   });
 
   final List<QuizCategorySelection> categorySelections;
   final List<QuizQuestionDraft> questions;
   final int threshold;
+
+  /// Non-null when this draft is editing an already-published quiz in
+  /// place (see My Quizzes' "Edit" action) rather than creating a new one —
+  /// carries the existing quiz's doc id through to `publishQuiz` so it
+  /// updates that doc instead of creating a fresh one.
+  final String? editingQuizId;
 
   int get totalQuestionCount => questions.length;
 
@@ -71,14 +82,16 @@ class QuizDraft extends Equatable {
     List<QuizCategorySelection>? categorySelections,
     List<QuizQuestionDraft>? questions,
     int? threshold,
+    String? editingQuizId,
   }) {
     return QuizDraft(
       categorySelections: categorySelections ?? this.categorySelections,
       questions: questions ?? this.questions,
       threshold: threshold ?? this.threshold,
+      editingQuizId: editingQuizId ?? this.editingQuizId,
     );
   }
 
   @override
-  List<Object?> get props => [categorySelections, questions, threshold];
+  List<Object?> get props => [categorySelections, questions, threshold, editingQuizId];
 }

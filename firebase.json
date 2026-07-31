@@ -1,1 +1,47 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"quizmeet-prod-21429","appId":"1:35793494495:android:7e55818f5b764c7801246a","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"quizmeet-prod-21429","appId":"1:35793494495:ios:19ba3025a1398b3f01246a","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"quizmeet-prod-21429","configurations":{"android":"1:35793494495:android:7e55818f5b764c7801246a","ios":"1:35793494495:ios:19ba3025a1398b3f01246a"}}}}}}
+{
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "firestore": [
+    {
+      "database": "default",
+      "rules": "firestore.rules",
+      "indexes": "firestore.indexes.json"
+    }
+  ],
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": ["node_modules", ".git", "firebase-debug.log", "firebase-debug.*.log", "*.local"]
+    }
+  ],
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "quizmeet-prod-21429",
+          "appId": "1:35793494495:android:7e55818f5b764c7801246a",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "quizmeet-prod-21429",
+          "appId": "1:35793494495:ios:19ba3025a1398b3f01246a",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "quizmeet-prod-21429",
+          "configurations": {
+            "android": "1:35793494495:android:7e55818f5b764c7801246a",
+            "ios": "1:35793494495:ios:19ba3025a1398b3f01246a"
+          }
+        }
+      }
+    }
+  }
+}

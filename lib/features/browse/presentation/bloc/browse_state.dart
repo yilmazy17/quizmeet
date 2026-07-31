@@ -8,25 +8,42 @@ class BrowseState extends Equatable {
     this.isLoading = false,
     this.candidates = const [],
     this.failure,
+    this.minDistanceKm = kDefaultMinDistanceKm,
+    this.maxDistanceKm = kDefaultMaxDistanceKm,
+    this.minAgeYears = kDefaultMinAgeYears,
+    this.maxAgeYears = kDefaultMaxAgeYears,
   });
 
   final bool isLoading;
   final List<BrowseCandidate> candidates;
   final Failure? failure;
+  final int minDistanceKm;
+  final int maxDistanceKm;
+  final int minAgeYears;
+  final int maxAgeYears;
 
   BrowseState copyWith({
     bool? isLoading,
     List<BrowseCandidate>? candidates,
     Failure? failure,
     bool clearFailure = false,
+    int? minDistanceKm,
+    int? maxDistanceKm,
+    int? minAgeYears,
+    int? maxAgeYears,
   }) {
     return BrowseState(
       isLoading: isLoading ?? this.isLoading,
       candidates: candidates ?? this.candidates,
       failure: clearFailure ? null : (failure ?? this.failure),
+      minDistanceKm: minDistanceKm ?? this.minDistanceKm,
+      maxDistanceKm: maxDistanceKm ?? this.maxDistanceKm,
+      minAgeYears: minAgeYears ?? this.minAgeYears,
+      maxAgeYears: maxAgeYears ?? this.maxAgeYears,
     );
   }
 
   @override
-  List<Object?> get props => [isLoading, candidates, failure];
+  List<Object?> get props =>
+      [isLoading, candidates, failure, minDistanceKm, maxDistanceKm, minAgeYears, maxAgeYears];
 }

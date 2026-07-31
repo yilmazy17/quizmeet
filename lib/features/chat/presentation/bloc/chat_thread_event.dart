@@ -1,0 +1,54 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../../core/utils/result.dart';
+import '../../domain/entities/chat_message.dart';
+import '../../domain/entities/chat_thread_detail.dart';
+
+sealed class ChatThreadEvent extends Equatable {
+  const ChatThreadEvent();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class ChatThreadStarted extends ChatThreadEvent {
+  const ChatThreadStarted(this.attemptId);
+
+  final String attemptId;
+
+  @override
+  List<Object?> get props => [attemptId];
+}
+
+class ChatThreadSendRequested extends ChatThreadEvent {
+  const ChatThreadSendRequested({required this.attemptId, required this.text});
+
+  final String attemptId;
+  final String text;
+
+  @override
+  List<Object?> get props => [attemptId, text];
+}
+
+/// Fed internally by `ChatThreadBloc`'s subscription to
+/// `watchThreadDetail` — not dispatched from the UI. A `sealed` base can
+/// only be extended within its own file, so these live here even though
+/// they're implementation details of the bloc.
+class ChatThreadDetailReceived extends ChatThreadEvent {
+  const ChatThreadDetailReceived(this.result);
+
+  final Result<ChatThreadDetail> result;
+
+  @override
+  List<Object?> get props => [result];
+}
+
+/// Fed internally by `ChatThreadBloc`'s subscription to `watchMessages`.
+class ChatThreadMessagesReceived extends ChatThreadEvent {
+  const ChatThreadMessagesReceived(this.result);
+
+  final Result<List<ChatMessage>> result;
+
+  @override
+  List<Object?> get props => [result];
+}

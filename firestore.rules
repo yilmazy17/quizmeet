@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Admin-seeded taxonomy — read-only from clients.
+    match /categories/{categoryId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+
+      match /subcategories/{subcategoryId} {
+        allow read: if isSignedIn();
+        allow write: if false;
+
+        match /seedQuestions/{seedQuestionId} {
+          allow read: if isSignedIn();
+          allow write: if false;
+        }
+      }
+    }
+
+    match /quizzes/{quizId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.auth.uid == request.resource.data.ownerId;
+      allow update: if isSignedIn() && request.auth.uid == resource.data.ownerId;
+      // Only an inactive quiz may be deleted — the active one must be
+      // replaced by activating another quiz first (My Quizzes UI enforces
+      // this too, but the rule is the real guard against a stale client).
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.ownerId && resource.data.isActive == false;
+
+      // Question text/options only — readable by any signed-in user so a
+      // solver's client can render the quiz. The correct answer is
+      // deliberately never stored here; see `answers` below. `ownerId` is
+      // denormalized onto each question doc (not just the parent quiz) so
+      // this check doesn't need `get()` on the parent — the quiz doc is
+      // created in the same batch as its questions, and `get()` inside a
+      // rule only sees pre-batch-commit state, so it would see the parent
+      // as not-yet-existing and reject the whole batch.
+      match /questions/{questionId} {
+        allow read: if isSignedIn();
+        allow create, update: if isSignedIn() && request.auth.uid == request.resource.data.ownerId;
+        allow delete: if isSignedIn() && request.auth.uid == resource.data.ownerId;
+      }
+
+      // Correct answers: only the quiz owner (reviewing/editing their own
+      // quiz) may read these directly. Everyone else — including a solving
+      // client — must go through the `submitQuizAttempt` Cloud Function,
+      // which uses the Admin SDK and bypasses these rules entirely.
+      match /answers/{questionId} {
+        allow read: if isSignedIn() && request.auth.uid == resource.data.ownerId;
+        allow create, update: if isSignedIn() && request.auth.uid == request.resource.data.ownerId;
+        allow delete: if isSignedIn() && request.auth.uid == resource.data.ownerId;
+      }
+    }
+
+    // Only the solver or target may read their own attempt. Almost all
+    // writes go exclusively through `submitQuizAttempt`/`sendChatMessage`
+    // (Admin SDK bypasses rules) — a client can never fabricate a passing
+    // attempt or a message directly. The one narrow exception: a
+    // participant may stamp their own read-receipt field (and nothing
+    // else on the doc) directly, since routing that through a Cloud
+    // Function would be a pointless extra round trip for a value that
+    // carries no business logic beyond "I opened this thread".
+    match /quizAttempts/{attemptId} {
+      allow read: if isSignedIn() &&
+        (request.auth.uid == resource.data.solverId || request.auth.uid == resource.data.targetId);
+      allow create, delete: if false;
+      allow update: if isSignedIn() &&
+        ((request.auth.uid == resource.data.solverId &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['solverReadAt'])) ||
+         (request.auth.uid == resource.data.targetId &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['targetReadAt'])));
+
+      // Chat *message content* lives in Realtime Database now (see
+      // database.rules.json's chatMessages/chatParticipants), not here —
+      // moved 2026-08-02. This doc only carries thread metadata.
+    }
+
+    // App-wide config/feature flags (e.g. `constants/quizSolve`) — read-only
+    // from clients, console/admin-managed writes only. Cloud Functions read
+    // the same docs via the Admin SDK, which bypasses this rule regardless.
+    match /constants/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

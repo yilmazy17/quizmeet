@@ -18,26 +18,43 @@ import '../widgets/threshold_review_step.dart';
 /// for the whole flow; `3.3 Soru Ekle` is a separate pushed page (see
 /// `AddQuestionPage`) sharing the same bloc instance.
 class QuizBuilderPage extends StatelessWidget {
-  const QuizBuilderPage({super.key});
+  const QuizBuilderPage({super.key, this.onPublished, this.editingQuizId});
+
+  /// Called once the quiz is published, right before popping back (if this
+  /// page was pushed, e.g. from My Quizzes' "create a new quiz"/"edit" —
+  /// null/no-op when reached via the onboarding gate route, which is the
+  /// root of its own navigation stack and has nothing to pop to).
+  final VoidCallback? onPublished;
+
+  /// When set, loads this existing quiz's data into the builder instead of
+  /// starting from an empty draft — see My Quizzes' "Edit" action.
+  final String? editingQuizId;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<QuizBuilderBloc>()..add(const QuizBuilderStarted()),
-      child: const _QuizBuilderView(),
+      create: (_) => sl<QuizBuilderBloc>()..add(QuizBuilderStarted(editingQuizId: editingQuizId)),
+      child: _QuizBuilderView(onPublished: onPublished),
     );
   }
 }
 
 class _QuizBuilderView extends StatelessWidget {
-  const _QuizBuilderView();
+  const _QuizBuilderView({this.onPublished});
+
+  final VoidCallback? onPublished;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final brand = context.quizmeetColors;
+    // Reached via the onboarding gate route, there's nothing to pop to (it's
+    // the root of its own navigation stack) — only show a back button when
+    // this was pushed on top of something else (e.g. from My Quizzes).
+    final canPop = Navigator.of(context).canPop();
 
     return Scaffold(
+      appBar: canPop ? AppBar() : null,
       body: SafeArea(
         child: BlocConsumer<QuizBuilderBloc, QuizBuilderState>(
           listenWhen: (previous, current) =>
@@ -45,6 +62,8 @@ class _QuizBuilderView extends StatelessWidget {
           listener: (context, state) {
             if (state.isComplete) {
               context.read<AppGateCubit>().refresh();
+              onPublished?.call();
+              if (Navigator.of(context).canPop()) Navigator.of(context).pop();
               return;
             }
             if (state.actionFailure != null) {

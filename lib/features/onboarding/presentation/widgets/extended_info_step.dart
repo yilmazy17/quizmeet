@@ -8,6 +8,7 @@ import '../../../../shared/widgets/app_chip.dart';
 import '../../domain/entities/extended_info_options.dart';
 import '../bloc/onboarding_bloc.dart';
 import '../bloc/onboarding_event.dart';
+import '../extended_info_labels.dart';
 
 class ExtendedInfoStep extends StatefulWidget {
   const ExtendedInfoStep({super.key});
@@ -19,7 +20,6 @@ class ExtendedInfoStep extends StatefulWidget {
 class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
   late final TextEditingController _jobController;
   late final TextEditingController _schoolController;
-  late final TextEditingController _cityController;
   late final TextEditingController _heightController;
   late final TextEditingController _religionController;
 
@@ -29,7 +29,6 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
     final info = context.read<OnboardingBloc>().state.draft.extendedInfo;
     _jobController = TextEditingController(text: info.job);
     _schoolController = TextEditingController(text: info.school);
-    _cityController = TextEditingController(text: info.city);
     _heightController = TextEditingController(text: info.height?.toString() ?? '');
     _religionController = TextEditingController(text: info.religion);
   }
@@ -38,7 +37,6 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
   void dispose() {
     _jobController.dispose();
     _schoolController.dispose();
-    _cityController.dispose();
     _heightController.dispose();
     _religionController.dispose();
     super.dispose();
@@ -69,14 +67,6 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
           controller: _schoolController,
           decoration: InputDecoration(hintText: l10n.schoolPlaceholder),
           onChanged: (value) => _emit(OnboardingExtendedInfoChanged(school: value)),
-        ),
-        const SizedBox(height: 16),
-        Text(l10n.cityLabel, style: labelStyle),
-        const SizedBox(height: 6),
-        TextField(
-          controller: _cityController,
-          decoration: InputDecoration(hintText: l10n.cityPlaceholder),
-          onChanged: (value) => _emit(OnboardingExtendedInfoChanged(city: value)),
         ),
         const SizedBox(height: 16),
         Text(l10n.heightLabel, style: labelStyle),
@@ -153,7 +143,7 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
           runSpacing: 7,
           children: ZodiacSign.values.map((sign) {
             return AppChip(
-              label: _zodiacLabel(l10n, sign),
+              label: zodiacSignLabel(l10n, sign),
               selected: draft.zodiacSign == sign,
               onTap: () => _emit(OnboardingExtendedInfoChanged(zodiacSign: sign)),
             );
@@ -163,19 +153,4 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
       ],
     );
   }
-
-  String _zodiacLabel(AppLocalizations l10n, ZodiacSign sign) => switch (sign) {
-        ZodiacSign.aries => l10n.zodiacAries,
-        ZodiacSign.taurus => l10n.zodiacTaurus,
-        ZodiacSign.gemini => l10n.zodiacGemini,
-        ZodiacSign.cancer => l10n.zodiacCancer,
-        ZodiacSign.leo => l10n.zodiacLeo,
-        ZodiacSign.virgo => l10n.zodiacVirgo,
-        ZodiacSign.libra => l10n.zodiacLibra,
-        ZodiacSign.scorpio => l10n.zodiacScorpio,
-        ZodiacSign.sagittarius => l10n.zodiacSagittarius,
-        ZodiacSign.capricorn => l10n.zodiacCapricorn,
-        ZodiacSign.aquarius => l10n.zodiacAquarius,
-        ZodiacSign.pisces => l10n.zodiacPisces,
-      };
 }

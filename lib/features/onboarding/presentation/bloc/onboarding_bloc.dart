@@ -72,7 +72,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         extendedInfo: state.draft.extendedInfo.copyWith(
           job: event.job,
           school: event.school,
-          city: event.city,
           height: event.height,
           relationshipGoal: event.relationshipGoal,
           smokingDrinking: event.smokingDrinking,

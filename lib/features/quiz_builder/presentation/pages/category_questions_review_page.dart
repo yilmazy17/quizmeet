@@ -46,6 +46,18 @@ class CategoryQuestionsReviewPage extends StatelessWidget {
                         final question = questions[index];
                         return AppCard(
                           borderRadius: AppRadii.listRow,
+                          onTap: () => Navigator.of(context).push(
+                            FadePageRoute(
+                              builder: (_) => BlocProvider.value(
+                                value: bloc,
+                                child: AddQuestionPage(
+                                  categorySelection: categorySelection,
+                                  categoryDisplayName: categoryDisplayName,
+                                  existingQuestion: question,
+                                ),
+                              ),
+                            ),
+                          ),
                           child: Row(
                             children: [
                               Expanded(

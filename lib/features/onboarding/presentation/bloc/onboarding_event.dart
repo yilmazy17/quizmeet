@@ -67,7 +67,6 @@ class OnboardingExtendedInfoChanged extends OnboardingEvent {
   const OnboardingExtendedInfoChanged({
     this.job,
     this.school,
-    this.city,
     this.height,
     this.relationshipGoal,
     this.smokingDrinking,
@@ -77,7 +76,6 @@ class OnboardingExtendedInfoChanged extends OnboardingEvent {
 
   final String? job;
   final String? school;
-  final String? city;
   final int? height;
   final RelationshipGoal? relationshipGoal;
   final SmokingDrinkingStatus? smokingDrinking;
@@ -85,7 +83,7 @@ class OnboardingExtendedInfoChanged extends OnboardingEvent {
   final ZodiacSign? zodiacSign;
 
   @override
-  List<Object?> get props => [job, school, city, height, relationshipGoal, smokingDrinking, religion, zodiacSign];
+  List<Object?> get props => [job, school, height, relationshipGoal, smokingDrinking, religion, zodiacSign];
 }
 
 class OnboardingStepBackRequested extends OnboardingEvent {

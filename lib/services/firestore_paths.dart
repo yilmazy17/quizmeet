@@ -13,6 +13,11 @@ class FirestorePaths {
   static const chats = 'chats';
   static const reports = 'reports';
 
+  /// App-wide config/feature flags, one doc per logical area (e.g.
+  /// `constants/quizSolve`) — read via [RemoteConfigService]. Admin/console
+  /// managed; clients never write here.
+  static const constants = 'constants';
+
   /// This project's actual Firestore database is a separately-named
   /// database called `default` (not the special, literal `(default)` one
   /// `FirebaseFirestore.instance` targets by default) — verified directly

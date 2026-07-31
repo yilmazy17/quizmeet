@@ -17,10 +17,20 @@ import '../bloc/quiz_builder_state.dart';
 /// same [QuizBuilderBloc] instance so a saved question lands straight back
 /// in the shared draft.
 class AddQuestionPage extends StatefulWidget {
-  const AddQuestionPage({super.key, required this.categorySelection, required this.categoryDisplayName});
+  const AddQuestionPage({
+    super.key,
+    required this.categorySelection,
+    required this.categoryDisplayName,
+    this.existingQuestion,
+  });
 
   final QuizCategorySelection categorySelection;
   final String categoryDisplayName;
+
+  /// When set, the page edits this question in place (same `localId`)
+  /// instead of adding a new one — see `CategoryQuestionsReviewPage`, which
+  /// pushes this on tapping an already-added question.
+  final QuizQuestionDraft? existingQuestion;
 
   @override
   State<AddQuestionPage> createState() => _AddQuestionPageState();
@@ -29,21 +39,30 @@ class AddQuestionPage extends StatefulWidget {
 class _AddQuestionPageState extends State<AddQuestionPage> {
   late final TextEditingController _questionController;
   late final List<TextEditingController> _optionControllers;
-  int _correctIndex = 0;
+  late int _correctIndex;
   int _suggestionCursor = -1;
   bool _requestedSuggestions = false;
+
+  bool get _isEditing => widget.existingQuestion != null;
 
   @override
   void initState() {
     super.initState();
-    _questionController = TextEditingController();
-    _optionControllers = List.generate(3, (_) => TextEditingController());
+    final existing = widget.existingQuestion;
+    _questionController = TextEditingController(text: existing?.questionText ?? '');
+    _optionControllers = List.generate(
+      3,
+      (i) => TextEditingController(text: existing != null && i < existing.options.length ? existing.options[i] : ''),
+    );
+    _correctIndex = existing?.correctOptionIndex ?? 0;
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_requestedSuggestions) {
+    // Editing an existing question pre-fills from it — don't fetch/auto-fill
+    // a random seed suggestion on top of what the user already wrote.
+    if (!_requestedSuggestions && !_isEditing) {
       _requestedSuggestions = true;
       _requestSuggestions();
     }
@@ -84,16 +103,17 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       _questionController.text.trim().isNotEmpty && _optionControllers.every((c) => c.text.trim().isNotEmpty);
 
   void _save({required bool addAnother}) {
-    context.read<QuizBuilderBloc>().add(QuizBuilderQuestionAdded(
-          QuizQuestionDraft(
-            localId: UniqueKey().toString(),
-            categoryId: widget.categorySelection.categoryId,
-            subcategoryId: widget.categorySelection.subcategoryId,
-            questionText: _questionController.text.trim(),
-            options: _optionControllers.map((c) => c.text.trim()).toList(),
-            correctOptionIndex: _correctIndex,
-          ),
-        ));
+    final question = QuizQuestionDraft(
+      localId: widget.existingQuestion?.localId ?? UniqueKey().toString(),
+      categoryId: widget.categorySelection.categoryId,
+      subcategoryId: widget.categorySelection.subcategoryId,
+      questionText: _questionController.text.trim(),
+      options: _optionControllers.map((c) => c.text.trim()).toList(),
+      correctOptionIndex: _correctIndex,
+    );
+    context.read<QuizBuilderBloc>().add(
+          _isEditing ? QuizBuilderQuestionUpdated(question) : QuizBuilderQuestionAdded(question),
+        );
 
     if (!addAnother) {
       Navigator.of(context).pop();
@@ -117,7 +137,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
     final brand = context.quizmeetColors;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.addQuestionPageTitle)),
+      appBar: AppBar(title: Text(_isEditing ? l10n.editQuestionPageTitle : l10n.addQuestionPageTitle)),
       body: SafeArea(
         child: BlocConsumer<QuizBuilderBloc, QuizBuilderState>(
           listenWhen: (previous, current) =>
@@ -199,11 +219,13 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
                     label: l10n.saveQuestionAction,
                     onPressed: _canSave ? () => _save(addAnother: false) : null,
                   ),
-                  const SizedBox(height: 9),
-                  AppSecondaryButton(
-                    label: l10n.saveAndAddAnotherAction(widget.categoryDisplayName),
-                    onPressed: _canSave ? () => _save(addAnother: true) : null,
-                  ),
+                  if (!_isEditing) ...[
+                    const SizedBox(height: 9),
+                    AppSecondaryButton(
+                      label: l10n.saveAndAddAnotherAction(widget.categoryDisplayName),
+                      onPressed: _canSave ? () => _save(addAnother: true) : null,
+                    ),
+                  ],
                 ],
               ),
             );

@@ -1,0 +1,84 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/repositories/chat_repository.dart';
+import 'chat_thread_event.dart';
+import 'chat_thread_state.dart';
+
+class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
+  ChatThreadBloc(this._repository) : super(const ChatThreadState()) {
+    on<ChatThreadStarted>(_onStarted);
+    on<ChatThreadSendRequested>(_onSendRequested);
+    on<ChatThreadDetailReceived>(_onDetailReceived);
+    on<ChatThreadMessagesReceived>(_onMessagesReceived);
+  }
+
+  final ChatRepository _repository;
+  StreamSubscription<dynamic>? _detailSubscription;
+  StreamSubscription<dynamic>? _messagesSubscription;
+  String? _attemptId;
+
+  Future<void> _onStarted(ChatThreadStarted event, Emitter<ChatThreadState> emit) async {
+    emit(state.copyWith(isLoadingDetail: true));
+    _attemptId = event.attemptId;
+    // Opening the thread is the read receipt — fire-and-forget, a failure
+    // here shouldn't block viewing the thread itself.
+    unawaited(_repository.markThreadRead(event.attemptId));
+
+    // Two independent live subscriptions rather than `emit.forEach` (which
+    // only supports one stream per handler) — each just re-dispatches what
+    // it receives as its own event, so both keep updating the same bloc
+    // concurrently for as long as this page stays open.
+    await _detailSubscription?.cancel();
+    _detailSubscription = _repository
+        .watchThreadDetail(event.attemptId)
+        .listen((result) => add(ChatThreadDetailReceived(result)));
+
+    await _messagesSubscription?.cancel();
+    _messagesSubscription = _repository
+        .watchMessages(event.attemptId)
+        .listen((result) => add(ChatThreadMessagesReceived(result)));
+  }
+
+  void _onDetailReceived(ChatThreadDetailReceived event, Emitter<ChatThreadState> emit) {
+    event.result.when(
+      ok: (detail) => emit(state.copyWith(isLoadingDetail: false, detail: detail)),
+      err: (failure) => emit(state.copyWith(isLoadingDetail: false, loadFailure: failure)),
+    );
+  }
+
+  void _onMessagesReceived(ChatThreadMessagesReceived event, Emitter<ChatThreadState> emit) {
+    event.result.when(
+      ok: (messages) {
+        emit(state.copyWith(messages: messages));
+        // A message can arrive live while this thread is already open — the
+        // read receipt from `_onStarted` only covers what existed at open
+        // time, so without this, going back to the list right after would
+        // still show it unread until the list itself gets tapped again.
+        final attemptId = _attemptId;
+        if (attemptId != null) unawaited(_repository.markThreadRead(attemptId));
+      },
+      err: (failure) => emit(state.copyWith(loadFailure: failure)),
+    );
+  }
+
+  Future<void> _onSendRequested(ChatThreadSendRequested event, Emitter<ChatThreadState> emit) async {
+    emit(state.copyWith(isSending: true, clearActionFailure: true));
+    final result = await _repository.sendMessage(attemptId: event.attemptId, text: event.text);
+    result.when(
+      // `detail`/`canSend` update on their own via the live
+      // `watchThreadDetail` subscription once the send commits — no manual
+      // re-fetch needed here anymore.
+      ok: (_) => emit(state.copyWith(isSending: false)),
+      err: (failure) => emit(state.copyWith(isSending: false, actionFailure: failure)),
+    );
+  }
+
+  @override
+  Future<void> close() async {
+    await _detailSubscription?.cancel();
+    await _messagesSubscription?.cancel();
+    return super.close();
+  }
+}

@@ -38,6 +38,8 @@ dependencies:
   sign_in_with_apple: ^8.1.0
   crypto: ^3.0.7
   cloud_firestore: ^6.7.1
+  cloud_functions: ^6.1.1
+  firebase_database: ^12.0.0
   firebase_storage: ^13.4.5
   image_picker: ^1.2.3
   country_code_picker: ^3.4.1
@@ -46,6 +48,7 @@ dependencies:
   geolocator: ^14.0.3
   geocoding: ^5.0.0
   http: ^1.6.0
+  flutter_svg: ^2.2.1
 
 dev_dependencies:
   flutter_test:
@@ -65,3 +68,10 @@ dependency_overrides:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/browse/
+    - assets/chat/
+    - assets/my-quizzes/
+    - assets/profile/
+
+

@@ -50,7 +50,6 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
         'extendedInfo': {
           'job': _orNull(draft.extendedInfo.job),
           'school': _orNull(draft.extendedInfo.school),
-          'city': _orNull(draft.extendedInfo.city),
           'height': draft.extendedInfo.height,
           'relationshipGoal': draft.extendedInfo.relationshipGoal?.name,
           'smokingDrinking': draft.extendedInfo.smokingDrinking?.name,

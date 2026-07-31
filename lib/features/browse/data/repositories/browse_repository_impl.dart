@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/friendly_error.dart';
@@ -7,6 +8,7 @@ import '../../../../services/auth_service.dart';
 import '../../../../services/firestore_paths.dart';
 import '../../domain/entities/browse_candidate.dart';
 import '../../domain/repositories/browse_repository.dart';
+import '../browse_candidate_mapper.dart';
 
 class BrowseRepositoryImpl implements BrowseRepository {
   BrowseRepositoryImpl({required AuthService authService, FirebaseFirestore? firestore})
@@ -23,7 +25,12 @@ class BrowseRepositoryImpl implements BrowseRepository {
   static const _maxResults = 10;
 
   @override
-  Future<Result<List<BrowseCandidate>>> fetchCandidates() async {
+  Future<Result<List<BrowseCandidate>>> fetchCandidates({
+    required int minDistanceKm,
+    required int maxDistanceKm,
+    required int minAgeYears,
+    required int maxAgeYears,
+  }) async {
     try {
       final uid = _authService.currentUser!.uid;
       final ownSnapshot = await FirestorePaths.userDoc(_firestore, uid).get();
@@ -31,11 +38,33 @@ class BrowseRepositoryImpl implements BrowseRepository {
       final ownGender = own['gender'] as String?;
       final interestedInGender = own['interestedInGender'] as String?;
       final ownCategoryIds = _stringList(own['activeQuizCategoryIds']).toSet();
+      final ownLocation = own['location'] as GeoPoint?;
 
-      // Age/location range filtering (spec §4 step 1) is left out for now —
-      // ageRangePref/locationRangePref are managed from Profile (spec §5),
-      // which hasn't shipped, so there's no preference data to filter by
-      // yet. Wire this in once Profile lands.
+      // Already-matched people move to Chat, not Browse — bidirectional: a
+      // match is live whether *we* solved *their* quiz (we're solverId) or
+      // *they* solved *ours* (we're targetId), and either side should stop
+      // seeing the other in Browse — otherwise the target of a live match
+      // could still independently go solve the solver's quiz too, creating
+      // a redundant second match. "Live" = passed and not yet
+      // expired/failed (see `submitQuizAttempt`'s `hasActivePending`,
+      // the same condition from the solver's side).
+      final asSolverSnapshot = await _firestore
+          .collection(FirestorePaths.quizAttempts)
+          .where('solverId', isEqualTo: uid)
+          .where('passed', isEqualTo: true)
+          .where('status', isEqualTo: 'pendingReply')
+          .get();
+      final asTargetSnapshot = await _firestore
+          .collection(FirestorePaths.quizAttempts)
+          .where('targetId', isEqualTo: uid)
+          .where('passed', isEqualTo: true)
+          .where('status', isEqualTo: 'pendingReply')
+          .get();
+      final matchedTargetIds = {
+        ...asSolverSnapshot.docs.map((d) => d.data()['targetId'] as String),
+        ...asTargetSnapshot.docs.map((d) => d.data()['solverId'] as String),
+      };
+
       var query = _firestore.collection(FirestorePaths.users).limit(_candidatePoolLimit);
       if (interestedInGender != null && interestedInGender != 'everyone') {
         query = query.where('gender', isEqualTo: interestedInGender);
@@ -45,6 +74,7 @@ class BrowseRepositoryImpl implements BrowseRepository {
       final candidates = <BrowseCandidate>[];
       for (final doc in snapshot.docs) {
         if (doc.id == uid) continue;
+        if (matchedTargetIds.contains(doc.id)) continue;
         final data = doc.data();
 
         final activeQuizId = data['activeQuizId'] as String?;
@@ -53,17 +83,39 @@ class BrowseRepositoryImpl implements BrowseRepository {
         final meetableByGender = data['meetableByGender'] as String? ?? 'everyone';
         if (meetableByGender != 'everyone' && meetableByGender != ownGender) continue;
 
-        final candidateCategoryIds = _stringList(data['activeQuizCategoryIds']).toSet();
-        final name = data['name'] as String?;
+        double? distanceKm;
+        final candidateLocation = data['location'] as GeoPoint?;
+        if (ownLocation != null && candidateLocation != null) {
+          distanceKm = Geolocator.distanceBetween(
+                ownLocation.latitude,
+                ownLocation.longitude,
+                candidateLocation.latitude,
+                candidateLocation.longitude,
+              ) /
+              1000;
+          if (distanceKm < minDistanceKm || distanceKm > maxDistanceKm) continue;
+        }
 
-        candidates.add(BrowseCandidate(
+        final candidateCategoryIds = _stringList(data['activeQuizCategoryIds']);
+
+        final candidate = mapUserDocToBrowseCandidate(
           uid: doc.id,
-          displayName: (name != null && name.trim().isNotEmpty) ? name.trim() : doc.id,
-          commonCategoryCount: ownCategoryIds.intersection(candidateCategoryIds).length,
+          data: data,
+          commonCategoryCount: ownCategoryIds.intersection(candidateCategoryIds.toSet()).length,
+          categoryIds: candidateCategoryIds,
           activeQuizId: activeQuizId,
-        ));
+          distanceKm: distanceKm,
+        );
+        final age = candidate.age;
+        if (age != null && (age < minAgeYears || age > maxAgeYears)) continue;
+
+        candidates.add(candidate);
       }
 
+      // Distance only decides who's in the pool (the min..max band above);
+      // within that pool, ranking is purely by shared categories so a
+      // zero-shared-category candidate is never buried or excluded just for
+      // being farther away than someone with more overlap.
       candidates.sort((a, b) => b.commonCategoryCount.compareTo(a.commonCategoryCount));
       return Ok(candidates.take(_maxResults).toList());
     } on FirebaseException catch (e, st) {
@@ -72,6 +124,74 @@ class BrowseRepositoryImpl implements BrowseRepository {
       );
     } catch (e, st) {
       return Err(FriendlyError.from(e, st, context: 'fetch-candidates-failed'));
+    }
+  }
+
+  @override
+  Future<Result<(int minDistanceKm, int maxDistanceKm)>> fetchDistanceRange() async {
+    try {
+      final uid = _authService.currentUser!.uid;
+      final snapshot = await FirestorePaths.userDoc(_firestore, uid).get();
+      final data = snapshot.data();
+      final min = (data?['minDistanceKm'] as num?)?.toInt() ?? kDefaultMinDistanceKm;
+      final max = (data?['maxDistanceKm'] as num?)?.toInt() ?? kDefaultMaxDistanceKm;
+      return Ok((min, max));
+    } on FirebaseException catch (e, st) {
+      return Err(
+        FriendlyError.from(e, st, context: 'fetch-distance-range', fallback: UnknownFailure(e.message ?? e.code)),
+      );
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'fetch-distance-range-failed'));
+    }
+  }
+
+  @override
+  Future<Result<void>> saveDistanceRange({required int minDistanceKm, required int maxDistanceKm}) async {
+    try {
+      final uid = _authService.currentUser!.uid;
+      await FirestorePaths.userDoc(_firestore, uid).set(
+        {'minDistanceKm': minDistanceKm, 'maxDistanceKm': maxDistanceKm},
+        SetOptions(merge: true),
+      );
+      return const Ok(null);
+    } on FirebaseException catch (e, st) {
+      return Err(
+        FriendlyError.from(e, st, context: 'save-distance-range', fallback: UnknownFailure(e.message ?? e.code)),
+      );
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'save-distance-range-failed'));
+    }
+  }
+
+  @override
+  Future<Result<(int minAgeYears, int maxAgeYears)>> fetchAgeRange() async {
+    try {
+      final uid = _authService.currentUser!.uid;
+      final snapshot = await FirestorePaths.userDoc(_firestore, uid).get();
+      final data = snapshot.data();
+      final min = (data?['minAgeYears'] as num?)?.toInt() ?? kDefaultMinAgeYears;
+      final max = (data?['maxAgeYears'] as num?)?.toInt() ?? kDefaultMaxAgeYears;
+      return Ok((min, max));
+    } on FirebaseException catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'fetch-age-range', fallback: UnknownFailure(e.message ?? e.code)));
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'fetch-age-range-failed'));
+    }
+  }
+
+  @override
+  Future<Result<void>> saveAgeRange({required int minAgeYears, required int maxAgeYears}) async {
+    try {
+      final uid = _authService.currentUser!.uid;
+      await FirestorePaths.userDoc(_firestore, uid).set(
+        {'minAgeYears': minAgeYears, 'maxAgeYears': maxAgeYears},
+        SetOptions(merge: true),
+      );
+      return const Ok(null);
+    } on FirebaseException catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'save-age-range', fallback: UnknownFailure(e.message ?? e.code)));
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'save-age-range-failed'));
     }
   }
 

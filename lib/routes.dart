@@ -6,9 +6,13 @@ import 'core/router/go_router_refresh_stream.dart';
 import 'features/auth/presentation/pages/auth_flow_page.dart';
 import 'features/auth/presentation/pages/link_accounts_page.dart';
 import 'features/browse/presentation/pages/browse_page.dart';
+import 'features/chat/presentation/pages/chat_list_page.dart';
 import 'features/location/presentation/pages/location_picker_page.dart';
+import 'features/my_quizzes/presentation/pages/my_quizzes_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_page.dart';
+import 'features/profile/presentation/pages/profile_page.dart';
 import 'features/quiz_builder/presentation/pages/quiz_builder_page.dart';
+import 'shared/presentation/pages/root_shell_page.dart';
 import 'shared/presentation/pages/splash_page.dart';
 
 /// Central route table. Each feature contributes its routes here as it
@@ -23,7 +27,13 @@ class AppRoutePaths {
   static const onboarding = '/onboarding';
   static const locationSetup = '/location-setup';
   static const quizSetup = '/quiz-setup';
-  static const home = '/home';
+
+  /// The Discover/Browse tab — also the default landing destination once
+  /// the gate reaches `ready` (see the `ready` redirect case below).
+  static const home = '/home/browse';
+  static const homeChat = '/home/chat';
+  static const homeQuizzes = '/home/quizzes';
+  static const homeProfile = '/home/profile';
 }
 
 GoRouter createAppRouter(AppGateCubit appGateCubit) {
@@ -81,9 +91,39 @@ GoRouter createAppRouter(AppGateCubit appGateCubit) {
         path: AppRoutePaths.quizSetup,
         pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const QuizBuilderPage()),
       ),
-      GoRoute(
-        path: AppRoutePaths.home,
-        pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const BrowsePage()),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) => RootShellPage(navigationShell: navigationShell),
+        // Branch order must match `RootShellPage`'s `AppBottomNavBar` items
+        // order exactly — `goBranch(index)` is called with the tapped
+        // item's position in that list, so a mismatch here silently sends
+        // taps to the wrong tab.
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutePaths.home,
+              pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const BrowsePage()),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutePaths.homeQuizzes,
+              pageBuilder: (context, state) =>
+                  fadeTransitionPage(key: state.pageKey, child: const MyQuizzesPage()),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutePaths.homeChat,
+              pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const ChatListPage()),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutePaths.homeProfile,
+              pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const ProfilePage()),
+            ),
+          ]),
+        ],
       ),
     ],
   );

@@ -19,8 +19,15 @@ abstract class QuizBuilderRepository {
   });
 
   /// Writes the quiz + its questions and makes it the user's active quiz.
-  /// Returns the new quiz id.
+  /// If `draft.editingQuizId` is set, updates that existing quiz doc in
+  /// place instead of creating a new one. Returns the quiz id.
   Future<Result<String>> publishQuiz(QuizDraft draft);
+
+  /// Loads an existing quiz's categories, questions (with their correct
+  /// answers, readable by the owner) and threshold back into a [QuizDraft]
+  /// for editing, tagged with `editingQuizId` so `publishQuiz` updates it
+  /// in place.
+  Future<Result<QuizDraft>> loadQuizForEdit(String quizId);
 
   /// Whether the user already has an active quiz — drives the app-level
   /// routing gate between quiz setup and the main app.
