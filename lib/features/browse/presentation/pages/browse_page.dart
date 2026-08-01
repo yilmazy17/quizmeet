@@ -13,8 +13,8 @@ import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../auth/presentation/bloc/auth_event.dart';
+import '../../../../shared/widgets/premium_app_bar.dart';
+import '../../../../shared/widgets/premium_status_builder.dart';
 import '../../../premium/domain/entities/premium_status.dart';
 import '../../../premium/domain/repositories/premium_repository.dart';
 import '../../domain/entities/browse_candidate.dart';
@@ -42,23 +42,21 @@ class _BrowseView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.browsePageTitle),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: l10n.signOut,
-            onPressed: () => context.read<AuthBloc>().add(const AuthSignOutRequested()),
+    // Sign out now lives in Profile, not here — this app bar just wears
+    // the same premium gradient treatment as the bottom nav bar.
+    return PremiumStatusBuilder(
+      builder: (context, isPremium) => Scaffold(
+        appBar: PremiumAppBar(
+          title: l10n.browsePageTitle,
+          isPremium: isPremium,
+        ),
+        body: SafeArea(
+          child: Column(
+            children: [
+              const _FilterBar(),
+              const Expanded(child: _CandidateList()),
+            ],
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            const _FilterBar(),
-            const Expanded(child: _CandidateList()),
-          ],
         ),
       ),
     );
@@ -96,9 +94,13 @@ class _DistanceFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<BrowseBloc>();
-    final range = context.select((BrowseBloc bloc) => (bloc.state.minDistanceKm, bloc.state.maxDistanceKm));
+    final range = context.select(
+      (BrowseBloc bloc) => (bloc.state.minDistanceKm, bloc.state.maxDistanceKm),
+    );
     final (minDistanceKm, maxDistanceKm) = range;
-    final isActive = minDistanceKm != kDefaultMinDistanceKm || maxDistanceKm != kDefaultMaxDistanceKm;
+    final isActive =
+        minDistanceKm != kDefaultMinDistanceKm ||
+        maxDistanceKm != kDefaultMaxDistanceKm;
 
     return AppChip(
       label: l10n.browseDistanceRangeValue(minDistanceKm, maxDistanceKm),
@@ -106,10 +108,15 @@ class _DistanceFilterChip extends StatelessWidget {
       onTap: () => showModalBottomSheet<void>(
         context: context,
         backgroundColor: context.quizmeetColors.canvas,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
         builder: (_) => BlocProvider.value(
           value: bloc,
-          child: _DistanceFilterSheet(initialMinDistanceKm: minDistanceKm, initialMaxDistanceKm: maxDistanceKm),
+          child: _DistanceFilterSheet(
+            initialMinDistanceKm: minDistanceKm,
+            initialMaxDistanceKm: maxDistanceKm,
+          ),
         ),
       ),
     );
@@ -121,7 +128,10 @@ class _DistanceFilterChip extends StatelessWidget {
 /// refetch) only fires once, when "Done" is tapped, not on every drag frame
 /// or even on release.
 class _DistanceFilterSheet extends StatefulWidget {
-  const _DistanceFilterSheet({required this.initialMinDistanceKm, required this.initialMaxDistanceKm});
+  const _DistanceFilterSheet({
+    required this.initialMinDistanceKm,
+    required this.initialMaxDistanceKm,
+  });
 
   final int initialMinDistanceKm;
   final int initialMaxDistanceKm;
@@ -152,10 +162,15 @@ class _DistanceFilterSheetState extends State<_DistanceFilterSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(l10n.browseDistanceFilterLabel, style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  l10n.browseDistanceFilterLabel,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 Text(
                   l10n.browseDistanceRangeValue(minDistanceKm, maxDistanceKm),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(color: brand.muted),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(color: brand.muted),
                 ),
               ],
             ),
@@ -177,9 +192,12 @@ class _DistanceFilterSheetState extends State<_DistanceFilterSheet> {
             AppPrimaryButton(
               label: l10n.browseFilterDoneAction,
               onPressed: () {
-                context
-                    .read<BrowseBloc>()
-                    .add(BrowseDistanceRangeChanged(minDistanceKm: minDistanceKm, maxDistanceKm: maxDistanceKm));
+                context.read<BrowseBloc>().add(
+                  BrowseDistanceRangeChanged(
+                    minDistanceKm: minDistanceKm,
+                    maxDistanceKm: maxDistanceKm,
+                  ),
+                );
                 Navigator.of(context).pop();
               },
             ),
@@ -197,9 +215,13 @@ class _AgeFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<BrowseBloc>();
-    final range = context.select((BrowseBloc bloc) => (bloc.state.minAgeYears, bloc.state.maxAgeYears));
+    final range = context.select(
+      (BrowseBloc bloc) => (bloc.state.minAgeYears, bloc.state.maxAgeYears),
+    );
     final (minAgeYears, maxAgeYears) = range;
-    final isActive = minAgeYears != kDefaultMinAgeYears || maxAgeYears != kDefaultMaxAgeYears;
+    final isActive =
+        minAgeYears != kDefaultMinAgeYears ||
+        maxAgeYears != kDefaultMaxAgeYears;
 
     return AppChip(
       label: l10n.browseAgeRangeValue(minAgeYears, maxAgeYears),
@@ -207,10 +229,15 @@ class _AgeFilterChip extends StatelessWidget {
       onTap: () => showModalBottomSheet<void>(
         context: context,
         backgroundColor: context.quizmeetColors.canvas,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
         builder: (_) => BlocProvider.value(
           value: bloc,
-          child: _AgeFilterSheet(initialMinAgeYears: minAgeYears, initialMaxAgeYears: maxAgeYears),
+          child: _AgeFilterSheet(
+            initialMinAgeYears: minAgeYears,
+            initialMaxAgeYears: maxAgeYears,
+          ),
         ),
       ),
     );
@@ -219,7 +246,10 @@ class _AgeFilterChip extends StatelessWidget {
 
 /// Same "drag locally, apply once on Done" shape as `_DistanceFilterSheet`.
 class _AgeFilterSheet extends StatefulWidget {
-  const _AgeFilterSheet({required this.initialMinAgeYears, required this.initialMaxAgeYears});
+  const _AgeFilterSheet({
+    required this.initialMinAgeYears,
+    required this.initialMaxAgeYears,
+  });
 
   final int initialMinAgeYears;
   final int initialMaxAgeYears;
@@ -229,7 +259,10 @@ class _AgeFilterSheet extends StatefulWidget {
 }
 
 class _AgeFilterSheetState extends State<_AgeFilterSheet> {
-  late RangeValues _values = RangeValues(widget.initialMinAgeYears.toDouble(), widget.initialMaxAgeYears.toDouble());
+  late RangeValues _values = RangeValues(
+    widget.initialMinAgeYears.toDouble(),
+    widget.initialMaxAgeYears.toDouble(),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -247,10 +280,15 @@ class _AgeFilterSheetState extends State<_AgeFilterSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(l10n.browseAgeFilterLabel, style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  l10n.browseAgeFilterLabel,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 Text(
                   l10n.browseAgeRangeValue(minAgeYears, maxAgeYears),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(color: brand.muted),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(color: brand.muted),
                 ),
               ],
             ),
@@ -272,7 +310,12 @@ class _AgeFilterSheetState extends State<_AgeFilterSheet> {
             AppPrimaryButton(
               label: l10n.browseFilterDoneAction,
               onPressed: () {
-                context.read<BrowseBloc>().add(BrowseAgeRangeChanged(minAgeYears: minAgeYears, maxAgeYears: maxAgeYears));
+                context.read<BrowseBloc>().add(
+                  BrowseAgeRangeChanged(
+                    minAgeYears: minAgeYears,
+                    maxAgeYears: maxAgeYears,
+                  ),
+                );
                 Navigator.of(context).pop();
               },
             ),
@@ -300,7 +343,9 @@ class _CandidateListState extends State<_CandidateList> {
     // Live listener so a change in `isPremium` (purchase, expiration, or a
     // manual Firestore edit) shows/hides every row's photo instantly
     // instead of only after the list is rebuilt some other way.
-    _premiumSubscription = sl<PremiumRepository>().watchStatus().listen((status) {
+    _premiumSubscription = sl<PremiumRepository>().watchStatus().listen((
+      status,
+    ) {
       if (mounted) setState(() => _isPremium = status.isPremium);
     });
   }
@@ -317,7 +362,8 @@ class _CandidateListState extends State<_CandidateList> {
     final brand = context.quizmeetColors;
 
     return BlocConsumer<BrowseBloc, BrowseState>(
-      listenWhen: (previous, current) => previous.candidates != current.candidates,
+      listenWhen: (previous, current) =>
+          previous.candidates != current.candidates,
       listener: (context, state) {
         // Warm the image cache for each candidate's (still-blurred) main
         // photo as soon as the list loads, so CandidateProfilePreviewPage
@@ -348,7 +394,9 @@ class _CandidateListState extends State<_CandidateList> {
                   const SizedBox(height: 16),
                   AppPrimaryButton(
                     label: l10n.retryAction,
-                    onPressed: () => context.read<BrowseBloc>().add(const BrowseRefreshRequested()),
+                    onPressed: () => context.read<BrowseBloc>().add(
+                      const BrowseRefreshRequested(),
+                    ),
                   ),
                 ],
               ),
@@ -370,7 +418,9 @@ class _CandidateListState extends State<_CandidateList> {
                   Text(
                     l10n.browseEmptySubtitle,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: brand.muted),
                   ),
                 ],
               ),
@@ -381,10 +431,14 @@ class _CandidateListState extends State<_CandidateList> {
             padding: const EdgeInsets.all(20),
             itemCount: state.candidates.length,
             separatorBuilder: (_, _) => const SizedBox(height: 9),
-            itemBuilder: (context, index) => _CandidateCard(candidate: state.candidates[index], isPremium: _isPremium),
+            itemBuilder: (context, index) => _CandidateCard(
+              candidate: state.candidates[index],
+              isPremium: _isPremium,
+            ),
           );
           return RefreshIndicator(
-            onRefresh: () async => context.read<BrowseBloc>().add(const BrowseRefreshRequested()),
+            onRefresh: () async =>
+                context.read<BrowseBloc>().add(const BrowseRefreshRequested()),
             child: content,
           );
         }
@@ -394,11 +448,14 @@ class _CandidateListState extends State<_CandidateList> {
         // `RefreshIndicator` has nothing to register the pull gesture on
         // and pull-to-refresh silently does nothing.
         return RefreshIndicator(
-          onRefresh: () async => context.read<BrowseBloc>().add(const BrowseRefreshRequested()),
+          onRefresh: () async =>
+              context.read<BrowseBloc>().add(const BrowseRefreshRequested()),
           child: LayoutBuilder(
             builder: (context, constraints) => ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: [SizedBox(height: constraints.maxHeight, child: content)],
+              children: [
+                SizedBox(height: constraints.maxHeight, child: content),
+              ],
             ),
           ),
         );
@@ -436,7 +493,8 @@ class _CandidateCard extends StatelessWidget {
           FadePageRoute(
             builder: (_) => CandidateProfilePreviewPage(
               candidate: candidate,
-              onMatchCreated: () => browseBloc.add(const BrowseRefreshRequested()),
+              onMatchCreated: () =>
+                  browseBloc.add(const BrowseRefreshRequested()),
             ),
           ),
         );
@@ -444,7 +502,9 @@ class _CandidateCard extends StatelessWidget {
       child: Row(
         children: [
           AppAvatar(
-            label: candidate.displayName.isEmpty ? '?' : candidate.displayName.substring(0, 1).toUpperCase(),
+            label: candidate.displayName.isEmpty
+                ? '?'
+                : candidate.displayName.substring(0, 1).toUpperCase(),
             size: 44,
             child: (isPremium && candidate.mainPhotoUrl != null)
                 ? Image.network(
@@ -457,15 +517,18 @@ class _CandidateCard extends StatelessWidget {
                     // same tinted-placeholder/fade-in fallback used
                     // elsewhere for the rare miss.
                     loadingBuilder: (context, child, progress) =>
-                        progress == null ? child : ColoredBox(color: brand.elevatedSurface),
-                    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                      if (wasSynchronouslyLoaded) return child;
-                      return AnimatedOpacity(
-                        opacity: frame == null ? 0 : 1,
-                        duration: const Duration(milliseconds: 200),
-                        child: child,
-                      );
-                    },
+                        progress == null
+                        ? child
+                        : ColoredBox(color: brand.elevatedSurface),
+                    frameBuilder:
+                        (context, child, frame, wasSynchronouslyLoaded) {
+                          if (wasSynchronouslyLoaded) return child;
+                          return AnimatedOpacity(
+                            opacity: frame == null ? 0 : 1,
+                            duration: const Duration(milliseconds: 200),
+                            child: child,
+                          );
+                        },
                   )
                 : null,
           ),
@@ -474,19 +537,27 @@ class _CandidateCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(candidate.displayName, style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  candidate.displayName,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 2),
                 Text(
                   distanceKm == null
                       ? l10n.commonInterestsCount(candidate.commonCategoryCount)
                       : '${l10n.commonInterestsCount(candidate.commonCategoryCount)} · '
-                          '${l10n.browseDistanceAwayLabel(distanceKm.round())}',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+                            '${l10n.browseDistanceAwayLabel(distanceKm.round())}',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: brand.muted),
                 ),
               ],
             ),
           ),
-          Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.primary),
+          Icon(
+            Icons.chevron_right,
+            color: Theme.of(context).colorScheme.primary,
+          ),
         ],
       ),
     );

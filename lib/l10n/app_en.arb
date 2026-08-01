@@ -57,10 +57,6 @@
   "sessionExpiredMessage": "This code has expired. Please request a new one.",
   "tooManyRequestsMessage": "Too many attempts. Please try again later.",
   "invalidPhoneNumberMessage": "Please enter a valid phone number.",
-  "signOut": "Sign out",
-  "@signOut": {
-    "description": "Sign out button label."
-  },
   "signedInAs": "Signed in as {name}",
   "@signedInAs": {
     "description": "Placeholder home screen greeting shown after sign-in, before onboarding is built.",
@@ -229,6 +225,14 @@
   "profileLocationLabel": "Location",
   "profileNoLocationSet": "Not set",
   "profileChangeLocationAction": "Change",
+  "profileThemeLabel": "Theme",
+  "profileThemeSystem": "Device",
+  "profileThemeLight": "Light",
+  "profileThemeDark": "Dark",
+  "profileLanguageLabel": "Language",
+  "profileLanguageSystem": "Device",
+  "profileLanguageEnglish": "English",
+  "profileLanguageTurkish": "Türkçe",
   "profileSignOutAction": "Sign out",
   "profileSignOutConfirmTitle": "Sign out?",
   "profileSignOutConfirmBody": "You'll need to sign in again to come back.",

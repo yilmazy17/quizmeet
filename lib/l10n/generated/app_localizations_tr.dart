@@ -118,9 +118,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Lütfen geçerli bir telefon numarası girin.';
 
   @override
-  String get signOut => 'Çıkış yap';
-
-  @override
   String signedInAs(String name) {
     return '$name olarak giriş yaptın';
   }
@@ -493,6 +490,30 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileChangeLocationAction => 'Değiştir';
+
+  @override
+  String get profileThemeLabel => 'Tema';
+
+  @override
+  String get profileThemeSystem => 'Cihaz';
+
+  @override
+  String get profileThemeLight => 'Açık';
+
+  @override
+  String get profileThemeDark => 'Koyu';
+
+  @override
+  String get profileLanguageLabel => 'Dil';
+
+  @override
+  String get profileLanguageSystem => 'Cihaz';
+
+  @override
+  String get profileLanguageEnglish => 'English';
+
+  @override
+  String get profileLanguageTurkish => 'Türkçe';
 
   @override
   String get profileSignOutAction => 'Çıkış yap';

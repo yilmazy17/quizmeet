@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:triviameet/app.dart';
 import 'package:triviameet/core/di/injector.dart';
@@ -28,6 +29,7 @@ import 'package:triviameet/features/quiz_builder/domain/repositories/quiz_builde
 import 'package:triviameet/features/quiz_builder/presentation/bloc/quiz_builder_bloc.dart';
 import 'package:triviameet/features/quiz_builder/presentation/pages/quiz_builder_page.dart';
 import 'package:triviameet/services/purchases_service.dart';
+import 'package:triviameet/services/settings_service.dart';
 
 class _FakeUnauthenticatedRepository implements AuthRepository {
   @override
@@ -212,7 +214,10 @@ class _FakeProfileRepository implements ProfileRepository {
 }
 
 void main() {
-  setUp(() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    sl.registerLazySingleton<SettingsService>(() => SettingsService(prefs));
     sl.registerLazySingleton<ProfileRepository>(() => _FakeProfileRepository());
     sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeUnauthenticatedRepository(), PurchasesService()));
     sl.registerFactory<AuthFlowBloc>(() => AuthFlowBloc(_FakeUnauthenticatedRepository()));

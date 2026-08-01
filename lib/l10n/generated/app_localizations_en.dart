@@ -116,9 +116,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidPhoneNumberMessage => 'Please enter a valid phone number.';
 
   @override
-  String get signOut => 'Sign out';
-
-  @override
   String signedInAs(String name) {
     return 'Signed in as $name';
   }
@@ -493,6 +490,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileChangeLocationAction => 'Change';
+
+  @override
+  String get profileThemeLabel => 'Theme';
+
+  @override
+  String get profileThemeSystem => 'Device';
+
+  @override
+  String get profileThemeLight => 'Light';
+
+  @override
+  String get profileThemeDark => 'Dark';
+
+  @override
+  String get profileLanguageLabel => 'Language';
+
+  @override
+  String get profileLanguageSystem => 'Device';
+
+  @override
+  String get profileLanguageEnglish => 'English';
+
+  @override
+  String get profileLanguageTurkish => 'Türkçe';
 
   @override
   String get profileSignOutAction => 'Sign out';

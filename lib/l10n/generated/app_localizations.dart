@@ -296,12 +296,6 @@ abstract class AppLocalizations {
   /// **'Please enter a valid phone number.'**
   String get invalidPhoneNumberMessage;
 
-  /// Sign out button label.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out'**
-  String get signOut;
-
   /// Placeholder home screen greeting shown after sign-in, before onboarding is built.
   ///
   /// In en, this message translates to:
@@ -979,6 +973,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change'**
   String get profileChangeLocationAction;
+
+  /// No description provided for @profileThemeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get profileThemeLabel;
+
+  /// No description provided for @profileThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get profileThemeSystem;
+
+  /// No description provided for @profileThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get profileThemeLight;
+
+  /// No description provided for @profileThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get profileThemeDark;
+
+  /// No description provided for @profileLanguageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get profileLanguageLabel;
+
+  /// No description provided for @profileLanguageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get profileLanguageSystem;
+
+  /// No description provided for @profileLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get profileLanguageEnglish;
+
+  /// No description provided for @profileLanguageTurkish.
+  ///
+  /// In en, this message translates to:
+  /// **'Türkçe'**
+  String get profileLanguageTurkish;
 
   /// No description provided for @profileSignOutAction.
   ///

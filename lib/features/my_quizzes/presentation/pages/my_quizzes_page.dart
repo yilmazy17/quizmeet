@@ -12,6 +12,8 @@ import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/app_secondary_button.dart';
+import '../../../../shared/widgets/premium_app_bar.dart';
+import '../../../../shared/widgets/premium_status_builder.dart';
 import '../../../quiz_builder/data/category_cache_service.dart';
 import '../../../quiz_builder/domain/entities/category.dart';
 import '../../../quiz_builder/presentation/pages/quiz_builder_page.dart';
@@ -56,12 +58,16 @@ class _MyQuizzesViewState extends State<_MyQuizzesView> {
     if (!bloc.state.canAddMore) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.myQuizzesLimitReachedMessage)));
+        ..showSnackBar(
+          SnackBar(content: Text(l10n.myQuizzesLimitReachedMessage)),
+        );
       return;
     }
     Navigator.of(context).push(
       FadePageRoute(
-        builder: (_) => QuizBuilderPage(onPublished: () => bloc.add(const MyQuizzesRefreshRequested())),
+        builder: (_) => QuizBuilderPage(
+          onPublished: () => bloc.add(const MyQuizzesRefreshRequested()),
+        ),
       ),
     );
   }
@@ -87,8 +93,14 @@ class _MyQuizzesViewState extends State<_MyQuizzesView> {
         title: Text(l10n.myQuizzesDeleteConfirmTitle),
         content: Text(l10n.myQuizzesDeleteConfirmBody),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.noAction)),
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.deleteAction)),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.noAction),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.deleteAction),
+          ),
         ],
       ),
     );
@@ -100,88 +112,107 @@ class _MyQuizzesViewState extends State<_MyQuizzesView> {
     final l10n = AppLocalizations.of(context);
     final categories = _categories;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.myQuizzesTabLabel)),
-      body: SafeArea(
-        child: BlocConsumer<MyQuizzesBloc, MyQuizzesState>(
-          listenWhen: (previous, current) =>
-              current.actionFailure != null && current.actionFailure != previous.actionFailure,
-          listener: (context, state) {
-            final failure = state.actionFailure;
-            if (failure == null) return;
-            final message = failure is BusinessRuleFailure && failure.code == 'cannot-delete-active-quiz'
-                ? l10n.myQuizzesCannotDeleteActiveMessage
-                : l10n.genericErrorTitle;
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(message)));
-          },
-          builder: (context, state) {
-            if (state.isLoading && state.quizzes.isEmpty) {
-              return const AppLoadingIndicator();
-            }
+    return PremiumStatusBuilder(
+      builder: (context, isPremium) => Scaffold(
+        appBar: PremiumAppBar(
+          title: l10n.myQuizzesTabLabel,
+          isPremium: isPremium,
+        ),
+        body: SafeArea(
+          child: BlocConsumer<MyQuizzesBloc, MyQuizzesState>(
+            listenWhen: (previous, current) =>
+                current.actionFailure != null &&
+                current.actionFailure != previous.actionFailure,
+            listener: (context, state) {
+              final failure = state.actionFailure;
+              if (failure == null) return;
+              final message =
+                  failure is BusinessRuleFailure &&
+                      failure.code == 'cannot-delete-active-quiz'
+                  ? l10n.myQuizzesCannotDeleteActiveMessage
+                  : l10n.genericErrorTitle;
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(message)));
+            },
+            builder: (context, state) {
+              if (state.isLoading && state.quizzes.isEmpty) {
+                return const AppLoadingIndicator();
+              }
 
-            final Widget content;
-            if (state.failure != null && state.quizzes.isEmpty) {
-              content = _CenteredMessage(
-                title: l10n.genericErrorTitle,
-                action: AppPrimaryButton(
-                  label: l10n.retryAction,
-                  onPressed: () => context.read<MyQuizzesBloc>().add(const MyQuizzesRefreshRequested()),
-                ),
-              );
-            } else if (state.quizzes.isEmpty) {
-              content = _CenteredMessage(
-                title: l10n.myQuizzesEmptyTitle,
-                subtitle: l10n.myQuizzesEmptySubtitle,
-                action: AppPrimaryButton(
-                  label: l10n.myQuizzesCreateNewAction,
-                  onPressed: () => _createNewQuiz(context),
-                ),
-              );
-            } else {
-              content = Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final quiz in state.orderedQuizzes)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 9),
-                      child: _QuizCard(
-                        quiz: quiz,
-                        categories: categories,
-                        isBusy: state.busyQuizId == quiz.quizId,
-                        onEdit: () => _editQuiz(context, quiz.quizId),
-                        onActivate: quiz.isActive
-                            ? null
-                            : () => context.read<MyQuizzesBloc>().add(MyQuizzesActivateRequested(quiz.quizId)),
-                        onDelete: quiz.isActive ? null : () => _deleteQuiz(context, quiz.quizId),
-                      ),
+              final Widget content;
+              if (state.failure != null && state.quizzes.isEmpty) {
+                content = _CenteredMessage(
+                  title: l10n.genericErrorTitle,
+                  action: AppPrimaryButton(
+                    label: l10n.retryAction,
+                    onPressed: () => context.read<MyQuizzesBloc>().add(
+                      const MyQuizzesRefreshRequested(),
                     ),
-                  const SizedBox(height: 12),
-                  AppSecondaryButton(
+                  ),
+                );
+              } else if (state.quizzes.isEmpty) {
+                content = _CenteredMessage(
+                  title: l10n.myQuizzesEmptyTitle,
+                  subtitle: l10n.myQuizzesEmptySubtitle,
+                  action: AppPrimaryButton(
                     label: l10n.myQuizzesCreateNewAction,
                     onPressed: () => _createNewQuiz(context),
                   ),
-                ],
-              );
-            }
-
-            // Always an always-scrollable list, even for the centered
-            // messages, so pull-to-refresh keeps working regardless of
-            // state (see the same fix on Browse/Chat's list pages).
-            return RefreshIndicator(
-              onRefresh: () async => context.read<MyQuizzesBloc>().add(const MyQuizzesRefreshRequested()),
-              child: LayoutBuilder(
-                builder: (context, constraints) => ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(20),
+                );
+              } else {
+                content = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (state.quizzes.isEmpty) SizedBox(height: constraints.maxHeight, child: content) else content,
+                    for (final quiz in state.orderedQuizzes)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 9),
+                        child: _QuizCard(
+                          quiz: quiz,
+                          categories: categories,
+                          isBusy: state.busyQuizId == quiz.quizId,
+                          onEdit: () => _editQuiz(context, quiz.quizId),
+                          onActivate: quiz.isActive
+                              ? null
+                              : () => context.read<MyQuizzesBloc>().add(
+                                  MyQuizzesActivateRequested(quiz.quizId),
+                                ),
+                          onDelete: quiz.isActive
+                              ? null
+                              : () => _deleteQuiz(context, quiz.quizId),
+                        ),
+                      ),
+                    const SizedBox(height: 12),
+                    AppSecondaryButton(
+                      label: l10n.myQuizzesCreateNewAction,
+                      onPressed: () => _createNewQuiz(context),
+                    ),
                   ],
+                );
+              }
+
+              // Always an always-scrollable list, even for the centered
+              // messages, so pull-to-refresh keeps working regardless of
+              // state (see the same fix on Browse/Chat's list pages).
+              return RefreshIndicator(
+                onRefresh: () async => context.read<MyQuizzesBloc>().add(
+                  const MyQuizzesRefreshRequested(),
                 ),
-              ),
-            );
-          },
+                child: LayoutBuilder(
+                  builder: (context, constraints) => ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(20),
+                    children: [
+                      if (state.quizzes.isEmpty)
+                        SizedBox(height: constraints.maxHeight, child: content)
+                      else
+                        content,
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -204,13 +235,19 @@ class _CenteredMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             if (subtitle != null) ...[
               const SizedBox(height: 8),
               Text(
                 subtitle!,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: brand.muted),
               ),
             ],
             if (action != null) ...[const SizedBox(height: 16), action!],
@@ -258,18 +295,25 @@ class _QuizCard extends StatelessWidget {
               runSpacing: 8,
               children: [
                 for (final categoryId in quiz.categoryIds)
-                  AppChip(label: _nameFor(categoryList, categoryId, locale), selected: false),
+                  AppChip(
+                    label: _nameFor(categoryList, categoryId, locale),
+                    selected: false,
+                  ),
               ],
             ),
           const SizedBox(height: 9),
           Text(
             l10n.myQuizzesQuestionCount(quiz.questionCount),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: brand.muted),
           ),
           const SizedBox(height: 2),
           Text(
             l10n.myQuizzesThresholdLabel(quiz.threshold, quiz.questionCount),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: brand.muted),
           ),
           const SizedBox(height: 12),
           Row(

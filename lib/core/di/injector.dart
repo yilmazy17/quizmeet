@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/auth/auth_injector.dart';
 import '../../features/browse/browse_injector.dart';
@@ -12,6 +13,7 @@ import '../../features/quiz_builder/quiz_builder_injector.dart';
 import '../../features/quiz_solve/quiz_solve_injector.dart';
 import '../../services/purchases_service.dart';
 import '../../services/remote_config_service.dart';
+import '../../services/settings_service.dart';
 
 /// App-wide service locator. Each feature registers its services, data
 /// sources, repositories and BLoCs here (usually from a
@@ -22,6 +24,8 @@ final GetIt sl = GetIt.instance;
 Future<void> setupInjector() async {
   sl.registerLazySingleton<RemoteConfigService>(() => RemoteConfigService());
   sl.registerLazySingleton<PurchasesService>(() => PurchasesService());
+  final prefs = await SharedPreferences.getInstance();
+  sl.registerLazySingleton<SettingsService>(() => SettingsService(prefs));
   await setupAuthInjector();
   await setupBrowseInjector();
   await setupChatInjector();

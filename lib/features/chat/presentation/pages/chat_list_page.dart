@@ -10,6 +10,8 @@ import '../../../../shared/widgets/app_avatar.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
+import '../../../../shared/widgets/premium_app_bar.dart';
+import '../../../../shared/widgets/premium_status_builder.dart';
 import '../../domain/entities/chat_thread_summary.dart';
 import '../bloc/chat_list_bloc.dart';
 import '../bloc/chat_list_event.dart';
@@ -35,74 +37,96 @@ class _ChatListView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.chatTabLabel)),
-      body: SafeArea(
-        child: BlocConsumer<ChatListBloc, ChatListState>(
-          listenWhen: (previous, current) => previous.threads != current.threads,
-          listener: (context, state) {
-            // Same warm-the-cache trick as Browse (see `browse_page.dart`)
-            // — these photos are unblurred here, so avoiding a load gap on
-            // tap matters just as much.
-            for (final thread in state.threads) {
-              final url = thread.counterpartyMainPhotoUrl;
-              if (url != null) {
-                precacheImage(NetworkImage(url), context, onError: (_, _) {});
+    return PremiumStatusBuilder(
+      builder: (context, isPremium) => Scaffold(
+        appBar: PremiumAppBar(title: l10n.chatTabLabel, isPremium: isPremium),
+        body: SafeArea(
+          child: BlocConsumer<ChatListBloc, ChatListState>(
+            listenWhen: (previous, current) =>
+                previous.threads != current.threads,
+            listener: (context, state) {
+              // Same warm-the-cache trick as Browse (see `browse_page.dart`)
+              // — these photos are unblurred here, so avoiding a load gap on
+              // tap matters just as much.
+              for (final thread in state.threads) {
+                final url = thread.counterpartyMainPhotoUrl;
+                if (url != null) {
+                  precacheImage(NetworkImage(url), context, onError: (_, _) {});
+                }
               }
-            }
-          },
-          builder: (context, state) {
-            if (state.isLoading && state.threads.isEmpty) {
-              return const AppLoadingIndicator();
-            }
+            },
+            builder: (context, state) {
+              if (state.isLoading && state.threads.isEmpty) {
+                return const AppLoadingIndicator();
+              }
 
-            final Widget content;
-            if (state.failure != null && state.threads.isEmpty) {
-              content = _CenteredMessage(
-                title: l10n.genericErrorTitle,
-                action: AppPrimaryButton(
-                  label: l10n.retryAction,
-                  onPressed: () => context.read<ChatListBloc>().add(const ChatListRefreshRequested()),
-                ),
-              );
-            } else if (state.threads.isEmpty) {
-              content = _CenteredMessage(title: l10n.chatEmptyTitle, subtitle: l10n.chatEmptySubtitle);
-            } else {
-              content = Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (state.firstTouch.isNotEmpty)
-                    _Section(title: l10n.chatFirstTouchSectionTitle, threads: state.firstTouch),
-                  if (state.incomingFirstTouch.isNotEmpty)
-                    _Section(title: l10n.chatIncomingFirstTouchSectionTitle, threads: state.incomingFirstTouch),
-                  if (state.firstTouchPending.isNotEmpty)
-                    _Section(title: l10n.chatFirstTouchPendingSectionTitle, threads: state.firstTouchPending),
-                  if (state.openChats.isNotEmpty)
-                    _Section(title: l10n.chatOpenSectionTitle, threads: state.openChats),
-                ],
-              );
-            }
-
-            // Always an `AlwaysScrollableScrollPhysics` list, even when
-            // showing the empty/error message, so pull-to-refresh keeps
-            // working — RefreshIndicator needs a scrollable descendant to
-            // register the gesture, which a bare `Center` never gave it.
-            return RefreshIndicator(
-              onRefresh: () async => context.read<ChatListBloc>().add(const ChatListRefreshRequested()),
-              child: LayoutBuilder(
-                builder: (context, constraints) => ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(20),
+              final Widget content;
+              if (state.failure != null && state.threads.isEmpty) {
+                content = _CenteredMessage(
+                  title: l10n.genericErrorTitle,
+                  action: AppPrimaryButton(
+                    label: l10n.retryAction,
+                    onPressed: () => context.read<ChatListBloc>().add(
+                      const ChatListRefreshRequested(),
+                    ),
+                  ),
+                );
+              } else if (state.threads.isEmpty) {
+                content = _CenteredMessage(
+                  title: l10n.chatEmptyTitle,
+                  subtitle: l10n.chatEmptySubtitle,
+                );
+              } else {
+                content = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (state.threads.isEmpty)
-                      SizedBox(height: constraints.maxHeight, child: content)
-                    else
-                      content,
+                    if (state.firstTouch.isNotEmpty)
+                      _Section(
+                        title: l10n.chatFirstTouchSectionTitle,
+                        threads: state.firstTouch,
+                      ),
+                    if (state.incomingFirstTouch.isNotEmpty)
+                      _Section(
+                        title: l10n.chatIncomingFirstTouchSectionTitle,
+                        threads: state.incomingFirstTouch,
+                      ),
+                    if (state.firstTouchPending.isNotEmpty)
+                      _Section(
+                        title: l10n.chatFirstTouchPendingSectionTitle,
+                        threads: state.firstTouchPending,
+                      ),
+                    if (state.openChats.isNotEmpty)
+                      _Section(
+                        title: l10n.chatOpenSectionTitle,
+                        threads: state.openChats,
+                      ),
                   ],
+                );
+              }
+
+              // Always an `AlwaysScrollableScrollPhysics` list, even when
+              // showing the empty/error message, so pull-to-refresh keeps
+              // working — RefreshIndicator needs a scrollable descendant to
+              // register the gesture, which a bare `Center` never gave it.
+              return RefreshIndicator(
+                onRefresh: () async => context.read<ChatListBloc>().add(
+                  const ChatListRefreshRequested(),
                 ),
-              ),
-            );
-          },
+                child: LayoutBuilder(
+                  builder: (context, constraints) => ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(20),
+                    children: [
+                      if (state.threads.isEmpty)
+                        SizedBox(height: constraints.maxHeight, child: content)
+                      else
+                        content,
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -125,13 +149,19 @@ class _CenteredMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             if (subtitle != null) ...[
               const SizedBox(height: 8),
               Text(
                 subtitle!,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: brand.muted),
               ),
             ],
             if (action != null) ...[const SizedBox(height: 16), action!],
@@ -156,10 +186,18 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: brand.muted)),
+          Text(
+            title,
+            style: Theme.of(
+              context,
+            ).textTheme.labelSmall?.copyWith(color: brand.muted),
+          ),
           const SizedBox(height: 9),
           for (final thread in threads)
-            Padding(padding: const EdgeInsets.only(bottom: 9), child: _ThreadRow(thread: thread)),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: _ThreadRow(thread: thread),
+            ),
         ],
       ),
     );
@@ -181,7 +219,8 @@ class _ThreadRow extends StatefulWidget {
   State<_ThreadRow> createState() => _ThreadRowState();
 }
 
-class _ThreadRowState extends State<_ThreadRow> with AutomaticKeepAliveClientMixin<_ThreadRow> {
+class _ThreadRowState extends State<_ThreadRow>
+    with AutomaticKeepAliveClientMixin<_ThreadRow> {
   @override
   bool get wantKeepAlive => true;
 
@@ -201,17 +240,26 @@ class _ThreadRowState extends State<_ThreadRow> with AutomaticKeepAliveClientMix
     return AppCard(
       borderRadius: AppRadii.listRow,
       onTap: () => Navigator.of(context).push(
-        FadePageRoute(builder: (_) => ChatThreadPage(attemptId: thread.attemptId)),
+        FadePageRoute(
+          builder: (_) => ChatThreadPage(attemptId: thread.attemptId),
+        ),
       ),
       child: Row(
         children: [
           AppAvatar(
             size: 44,
-            label:
-                thread.counterpartyDisplayName.isEmpty ? '?' : thread.counterpartyDisplayName.substring(0, 1).toUpperCase(),
+            label: thread.counterpartyDisplayName.isEmpty
+                ? '?'
+                : thread.counterpartyDisplayName.substring(0, 1).toUpperCase(),
             child: photoUrl == null
                 ? null
-                : Image.network(photoUrl, fit: BoxFit.cover, width: 44, height: 44, gaplessPlayback: true),
+                : Image.network(
+                    photoUrl,
+                    fit: BoxFit.cover,
+                    width: 44,
+                    height: 44,
+                    gaplessPlayback: true,
+                  ),
           ),
           const SizedBox(width: 11),
           Expanded(
@@ -220,10 +268,9 @@ class _ThreadRowState extends State<_ThreadRow> with AutomaticKeepAliveClientMix
               children: [
                 Text(
                   thread.counterpartyDisplayName,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: unread ? FontWeight.w800 : null),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: unread ? FontWeight.w800 : null,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -231,9 +278,11 @@ class _ThreadRowState extends State<_ThreadRow> with AutomaticKeepAliveClientMix
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: unread ? Theme.of(context).colorScheme.onSurface : brand.muted,
-                        fontWeight: unread ? FontWeight.w700 : null,
-                      ),
+                    color: unread
+                        ? Theme.of(context).colorScheme.onSurface
+                        : brand.muted,
+                    fontWeight: unread ? FontWeight.w700 : null,
+                  ),
                 ),
               ],
             ),
@@ -243,10 +292,16 @@ class _ThreadRowState extends State<_ThreadRow> with AutomaticKeepAliveClientMix
               width: 9,
               height: 9,
               margin: const EdgeInsets.only(right: 9),
-              decoration: BoxDecoration(gradient: brand.gradient, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                gradient: brand.gradient,
+                shape: BoxShape.circle,
+              ),
             ),
           ],
-          Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.primary),
+          Icon(
+            Icons.chevron_right,
+            color: Theme.of(context).colorScheme.primary,
+          ),
         ],
       ),
     );

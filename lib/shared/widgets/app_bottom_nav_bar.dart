@@ -14,45 +14,117 @@ class AppBottomNavItem {
   final int? badgeCount;
 }
 
-/// The 4-tab bottom nav shell (Discover/Chat/My Quizzes/Profile) — SVG icons
+/// The 4-tab bottom nav shell (Browse/My Quizzes/Chat/Profile) — SVG icons
 /// use `currentColor` in their source so a single [ColorFilter] tints them
 /// active/inactive instead of needing separate asset variants.
+///
+/// [isPremium] swaps the flat bar for the brand gradient plus a floating
+/// gold crown badge — a subscriber sees this on every tab, not just
+/// Profile. `RootShellPage` drives it from a live `watchStatus()` stream, so
+/// it animates in/out the instant premium status actually changes, not just
+/// on next app launch.
 class AppBottomNavBar extends StatelessWidget {
-  const AppBottomNavBar({super.key, required this.items, required this.currentIndex, required this.onTap});
+  const AppBottomNavBar({
+    super.key,
+    required this.items,
+    required this.currentIndex,
+    required this.onTap,
+    this.isPremium = false,
+  });
 
   final List<AppBottomNavItem> items;
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final bool isPremium;
 
   @override
   Widget build(BuildContext context) {
     final brand = context.quizmeetColors;
-    final activeColor = Theme.of(context).colorScheme.primary;
+    // On the gradient, `colorScheme.primary`/`brand.muted` don't reliably
+    // contrast (they're tuned for a flat surface) — `onGradient` is the
+    // pair already calibrated for text/icons on top of `brand.gradient`
+    // elsewhere (paywall hero card, premium row icons).
+    final activeColor = isPremium ? brand.onGradient : Theme.of(context).colorScheme.primary;
+    // Higher than a typical "muted" opacity — legible against the busier
+    // gradient background, where a faint tint reads as hard-to-see rather
+    // than deliberately de-emphasized.
+    final mutedColor = isPremium ? brand.onGradient.withValues(alpha: 0.82) : brand.muted;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: brand.elevatedSurface,
-        border: Border(top: BorderSide(color: brand.border, width: 1)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 60,
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: _NavTab(
-                    item: items[i],
-                    selected: i == currentIndex,
-                    activeColor: activeColor,
-                    mutedColor: brand.muted,
-                    onTap: () => onTap(i),
-                  ),
-                ),
-            ],
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+          decoration: BoxDecoration(
+            gradient: isPremium ? brand.gradient : null,
+            color: isPremium ? null : brand.elevatedSurface,
+            border: Border(top: BorderSide(color: isPremium ? brand.gold : brand.border, width: isPremium ? 1.5 : 1)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 60,
+              child: Row(
+                children: [
+                  for (var i = 0; i < items.length; i++)
+                    Expanded(
+                      child: _NavTab(
+                        item: items[i],
+                        selected: i == currentIndex,
+                        activeColor: activeColor,
+                        mutedColor: mutedColor,
+                        onTap: () => onTap(i),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
+        Positioned(
+          top: -14,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: AnimatedScale(
+              scale: isPremium ? 1 : 0,
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutBack,
+              child: const _PremiumCrownBadge(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The little gold-rimmed, glowing crown that floats above the bar's top
+/// edge for premium subscribers — reuses the same crown asset as Profile's
+/// premium row (`assets/paywall/icon_crown.svg`) so the "you're premium"
+/// motif is consistent everywhere it shows up.
+class _PremiumCrownBadge extends StatelessWidget {
+  const _PremiumCrownBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.quizmeetColors;
+    return Container(
+      width: 43,
+      height: 43,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: brand.gradient,
+        shape: BoxShape.circle,
+        border: Border.all(color: brand.gold, width: 1.5),
+        boxShadow: [BoxShadow(color: brand.gold.withValues(alpha: 0.45), blurRadius: 10, spreadRadius: 1)],
+      ),
+      child: SvgPicture.asset(
+        'assets/paywall/icon_crown.svg',
+        width: 25,
+        height: 25,
+        colorFilter: ColorFilter.mode(brand.onGradient, BlendMode.srcIn),
       ),
     );
   }
@@ -123,7 +195,7 @@ class _NavTab extends StatelessWidget {
             style: Theme.of(context)
                 .textTheme
                 .labelSmall
-                ?.copyWith(color: color, fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
+                ?.copyWith(color: color, fontWeight: selected ? FontWeight.w800 : FontWeight.w600),
           ),
         ],
       ),

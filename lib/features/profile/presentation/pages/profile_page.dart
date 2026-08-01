@@ -16,6 +16,8 @@ import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/app_secondary_button.dart';
+import '../../../../shared/widgets/premium_app_bar.dart';
+import '../../../../shared/widgets/premium_status_builder.dart';
 import '../../../location/presentation/pages/location_picker_page.dart';
 import '../../../onboarding/domain/entities/extended_info_options.dart';
 import '../../../onboarding/domain/entities/gender.dart';
@@ -26,6 +28,7 @@ import '../../../premium/presentation/pages/daily_limit_paywall_page.dart';
 import '../../../premium/presentation/pages/quiz_credits_paywall_page.dart';
 import '../../../premium/presentation/pages/retry_credits_paywall_page.dart';
 import '../../../premium/presentation/widgets/paywall_sheet.dart';
+import '../../../../settings_cubit.dart';
 import '../bloc/profile_bloc.dart';
 import '../bloc/profile_event.dart';
 import '../bloc/profile_state.dart';
@@ -49,130 +52,168 @@ class _ProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileTabLabel)),
-      body: SafeArea(
-        child: BlocConsumer<ProfileBloc, ProfileState>(
-          listenWhen: (previous, current) => current.actionFailure != null && current.actionFailure != previous.actionFailure,
-          listener: (context, state) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
-          },
-          builder: (context, state) {
-            if (state.isLoading && state.profile == null) {
-              return const AppLoadingIndicator();
-            }
-            if (state.failure != null && state.profile == null) {
-              return Center(
-                child: AppPrimaryButton(
-                  label: l10n.retryAction,
-                  onPressed: () => context.read<ProfileBloc>().add(const ProfileStarted()),
-                ),
-              );
-            }
-            final profile = state.profile;
-            if (profile == null) return const SizedBox.shrink();
+    return PremiumStatusBuilder(
+      builder: (context, isPremium) => Scaffold(
+        appBar: PremiumAppBar(
+          title: l10n.profileTabLabel,
+          isPremium: isPremium,
+        ),
+        body: SafeArea(
+          child: BlocConsumer<ProfileBloc, ProfileState>(
+            listenWhen: (previous, current) =>
+                current.actionFailure != null &&
+                current.actionFailure != previous.actionFailure,
+            listener: (context, state) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
+            },
+            builder: (context, state) {
+              if (state.isLoading && state.profile == null) {
+                return const AppLoadingIndicator();
+              }
+              if (state.failure != null && state.profile == null) {
+                return Center(
+                  child: AppPrimaryButton(
+                    label: l10n.retryAction,
+                    onPressed: () =>
+                        context.read<ProfileBloc>().add(const ProfileStarted()),
+                  ),
+                );
+              }
+              final profile = state.profile;
+              if (profile == null) return const SizedBox.shrink();
 
-            return ListView(
-              padding: const EdgeInsets.all(20),
-              children: [                                                               
-                
-                _SectionLabel(l10n.fullNameLabel),
-                _ReadOnlyTextRow(value: profile.name),
-                const SizedBox(height: 16), 
-                _PhotoGrid(photos: profile.photos, uploadingSlots: state.uploadingSlots),                
-                const SizedBox(height: 16),
-                const _PremiumSection(),
-                const SizedBox(height: 24),                                
-                _SectionLabel(l10n.birthdayLabel),
-                _BirthdayRow(birthday: profile.birthday),
-                const SizedBox(height: 16),
-                _SectionLabel(l10n.genderLabel),
-                const SizedBox(height: 8),
-                _GenderChips(gender: profile.gender),
-                const SizedBox(height: 28),
-                Text(l10n.profileAboutSectionTitle, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 16),
-                _SectionLabel(l10n.jobLabel),
-                _EditableTextRow(
-                  value: profile.extendedInfo.job,
-                  placeholder: l10n.jobPlaceholder,
-                  onEdit: () => _editText(
-                    context,
-                    title: l10n.jobLabel,
-                    initialValue: profile.extendedInfo.job,
-                    hintText: l10n.jobPlaceholder,
-                    onSave: (value) => context.read<ProfileBloc>().add(ProfileExtendedInfoChanged(job: value)),
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  _SectionLabel(l10n.fullNameLabel),
+                  _ReadOnlyTextRow(value: profile.name),
+                  const SizedBox(height: 16),
+                  _PhotoGrid(
+                    photos: profile.photos,
+                    uploadingSlots: state.uploadingSlots,
                   ),
-                ),
-                const SizedBox(height: 16),
-                _SectionLabel(l10n.schoolLabel),
-                _EditableTextRow(
-                  value: profile.extendedInfo.school,
-                  placeholder: l10n.schoolPlaceholder,
-                  onEdit: () => _editText(
-                    context,
-                    title: l10n.schoolLabel,
-                    initialValue: profile.extendedInfo.school,
-                    hintText: l10n.schoolPlaceholder,
-                    onSave: (value) => context.read<ProfileBloc>().add(ProfileExtendedInfoChanged(school: value)),
+                  const SizedBox(height: 16),
+                  const _PremiumSection(),
+                  const SizedBox(height: 24),
+                  _SectionLabel(l10n.birthdayLabel),
+                  _BirthdayRow(birthday: profile.birthday),
+                  const SizedBox(height: 16),
+                  _SectionLabel(l10n.genderLabel),
+                  const SizedBox(height: 8),
+                  _GenderChips(gender: profile.gender),
+                  const SizedBox(height: 28),
+                  Text(
+                    l10n.profileAboutSectionTitle,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                ),
-                const SizedBox(height: 16),
-                _SectionLabel(l10n.heightLabel),
-                _EditableTextRow(
-                  value: profile.extendedInfo.height?.toString() ?? '',
-                  placeholder: l10n.heightPlaceholder,
-                  onEdit: () => _editText(
-                    context,
-                    title: l10n.heightLabel,
-                    initialValue: profile.extendedInfo.height?.toString() ?? '',
-                    hintText: l10n.heightPlaceholder,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    onSave: (value) =>
-                        context.read<ProfileBloc>().add(ProfileExtendedInfoChanged(height: int.tryParse(value))),
+                  const SizedBox(height: 16),
+                  _SectionLabel(l10n.jobLabel),
+                  _EditableTextRow(
+                    value: profile.extendedInfo.job,
+                    placeholder: l10n.jobPlaceholder,
+                    onEdit: () => _editText(
+                      context,
+                      title: l10n.jobLabel,
+                      initialValue: profile.extendedInfo.job,
+                      hintText: l10n.jobPlaceholder,
+                      onSave: (value) => context.read<ProfileBloc>().add(
+                        ProfileExtendedInfoChanged(job: value),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                _SectionLabel(l10n.relationshipGoalLabel),
-                const SizedBox(height: 8),
-                _RelationshipGoalChips(selected: profile.extendedInfo.relationshipGoal),
-                const SizedBox(height: 16),
-                _SectionLabel(l10n.smokingDrinkingLabel),
-                const SizedBox(height: 8),
-                _SmokingDrinkingChips(selected: profile.extendedInfo.smokingDrinking),
-                const SizedBox(height: 16),
-                _SectionLabel(l10n.religionLabel),
-                _EditableTextRow(
-                  value: profile.extendedInfo.religion,
-                  placeholder: l10n.religionPlaceholder,
-                  onEdit: () => _editText(
-                    context,
-                    title: l10n.religionLabel,
-                    initialValue: profile.extendedInfo.religion,
-                    hintText: l10n.religionPlaceholder,
-                    onSave: (value) => context.read<ProfileBloc>().add(ProfileExtendedInfoChanged(religion: value)),
+                  const SizedBox(height: 16),
+                  _SectionLabel(l10n.schoolLabel),
+                  _EditableTextRow(
+                    value: profile.extendedInfo.school,
+                    placeholder: l10n.schoolPlaceholder,
+                    onEdit: () => _editText(
+                      context,
+                      title: l10n.schoolLabel,
+                      initialValue: profile.extendedInfo.school,
+                      hintText: l10n.schoolPlaceholder,
+                      onSave: (value) => context.read<ProfileBloc>().add(
+                        ProfileExtendedInfoChanged(school: value),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                _SectionLabel(l10n.zodiacSignLabel),
-                const SizedBox(height: 8),
-                _ZodiacChips(selected: profile.extendedInfo.zodiacSign),
-                const SizedBox(height: 28),
-                Text(l10n.profileLocationLabel, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 12),
-                _LocationRow(displayName: profile.locationDisplayName),
-                const SizedBox(height: 32),
-                const Divider(),
-                const SizedBox(height: 16),
-                _SignOutButton(isSigningOut: state.isSigningOut),
-                const SizedBox(height: 12),
-                _DeleteAccountButton(isDeletingAccount: state.isDeletingAccount),
-              ],
-            );
-          },
+                  const SizedBox(height: 16),
+                  _SectionLabel(l10n.heightLabel),
+                  _EditableTextRow(
+                    value: profile.extendedInfo.height?.toString() ?? '',
+                    placeholder: l10n.heightPlaceholder,
+                    onEdit: () => _editText(
+                      context,
+                      title: l10n.heightLabel,
+                      initialValue:
+                          profile.extendedInfo.height?.toString() ?? '',
+                      hintText: l10n.heightPlaceholder,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      onSave: (value) => context.read<ProfileBloc>().add(
+                        ProfileExtendedInfoChanged(height: int.tryParse(value)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _SectionLabel(l10n.relationshipGoalLabel),
+                  const SizedBox(height: 8),
+                  _RelationshipGoalChips(
+                    selected: profile.extendedInfo.relationshipGoal,
+                  ),
+                  const SizedBox(height: 16),
+                  _SectionLabel(l10n.smokingDrinkingLabel),
+                  const SizedBox(height: 8),
+                  _SmokingDrinkingChips(
+                    selected: profile.extendedInfo.smokingDrinking,
+                  ),
+                  const SizedBox(height: 16),
+                  _SectionLabel(l10n.religionLabel),
+                  _EditableTextRow(
+                    value: profile.extendedInfo.religion,
+                    placeholder: l10n.religionPlaceholder,
+                    onEdit: () => _editText(
+                      context,
+                      title: l10n.religionLabel,
+                      initialValue: profile.extendedInfo.religion,
+                      hintText: l10n.religionPlaceholder,
+                      onSave: (value) => context.read<ProfileBloc>().add(
+                        ProfileExtendedInfoChanged(religion: value),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _SectionLabel(l10n.zodiacSignLabel),
+                  const SizedBox(height: 8),
+                  _ZodiacChips(selected: profile.extendedInfo.zodiacSign),
+                  const SizedBox(height: 28),
+                  Text(
+                    l10n.profileLocationLabel,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  _LocationRow(displayName: profile.locationDisplayName),
+                  const SizedBox(height: 28),
+                  _SectionLabel(l10n.profileThemeLabel),
+                  const SizedBox(height: 8),
+                  const _ThemeModeChips(),
+                  const SizedBox(height: 16),
+                  _SectionLabel(l10n.profileLanguageLabel),
+                  const SizedBox(height: 8),
+                  const _LanguageChips(),
+                  const SizedBox(height: 32),
+                  const Divider(),
+                  const SizedBox(height: 16),
+                  _SignOutButton(isSigningOut: state.isSigningOut),
+                  const SizedBox(height: 12),
+                  _DeleteAccountButton(
+                    isDeletingAccount: state.isDeletingAccount,
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -248,7 +289,10 @@ class _EditTextDialogState extends State<_EditTextDialog> {
         decoration: InputDecoration(hintText: widget.hintText),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.noAction)),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.noAction),
+        ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(_controller.text),
           child: Text(l10n.saveAction),
@@ -267,7 +311,12 @@ class _SectionLabel extends StatelessWidget {
     final brand = context.quizmeetColors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: brand.muted)),
+      child: Text(
+        label,
+        style: Theme.of(
+          context,
+        ).textTheme.labelSmall?.copyWith(color: brand.muted),
+      ),
     );
   }
 }
@@ -294,7 +343,11 @@ class _ReadOnlyTextRow extends StatelessWidget {
 }
 
 class _EditableTextRow extends StatelessWidget {
-  const _EditableTextRow({required this.value, required this.onEdit, this.placeholder});
+  const _EditableTextRow({
+    required this.value,
+    required this.onEdit,
+    this.placeholder,
+  });
 
   final String value;
   final String? placeholder;
@@ -356,8 +409,8 @@ class _BirthdayRow extends StatelessWidget {
                 birthday == null
                     ? l10n.birthdayPlaceholder
                     : '${birthday!.day.toString().padLeft(2, '0')} / '
-                        '${birthday!.month.toString().padLeft(2, '0')} / '
-                        '${birthday!.year}',
+                          '${birthday!.month.toString().padLeft(2, '0')} / '
+                          '${birthday!.year}',
                 style: TextStyle(color: birthday == null ? brand.muted : null),
               ),
             ),
@@ -365,6 +418,73 @@ class _BirthdayRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ThemeModeChips extends StatelessWidget {
+  const _ThemeModeChips();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final themeMode = context.watch<SettingsCubit>().state.themeMode;
+    return Wrap(
+      spacing: 7,
+      runSpacing: 7,
+      children: [
+        AppChip(
+          label: l10n.profileThemeSystem,
+          selected: themeMode == ThemeMode.system,
+          onTap: () =>
+              context.read<SettingsCubit>().setThemeMode(ThemeMode.system),
+        ),
+        AppChip(
+          label: l10n.profileThemeLight,
+          selected: themeMode == ThemeMode.light,
+          onTap: () =>
+              context.read<SettingsCubit>().setThemeMode(ThemeMode.light),
+        ),
+        AppChip(
+          label: l10n.profileThemeDark,
+          selected: themeMode == ThemeMode.dark,
+          onTap: () =>
+              context.read<SettingsCubit>().setThemeMode(ThemeMode.dark),
+        ),
+      ],
+    );
+  }
+}
+
+class _LanguageChips extends StatelessWidget {
+  const _LanguageChips();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = context.watch<SettingsCubit>().state.locale;
+    return Wrap(
+      spacing: 7,
+      runSpacing: 7,
+      children: [
+        AppChip(
+          label: l10n.profileLanguageSystem,
+          selected: locale == null,
+          onTap: () => context.read<SettingsCubit>().setLocale(null),
+        ),
+        AppChip(
+          label: l10n.profileLanguageEnglish,
+          selected: locale?.languageCode == 'en',
+          onTap: () =>
+              context.read<SettingsCubit>().setLocale(const Locale('en')),
+        ),
+        AppChip(
+          label: l10n.profileLanguageTurkish,
+          selected: locale?.languageCode == 'tr',
+          onTap: () =>
+              context.read<SettingsCubit>().setLocale(const Locale('tr')),
+        ),
+      ],
     );
   }
 }
@@ -383,17 +503,23 @@ class _GenderChips extends StatelessWidget {
         AppChip(
           label: l10n.genderMale,
           selected: gender == Gender.male,
-          onTap: () => context.read<ProfileBloc>().add(const ProfileGenderChanged(Gender.male)),
+          onTap: () => context.read<ProfileBloc>().add(
+            const ProfileGenderChanged(Gender.male),
+          ),
         ),
         AppChip(
           label: l10n.genderFemale,
           selected: gender == Gender.female,
-          onTap: () => context.read<ProfileBloc>().add(const ProfileGenderChanged(Gender.female)),
+          onTap: () => context.read<ProfileBloc>().add(
+            const ProfileGenderChanged(Gender.female),
+          ),
         ),
         AppChip(
           label: l10n.genderUnspecified,
           selected: gender == Gender.unspecified,
-          onTap: () => context.read<ProfileBloc>().add(const ProfileGenderChanged(Gender.unspecified)),
+          onTap: () => context.read<ProfileBloc>().add(
+            const ProfileGenderChanged(Gender.unspecified),
+          ),
         ),
       ],
     );
@@ -414,7 +540,9 @@ class _RelationshipGoalChips extends StatelessWidget {
         return AppChip(
           label: relationshipGoalLabel(l10n, goal),
           selected: selected == goal,
-          onTap: () => context.read<ProfileBloc>().add(ProfileExtendedInfoChanged(relationshipGoal: goal)),
+          onTap: () => context.read<ProfileBloc>().add(
+            ProfileExtendedInfoChanged(relationshipGoal: goal),
+          ),
         );
       }).toList(),
     );
@@ -435,7 +563,9 @@ class _SmokingDrinkingChips extends StatelessWidget {
         return AppChip(
           label: smokingDrinkingLabel(l10n, status),
           selected: selected == status,
-          onTap: () => context.read<ProfileBloc>().add(ProfileExtendedInfoChanged(smokingDrinking: status)),
+          onTap: () => context.read<ProfileBloc>().add(
+            ProfileExtendedInfoChanged(smokingDrinking: status),
+          ),
         );
       }).toList(),
     );
@@ -456,7 +586,9 @@ class _ZodiacChips extends StatelessWidget {
         return AppChip(
           label: zodiacSignLabel(l10n, sign),
           selected: selected == sign,
-          onTap: () => context.read<ProfileBloc>().add(ProfileExtendedInfoChanged(zodiacSign: sign)),
+          onTap: () => context.read<ProfileBloc>().add(
+            ProfileExtendedInfoChanged(zodiacSign: sign),
+          ),
         );
       }).toList(),
     );
@@ -478,12 +610,18 @@ class _LocationRow extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            (displayName == null || displayName!.isEmpty) ? l10n.profileNoLocationSet : displayName!,
+            (displayName == null || displayName!.isEmpty)
+                ? l10n.profileNoLocationSet
+                : displayName!,
           ),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).push(
-            FadePageRoute(builder: (_) => LocationPickerPage(onSaved: () => bloc.add(const ProfileStarted()))),
+            FadePageRoute(
+              builder: (_) => LocationPickerPage(
+                onSaved: () => bloc.add(const ProfileStarted()),
+              ),
+            ),
           ),
           child: Text(l10n.profileChangeLocationAction),
         ),
@@ -529,15 +667,24 @@ class _PremiumSectionState extends State<_PremiumSection> {
   }
 
   Future<void> _openRetryCredits(BuildContext context) async {
-    await showPaywallSheet<bool>(context, (_) => const RetryCreditsPaywallPage());
+    await showPaywallSheet<bool>(
+      context,
+      (_) => const RetryCreditsPaywallPage(),
+    );
   }
 
   Future<void> _openSubscribe(BuildContext context) async {
-    await showPaywallSheet<bool>(context, (_) => const DailyLimitPaywallPage(standalone: true));
+    await showPaywallSheet<bool>(
+      context,
+      (_) => const DailyLimitPaywallPage(standalone: true),
+    );
   }
 
   Future<void> _openQuizCredits(BuildContext context) async {
-    await showPaywallSheet<bool>(context, (_) => const QuizCreditsPaywallPage());
+    await showPaywallSheet<bool>(
+      context,
+      (_) => const QuizCreditsPaywallPage(),
+    );
   }
 
   @override
@@ -560,9 +707,13 @@ class _PremiumSectionState extends State<_PremiumSection> {
           svgIconPath: 'assets/paywall/icon_crown.svg',
           accent: gold,
           featured: !isPremium,
-          title: isPremium ? l10n.profilePremiumActiveLabel : l10n.premiumPaywallTitle,
+          title: isPremium
+              ? l10n.profilePremiumActiveLabel
+              : l10n.premiumPaywallTitle,
           subtitle: isPremium ? null : l10n.profilePremiumRowSubtitle,
-          trailing: isPremium ? Icon(Icons.check_circle_outline, color: gold.iconColor) : null,
+          trailing: isPremium
+              ? Icon(Icons.check_circle_outline, color: gold.iconColor)
+              : null,
           onTap: isPremium ? null : () => _openSubscribe(context),
         ),
         const SizedBox(height: 10),
@@ -570,7 +721,9 @@ class _PremiumSectionState extends State<_PremiumSection> {
           svgIconPath: 'assets/paywall/icon_retry.svg',
           accent: green,
           title: l10n.retryCreditsPaywallTitle,
-          badgeText: retryCredits > 0 ? l10n.profileRetryCreditsBalance(retryCredits) : null,
+          badgeText: retryCredits > 0
+              ? l10n.profileRetryCreditsBalance(retryCredits)
+              : null,
           onTap: () => _openRetryCredits(context),
         ),
         const SizedBox(height: 10),
@@ -578,7 +731,9 @@ class _PremiumSectionState extends State<_PremiumSection> {
           svgIconPath: 'assets/paywall/icon_bolt.svg',
           accent: purple,
           title: l10n.quizCreditsPaywallTitle,
-          badgeText: quizCredits > 0 ? l10n.profileQuizCreditsBalance(quizCredits) : null,
+          badgeText: quizCredits > 0
+              ? l10n.profileQuizCreditsBalance(quizCredits)
+              : null,
           onTap: () => _openQuizCredits(context),
         ),
       ],
@@ -598,17 +753,38 @@ class _PremiumAccent {
   final Color iconBackground;
   final Color iconColor;
 
-  static _PremiumAccent gold(Brightness brightness) => brightness == Brightness.dark
-      ? const _PremiumAccent(iconBackground: Color(0xFF4A3416), iconColor: Color(0xFFF2C878))
-      : const _PremiumAccent(iconBackground: Color(0xFFF5D9A0), iconColor: Color(0xFF7A4E0C));
+  static _PremiumAccent gold(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const _PremiumAccent(
+          iconBackground: Color(0xFF4A3416),
+          iconColor: Color(0xFFF2C878),
+        )
+      : const _PremiumAccent(
+          iconBackground: Color(0xFFF5D9A0),
+          iconColor: Color(0xFF7A4E0C),
+        );
 
-  static _PremiumAccent green(Brightness brightness) => brightness == Brightness.dark
-      ? const _PremiumAccent(iconBackground: Color(0xFF12352C), iconColor: Color(0xFF6FD8B8))
-      : const _PremiumAccent(iconBackground: Color(0xFFCBEEE0), iconColor: Color(0xFF0F6E56));
+  static _PremiumAccent green(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const _PremiumAccent(
+          iconBackground: Color(0xFF12352C),
+          iconColor: Color(0xFF6FD8B8),
+        )
+      : const _PremiumAccent(
+          iconBackground: Color(0xFFCBEEE0),
+          iconColor: Color(0xFF0F6E56),
+        );
 
-  static _PremiumAccent purple(Brightness brightness) => brightness == Brightness.dark
-      ? const _PremiumAccent(iconBackground: Color(0xFF2E2A4D), iconColor: Color(0xFFB6A8F0))
-      : const _PremiumAccent(iconBackground: Color(0xFFE4D9F7), iconColor: Color(0xFF534AB7));
+  static _PremiumAccent purple(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const _PremiumAccent(
+          iconBackground: Color(0xFF2E2A4D),
+          iconColor: Color(0xFFB6A8F0),
+        )
+      : const _PremiumAccent(
+          iconBackground: Color(0xFFE4D9F7),
+          iconColor: Color(0xFF534AB7),
+        );
 }
 
 /// A single Premium-section card: icon circle, title, optional subtitle (the
@@ -640,8 +816,12 @@ class _PremiumRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final brand = context.quizmeetColors;
     final textTheme = Theme.of(context).textTheme;
-    final background =
-        featured ? Color.alphaBlend(accent.iconColor.withValues(alpha: 0.08), brand.tintedSurface) : brand.tintedSurface;
+    final background = featured
+        ? Color.alphaBlend(
+            accent.iconColor.withValues(alpha: 0.08),
+            brand.tintedSurface,
+          )
+        : brand.tintedSurface;
 
     return Material(
       color: background,
@@ -653,7 +833,10 @@ class _PremiumRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
             borderRadius: AppRadii.listRow,
-            border: Border.all(color: featured ? accent.iconColor : brand.border, width: featured ? 2 : 0.5),
+            border: Border.all(
+              color: featured ? accent.iconColor : brand.border,
+              width: featured ? 2 : 0.5,
+            ),
           ),
           child: Row(
             children: [
@@ -661,8 +844,18 @@ class _PremiumRow extends StatelessWidget {
                 width: 42,
                 height: 42,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: accent.iconBackground, shape: BoxShape.circle),
-                child: SvgPicture.asset(svgIconPath,width: 19,colorFilter: ColorFilter.mode(accent.iconColor, BlendMode.srcIn),),
+                decoration: BoxDecoration(
+                  color: accent.iconBackground,
+                  shape: BoxShape.circle,
+                ),
+                child: SvgPicture.asset(
+                  svgIconPath,
+                  width: 19,
+                  colorFilter: ColorFilter.mode(
+                    accent.iconColor,
+                    BlendMode.srcIn,
+                  ),
+                ),
                 // child: Icon(icon, size: 19, color: accent.iconColor),
               ),
               const SizedBox(width: 12),
@@ -671,21 +864,40 @@ class _PremiumRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(title, style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+                    Text(
+                      title,
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                     if (subtitle != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
-                        child: Text(subtitle!, style: textTheme.bodySmall?.copyWith(color: brand.muted)),
+                        child: Text(
+                          subtitle!,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: brand.muted,
+                          ),
+                        ),
                       ),
                     if (badgeText != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(color: accent.iconBackground, borderRadius: AppRadii.pill),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: accent.iconBackground,
+                            borderRadius: AppRadii.pill,
+                          ),
                           child: Text(
                             badgeText!,
-                            style: textTheme.labelSmall?.copyWith(color: accent.iconColor, fontWeight: FontWeight.w500),
+                            style: textTheme.labelSmall?.copyWith(
+                              color: accent.iconColor,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ),
@@ -693,7 +905,11 @@ class _PremiumRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              trailing ?? Icon(Icons.chevron_right, color: featured ? accent.iconColor : brand.muted),
+              trailing ??
+                  Icon(
+                    Icons.chevron_right,
+                    color: featured ? accent.iconColor : brand.muted,
+                  ),
             ],
           ),
         ),
@@ -722,7 +938,10 @@ class _SignOutButton extends StatelessWidget {
                   title: Text(l10n.profileSignOutConfirmTitle),
                   content: Text(l10n.profileSignOutConfirmBody),
                   actions: [
-                    TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.noAction)),
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                      child: Text(l10n.noAction),
+                    ),
                     TextButton(
                       onPressed: () => Navigator.of(dialogContext).pop(true),
                       child: Text(l10n.profileSignOutAction),
@@ -746,7 +965,13 @@ class _DeleteAccountButton extends StatelessWidget {
     final destructive = Theme.of(context).colorScheme.error;
 
     if (isDeletingAccount) {
-      return const Center(child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2.2)));
+      return const Center(
+        child: SizedBox(
+          height: 20,
+          width: 20,
+          child: CircularProgressIndicator(strokeWidth: 2.2),
+        ),
+      );
     }
 
     return TextButton(
@@ -758,17 +983,26 @@ class _DeleteAccountButton extends StatelessWidget {
             title: Text(l10n.profileDeleteAccountConfirmTitle),
             content: Text(l10n.profileDeleteAccountConfirmBody),
             actions: [
-              TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.noAction)),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.noAction),
+              ),
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: Text(l10n.profileDeleteAccountAction, style: TextStyle(color: destructive)),
+                child: Text(
+                  l10n.profileDeleteAccountAction,
+                  style: TextStyle(color: destructive),
+                ),
               ),
             ],
           ),
         );
         if (confirmed == true) bloc.add(const ProfileDeleteAccountRequested());
       },
-      style: TextButton.styleFrom(foregroundColor: destructive, minimumSize: const Size.fromHeight(44)),
+      style: TextButton.styleFrom(
+        foregroundColor: destructive,
+        minimumSize: const Size.fromHeight(44),
+      ),
       child: Text(l10n.profileDeleteAccountAction),
     );
   }
@@ -791,14 +1025,20 @@ class _PhotoGrid extends StatefulWidget {
 // repaint. Same fix already applied to the candidate photo gallery's
 // `PageView` earlier this session (see `AutomaticKeepAliveClientMixin` on
 // `_KeepAlivePage` in candidate_profile_preview_page.dart).
-class _PhotoGridState extends State<_PhotoGrid> with AutomaticKeepAliveClientMixin<_PhotoGrid> {
+class _PhotoGridState extends State<_PhotoGrid>
+    with AutomaticKeepAliveClientMixin<_PhotoGrid> {
   @override
   bool get wantKeepAlive => true;
 
   Future<void> _pick(BuildContext context, int slotIndex) async {
-    final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+    );
     if (picked == null || !context.mounted) return;
-    context.read<ProfileBloc>().add(ProfilePhotoPicked(slotIndex: slotIndex, file: File(picked.path)));
+    context.read<ProfileBloc>().add(
+      ProfilePhotoPicked(slotIndex: slotIndex, file: File(picked.path)),
+    );
   }
 
   @override
@@ -815,7 +1055,13 @@ class _PhotoGridState extends State<_PhotoGrid> with AutomaticKeepAliveClientMix
               flex: 2,
               child: AspectRatio(
                 aspectRatio: 1,
-                child: _PhotoSlot(index: 0, isMain: true, photos: photos, uploadingSlots: uploadingSlots, onTap: _pick),
+                child: _PhotoSlot(
+                  index: 0,
+                  isMain: true,
+                  photos: photos,
+                  uploadingSlots: uploadingSlots,
+                  onTap: _pick,
+                ),
               ),
             ),
             const SizedBox(width: 7),
@@ -824,12 +1070,22 @@ class _PhotoGridState extends State<_PhotoGrid> with AutomaticKeepAliveClientMix
                 children: [
                   AspectRatio(
                     aspectRatio: 1,
-                    child: _PhotoSlot(index: 1, photos: photos, uploadingSlots: uploadingSlots, onTap: _pick),
+                    child: _PhotoSlot(
+                      index: 1,
+                      photos: photos,
+                      uploadingSlots: uploadingSlots,
+                      onTap: _pick,
+                    ),
                   ),
                   const SizedBox(height: 7),
                   AspectRatio(
                     aspectRatio: 1,
-                    child: _PhotoSlot(index: 2, photos: photos, uploadingSlots: uploadingSlots, onTap: _pick),
+                    child: _PhotoSlot(
+                      index: 2,
+                      photos: photos,
+                      uploadingSlots: uploadingSlots,
+                      onTap: _pick,
+                    ),
                   ),
                 ],
               ),
@@ -842,14 +1098,24 @@ class _PhotoGridState extends State<_PhotoGrid> with AutomaticKeepAliveClientMix
             Expanded(
               child: AspectRatio(
                 aspectRatio: 1,
-                child: _PhotoSlot(index: 3, photos: photos, uploadingSlots: uploadingSlots, onTap: _pick),
+                child: _PhotoSlot(
+                  index: 3,
+                  photos: photos,
+                  uploadingSlots: uploadingSlots,
+                  onTap: _pick,
+                ),
               ),
             ),
             const SizedBox(width: 7),
             Expanded(
               child: AspectRatio(
                 aspectRatio: 1,
-                child: _PhotoSlot(index: 4, photos: photos, uploadingSlots: uploadingSlots, onTap: _pick),
+                child: _PhotoSlot(
+                  index: 4,
+                  photos: photos,
+                  uploadingSlots: uploadingSlots,
+                  onTap: _pick,
+                ),
               ),
             ),
             const SizedBox(width: 7),
@@ -911,10 +1177,10 @@ class _PhotoSlot extends StatelessWidget {
                 child: Text(
                   l10n.mainPhotoLabel,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelSmall
-                      ?.copyWith(color: brand.onGradient, fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: brand.onGradient,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             if (filled && !isUploading)
@@ -923,11 +1189,20 @@ class _PhotoSlot extends StatelessWidget {
                 right: 4,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
-                  onTap: () => context.read<ProfileBloc>().add(ProfilePhotoRemoved(index)),
+                  onTap: () => context.read<ProfileBloc>().add(
+                    ProfilePhotoRemoved(index),
+                  ),
                   child: Container(
                     padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), shape: BoxShape.circle),
-                    child: const Icon(Icons.close, size: 14, color: Colors.white),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.55),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      size: 14,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
@@ -938,7 +1213,10 @@ class _PhotoSlot extends StatelessWidget {
                   child: SizedBox(
                     width: 22,
                     height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),

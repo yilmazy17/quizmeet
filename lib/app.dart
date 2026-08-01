@@ -12,6 +12,8 @@ import 'features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'features/quiz_builder/domain/repositories/quiz_builder_repository.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'routes.dart';
+import 'services/settings_service.dart';
+import 'settings_cubit.dart';
 
 class QuizmeetApp extends StatefulWidget {
   const QuizmeetApp({super.key});
@@ -23,6 +25,7 @@ class QuizmeetApp extends StatefulWidget {
 class _QuizmeetAppState extends State<QuizmeetApp> {
   late final AuthBloc _authBloc;
   late final AppGateCubit _appGateCubit;
+  late final SettingsCubit _settingsCubit;
   late final GoRouter _router;
 
   @override
@@ -35,6 +38,7 @@ class _QuizmeetAppState extends State<QuizmeetApp> {
       sl<QuizBuilderRepository>(),
       sl<LocationRepository>(),
     );
+    _settingsCubit = SettingsCubit(sl<SettingsService>());
     _router = createAppRouter(_appGateCubit);
   }
 
@@ -42,6 +46,7 @@ class _QuizmeetAppState extends State<QuizmeetApp> {
   void dispose() {
     _appGateCubit.close();
     _authBloc.close();
+    _settingsCubit.close();
     super.dispose();
   }
 
@@ -51,16 +56,21 @@ class _QuizmeetAppState extends State<QuizmeetApp> {
       providers: [
         BlocProvider.value(value: _authBloc),
         BlocProvider.value(value: _appGateCubit),
+        BlocProvider.value(value: _settingsCubit),
       ],
-      child: MaterialApp.router(
-        onGenerateTitle: (context) => AppLocalizations.of(context).appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: ThemeMode.system,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: _router,
+      child: BlocBuilder<SettingsCubit, SettingsState>(
+        bloc: _settingsCubit,
+        builder: (context, settings) => MaterialApp.router(
+          onGenerateTitle: (context) => AppLocalizations.of(context).appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: settings.themeMode,
+          locale: settings.locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: _router,
+        ),
       ),
     );
   }
