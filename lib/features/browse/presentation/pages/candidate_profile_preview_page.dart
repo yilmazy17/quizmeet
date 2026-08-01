@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -12,6 +13,11 @@ import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/step_progress_bar.dart';
 import '../../../onboarding/presentation/extended_info_labels.dart';
+import '../../../premium/domain/repositories/premium_repository.dart';
+import '../../../premium/presentation/pages/daily_limit_paywall_page.dart';
+import '../../../premium/presentation/pages/photo_unlock_paywall_page.dart';
+import '../../../premium/presentation/pages/quiz_credits_paywall_page.dart';
+import '../../../premium/presentation/widgets/paywall_sheet.dart';
 import '../../../quiz_builder/data/category_cache_service.dart';
 import '../../../quiz_builder/domain/entities/category.dart';
 import '../../../quiz_solve/presentation/pages/quiz_solve_page.dart';
@@ -81,6 +87,7 @@ class CandidateProfileBody extends StatefulWidget {
 
 class _CandidateProfileBodyState extends State<CandidateProfileBody> {
   List<Category>? _categories;
+  bool _isPremium = false;
 
   @override
   void initState() {
@@ -88,6 +95,59 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
     sl<CategoryCacheService>().categories().then((categories) {
       if (mounted) setState(() => _categories = categories);
     });
+    _refreshPremiumStatus();
+  }
+
+  Future<void> _refreshPremiumStatus() async {
+    final result = await sl<PremiumRepository>().fetchStatus();
+    if (!mounted) return;
+    result.when(
+      ok: (status) => setState(() => _isPremium = status.isPremium),
+      err: (_) {},
+    );
+  }
+
+  Future<void> _openPhotoPaywall(BuildContext context) async {
+    final unlocked = await showPaywallSheet<bool>(
+      context,
+      (_) => PhotoUnlockPaywallPage(candidateDisplayName: widget.candidate.displayName),
+    );
+    if (unlocked == true) _refreshPremiumStatus();
+  }
+
+  /// Checks the free daily solve cap before committing to the quiz — shows
+  /// the daily-limit paywall instead of navigating in if it's already hit.
+  /// This is the proactive client-side check for good UX; `submitQuizAttempt`
+  /// still enforces the same cap authoritatively server-side regardless.
+  Future<void> _handleSolveQuizTap(BuildContext context) async {
+    final statusResult = await sl<PremiumRepository>().fetchStatus();
+    if (!context.mounted) return;
+
+    // `isBlockedFromSolving` already accounts for purchased `extraQuizCredits`
+    // — if the user has one banked, this is false and the attempt proceeds
+    // straight through (the server spends the credit automatically).
+    final blocked = statusResult.when(ok: (status) => status.isBlockedFromSolving, err: (_) => false);
+    if (blocked) {
+      // Which paywall to show is randomized each time — subscription vs.
+      // one-time quiz credits — per product decision, rather than always
+      // defaulting to the same offer.
+      final showCreditsPaywall = Random().nextBool();
+      await showPaywallSheet<bool>(
+        context,
+        (_) => showCreditsPaywall ? const QuizCreditsPaywallPage() : const DailyLimitPaywallPage(),
+      );
+      return;
+    }
+
+    await Navigator.of(context).push(
+      FadePageRoute(
+        builder: (_) => QuizSolvePage(
+          targetId: widget.candidate.uid,
+          targetDisplayName: widget.candidate.displayName,
+          onMatchCreated: widget.onMatchCreated,
+        ),
+      ),
+    );
   }
 
   @override
@@ -115,9 +175,9 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
                       height: 320,
                       child: candidate.mainPhotoUrl == null
                           ? ColoredBox(color: brand.elevatedSurface)
-                          : (widget.alreadyMatched && candidate.photoUrls.length > 1)
+                          : ((widget.alreadyMatched || _isPremium) && candidate.photoUrls.length > 1)
                               ? _PhotoGallery(photoUrls: candidate.photoUrls)
-                              : _buildMaybeBlurredPhoto(brand),
+                              : _buildMaybeBlurredPhoto(context, brand),
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -157,15 +217,7 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
             const SizedBox(height: 12),
             AppPrimaryButton(
               label: l10n.browseSolveQuizAction(candidate.displayName),
-              onPressed: () => Navigator.of(context).push(
-                FadePageRoute(
-                  builder: (_) => QuizSolvePage(
-                    targetId: candidate.uid,
-                    targetDisplayName: candidate.displayName,
-                    onMatchCreated: widget.onMatchCreated,
-                  ),
-                ),
-              ),
+              onPressed: () => _handleSolveQuizTap(context),
             ),
           ],
         ],
@@ -173,7 +225,7 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
     );
   }
 
-  Widget _buildMaybeBlurredPhoto(QuizmeetColors brand) {
+  Widget _buildMaybeBlurredPhoto(BuildContext context, QuizmeetColors brand) {
     final photo = Image.network(
       widget.candidate.mainPhotoUrl!,
       fit: BoxFit.cover,
@@ -194,10 +246,57 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
         );
       },
     );
-    if (widget.alreadyMatched) return photo;
-    return ImageFiltered(
-      imageFilter: ImageFilter.blur(sigmaX: 30, sigmaY: 30, tileMode: TileMode.decal),
-      child: photo,
+    if (widget.alreadyMatched || _isPremium) return photo;
+
+    final l10n = AppLocalizations.of(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: 30, sigmaY: 30, tileMode: TileMode.decal),
+          child: photo,
+        ),
+        Positioned.fill(
+          child: Material(
+            color: Colors.black.withValues(alpha: 0.25),
+            child: InkWell(
+              onTap: () => _openPhotoPaywall(context),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(gradient: brand.gradient, borderRadius: AppRadii.avatar),
+                        child: Icon(Icons.lock_outline, color: brand.onGradient, size: 22),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.photoPaywallTapToUnlock,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.photoPaywallTitle(widget.candidate.displayName),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white70),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

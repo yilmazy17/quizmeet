@@ -182,6 +182,7 @@
   "quizSolveQuestionCounter": "{total} sorudan {current}.",
   "quizSolveSubmitAction": "Cevapları gönder",
   "quizSolveDoneAction": "Tamam",
+  "quizSolveRetryAction": "Tekrar dene",
   "quizSolveMessageAction": "{name}'a mesaj gönder",
   "quizSolveKeepSolvingAction": "Quiz çözmeye devam et",
   "quizSolvePassedTitle": "Eşleştiniz!",
@@ -199,5 +200,60 @@
   "confirmLocationAction": "Konumu onayla",
   "resolvingLocationLabel": "Konum bulunuyor...",
   "locationPermissionDeniedMessage": "Bunun için konum izni gerekiyor. Lütfen cihaz ayarlarından izin ver.",
-  "locationServicesDisabledMessage": "Bu cihazda konum servisleri kapalı."
+  "locationServicesDisabledMessage": "Bu cihazda konum servisleri kapalı.",
+
+  "notNowAction": "Şimdi değil",
+  "paywallUnavailableMessage": "Planlar şu anda kullanılamıyor — daha sonra tekrar dene.",
+  "restorePurchasesAction": "Satın alımı geri yükle",
+  "planMonthlyTitle": "1 Ay",
+  "planSemiAnnualTitle": "6 Ay",
+  "planSemiAnnualBadge": "%33 TASARRUF",
+  "planAnnualTitle": "12 Ay",
+  "planAnnualBadge": "%50 TASARRUF",
+  "subscribeAction": "Abone Ol",
+
+  "photoPaywallTapToUnlock": "Görmek için tıklayın",
+  "photoPaywallTitle": "{name} Adlı Kişinin Fotoğraflarını Gör",
+  "photoPaywallSubtitle": "Keşfettiğin herkesin tüm fotoğraflarını abonelikle aç — quiz çözmene gerek yok.",
+  "photoPaywallBenefit1": "Quiz çözmeden tüm fotoğrafları gör",
+  "photoPaywallBenefit2": "Sınırsız profil önizleme",
+
+  "dailyLimitPaywallTitle": "Günlük Quiz Hakların Bitti",
+  "dailyLimitPaywallSubtitle": "Bugünkü {limit} ücretsiz quiz çözme hakkını kullandın. Sınırsız çözmek için Premium'a geç.",
+  "dailyLimitTodayLabel": "Bugün",
+  "dailyLimitUsedCount": "{used} / {limit} kullanıldı",
+  "dailyLimitResetCountdown": "Yeni hakların {time} içinde yenilenecek",
+  "dailyLimitBuyCreditsPrompt": "Sadece birkaç hak daha mı lazım? Quiz hakkı satın al",
+
+  "retryPaywallTitle": "Bu Quizi Geçemedin",
+  "retryPaywallSubtitle": "{name} adlı kişinin quizinde {total} sorudan {score} tanesini doğru yaptın; geçmek için en az {threshold}/{total} gerekiyor. Tekrar denemek için aşağıdaki seçeneklerden birini kullan.",
+  "retryBuyCreditsPrompt": "Sadece bu kişi mi? Tek seferlik tekrar hakkı satın al",
+
+  "premiumPaywallTitle": "Premium'a Geç",
+  "premiumPaywallSubtitle": "Sınırsız quiz çöz, quiz çözmeden herkesin fotoğrafını gör, sınırsız tekrar deneme hakkı kazan.",
+  "premiumHeroTagline": "Daha fazla görünürlük, daha az bekleme",
+  "premiumBenefitUnlimitedSolve": "Sınırsız quiz çözme",
+  "premiumBenefitUnlimitedRetries": "Herkesle bir ekstra tekrar deneme hakkı",
+
+  "quizCreditsPaywallTitle": "Quiz Hakkı Satın Al",
+  "quizCreditsPaywallSubtitle": "Günlük hakların bitti mi? Abone olmadan istediğin kadar quiz hakkı satın al — asla süresi dolmaz.",
+  "quizCreditsPlanTitle": "{quantity, plural, one{1 Quiz Hakkı} other{{quantity} Quiz Hakkı}}",
+  "@quizCreditsPlanTitle": {
+    "placeholders": {"quantity": {"type": "num"}}
+  },
+  "quizCreditsMostPopular": "EN POPÜLER",
+  "quizCreditsOneTimeNote": "Tek seferlik satın alım, abonelik değildir",
+  "purchaseAction": "Satın Al",
+
+  "retryCreditsPaywallTitle": "Tekrar Hakkı Satın Al",
+  "retryCreditsPaywallSubtitle": "Geçemediğin kişileri tekrar denemek mi istiyorsun? Abone olmadan tekrar hakkı satın al — asla süresi dolmaz.",
+  "retryCreditsPlanTitle": "{quantity, plural, one{1 Tekrar Hakkı} other{{quantity} Tekrar Hakkı}}",
+  "@retryCreditsPlanTitle": {
+    "placeholders": {"quantity": {"type": "num"}}
+  },
+
+  "profilePremiumSectionTitle": "Premium",
+  "profilePremiumActiveLabel": "Premium aktif",
+  "profileQuizCreditsBalance": "{count} quiz hakkın var",
+  "profileRetryCreditsBalance": "{count} tekrar hakkın var"
 }

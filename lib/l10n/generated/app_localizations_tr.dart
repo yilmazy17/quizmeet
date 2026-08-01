@@ -590,6 +590,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get quizSolveDoneAction => 'Tamam';
 
   @override
+  String get quizSolveRetryAction => 'Tekrar dene';
+
+  @override
   String quizSolveMessageAction(String name) {
     return '$name\'a mesaj gönder';
   }
@@ -649,4 +652,171 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get locationServicesDisabledMessage =>
       'Bu cihazda konum servisleri kapalı.';
+
+  @override
+  String get notNowAction => 'Şimdi değil';
+
+  @override
+  String get paywallUnavailableMessage =>
+      'Planlar şu anda kullanılamıyor — daha sonra tekrar dene.';
+
+  @override
+  String get restorePurchasesAction => 'Satın alımı geri yükle';
+
+  @override
+  String get planMonthlyTitle => '1 Ay';
+
+  @override
+  String get planSemiAnnualTitle => '6 Ay';
+
+  @override
+  String get planSemiAnnualBadge => '%33 TASARRUF';
+
+  @override
+  String get planAnnualTitle => '12 Ay';
+
+  @override
+  String get planAnnualBadge => '%50 TASARRUF';
+
+  @override
+  String get subscribeAction => 'Abone Ol';
+
+  @override
+  String get photoPaywallTapToUnlock => 'Görmek için tıklayın';
+
+  @override
+  String photoPaywallTitle(String name) {
+    return '$name Adlı Kişinin Fotoğraflarını Gör';
+  }
+
+  @override
+  String get photoPaywallSubtitle =>
+      'Keşfettiğin herkesin tüm fotoğraflarını abonelikle aç — quiz çözmene gerek yok.';
+
+  @override
+  String get photoPaywallBenefit1 => 'Quiz çözmeden tüm fotoğrafları gör';
+
+  @override
+  String get photoPaywallBenefit2 => 'Sınırsız profil önizleme';
+
+  @override
+  String get dailyLimitPaywallTitle => 'Günlük Quiz Hakların Bitti';
+
+  @override
+  String dailyLimitPaywallSubtitle(int limit) {
+    return 'Bugünkü $limit ücretsiz quiz çözme hakkını kullandın. Sınırsız çözmek için Premium\'a geç.';
+  }
+
+  @override
+  String get dailyLimitTodayLabel => 'Bugün';
+
+  @override
+  String dailyLimitUsedCount(int used, int limit) {
+    return '$used / $limit kullanıldı';
+  }
+
+  @override
+  String dailyLimitResetCountdown(String time) {
+    return 'Yeni hakların $time içinde yenilenecek';
+  }
+
+  @override
+  String get dailyLimitBuyCreditsPrompt =>
+      'Sadece birkaç hak daha mı lazım? Quiz hakkı satın al';
+
+  @override
+  String get retryPaywallTitle => 'Bu Quizi Geçemedin';
+
+  @override
+  String retryPaywallSubtitle(
+    int score,
+    int total,
+    String name,
+    int threshold,
+  ) {
+    return '$name adlı kişinin quizinde $total sorudan $score tanesini doğru yaptın; geçmek için en az $threshold/$total gerekiyor. Tekrar denemek için aşağıdaki seçeneklerden birini kullan.';
+  }
+
+  @override
+  String get retryBuyCreditsPrompt =>
+      'Sadece bu kişi mi? Tek seferlik tekrar hakkı satın al';
+
+  @override
+  String get premiumPaywallTitle => 'Premium\'a Geç';
+
+  @override
+  String get premiumPaywallSubtitle =>
+      'Sınırsız quiz çöz, quiz çözmeden herkesin fotoğrafını gör, sınırsız tekrar deneme hakkı kazan.';
+
+  @override
+  String get premiumHeroTagline => 'Daha fazla görünürlük, daha az bekleme';
+
+  @override
+  String get premiumBenefitUnlimitedSolve => 'Sınırsız quiz çözme';
+
+  @override
+  String get premiumBenefitUnlimitedRetries =>
+      'Herkesle bir ekstra tekrar deneme hakkı';
+
+  @override
+  String get quizCreditsPaywallTitle => 'Quiz Hakkı Satın Al';
+
+  @override
+  String get quizCreditsPaywallSubtitle =>
+      'Günlük hakların bitti mi? Abone olmadan istediğin kadar quiz hakkı satın al — asla süresi dolmaz.';
+
+  @override
+  String quizCreditsPlanTitle(num quantity) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantity,
+      locale: localeName,
+      other: '$quantity Quiz Hakkı',
+      one: '1 Quiz Hakkı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizCreditsMostPopular => 'EN POPÜLER';
+
+  @override
+  String get quizCreditsOneTimeNote =>
+      'Tek seferlik satın alım, abonelik değildir';
+
+  @override
+  String get purchaseAction => 'Satın Al';
+
+  @override
+  String get retryCreditsPaywallTitle => 'Tekrar Hakkı Satın Al';
+
+  @override
+  String get retryCreditsPaywallSubtitle =>
+      'Geçemediğin kişileri tekrar denemek mi istiyorsun? Abone olmadan tekrar hakkı satın al — asla süresi dolmaz.';
+
+  @override
+  String retryCreditsPlanTitle(num quantity) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantity,
+      locale: localeName,
+      other: '$quantity Tekrar Hakkı',
+      one: '1 Tekrar Hakkı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profilePremiumSectionTitle => 'Premium';
+
+  @override
+  String get profilePremiumActiveLabel => 'Premium aktif';
+
+  @override
+  String profileQuizCreditsBalance(int count) {
+    return '$count quiz hakkın var';
+  }
+
+  @override
+  String profileRetryCreditsBalance(int count) {
+    return '$count tekrar hakkın var';
+  }
 }

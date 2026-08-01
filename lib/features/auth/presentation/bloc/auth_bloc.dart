@@ -2,18 +2,20 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../services/purchases_service.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc(this._authRepository) : super(const AuthState.initial()) {
+  AuthBloc(this._authRepository, this._purchasesService) : super(const AuthState.initial()) {
     on<AuthStarted>(_onStarted);
     on<AuthUserChanged>(_onUserChanged);
     on<AuthSignOutRequested>(_onSignOutRequested);
   }
 
   final AuthRepository _authRepository;
+  final PurchasesService _purchasesService;
   StreamSubscription? _authSubscription;
 
   Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
@@ -26,6 +28,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> _onUserChanged(AuthUserChanged event, Emitter<AuthState> emit) async {
     final user = event.user;
     if (user == null) {
+      await _purchasesService.logOut();
       emit(const AuthState.unauthenticated());
       return;
     }
@@ -36,7 +39,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     // sign-out this triggers), landing on unauthenticated on its own — no
     // need to emit anything here for that case.
     final sessionValid = await _authRepository.validateSession();
-    if (sessionValid) emit(AuthState.authenticated(user));
+    if (sessionValid) {
+      // Aliases RevenueCat's subscriber to our own uid so purchase history
+      // (isPremium/extraRetryCredits) follows the account, not the device.
+      await _purchasesService.logIn(user.uid);
+      emit(AuthState.authenticated(user));
+    }
   }
 
   Future<void> _onSignOutRequested(

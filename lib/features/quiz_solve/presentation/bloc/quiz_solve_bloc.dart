@@ -17,8 +17,14 @@ class QuizSolveBloc extends Bloc<QuizSolveEvent, QuizSolveState> {
   final QuizSolveRepository _repository;
   final _random = Random();
 
+  /// Also how a "Retry" re-solves in place after the failed-result view
+  /// (see `QuizSolvePage`'s failed-result actions) — re-dispatched on the
+  /// same bloc instance rather than pushing a fresh page, so this has to
+  /// explicitly clear the previous attempt's `result`/`actionFailure`/
+  /// selections, none of which `copyWith`'s normal "keep unless passed"
+  /// merge would otherwise touch.
   Future<void> _onStarted(QuizSolveStarted event, Emitter<QuizSolveState> emit) async {
-    emit(state.copyWith(isLoading: true));
+    emit(state.copyWith(isLoading: true, clearResult: true, clearActionFailure: true, clearLoadFailure: true));
     final result = await _repository.loadQuiz(targetId: event.targetId, targetDisplayName: event.targetDisplayName);
     result.when(
       ok: (quiz) {
@@ -26,7 +32,13 @@ class QuizSolveBloc extends Bloc<QuizSolveEvent, QuizSolveState> {
           for (var i = 0; i < quiz.questions.length; i++)
             i: (List.generate(quiz.questions[i].options.length, (j) => j)..shuffle(_random)),
         };
-        emit(state.copyWith(isLoading: false, quiz: quiz, optionOrder: optionOrder, currentIndex: 0));
+        emit(state.copyWith(
+          isLoading: false,
+          quiz: quiz,
+          optionOrder: optionOrder,
+          currentIndex: 0,
+          selectedDisplayIndex: const {},
+        ));
       },
       err: (failure) => emit(state.copyWith(isLoading: false, loadFailure: failure)),
     );

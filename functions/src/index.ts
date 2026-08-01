@@ -25,6 +25,8 @@ const rtdb = getDatabase();
 const MAX_ATTEMPTS_PER_PAIR = 3;
 const PENDING_REPLY_EXPIRY_MS = 15 * 24 * 60 * 60 * 1000; // 15 days
 const COOLDOWN_MS = 45 * 24 * 60 * 60 * 1000; // ~1.5 months
+const FREE_DAILY_SOLVE_LIMIT = 5;
+const DAILY_SOLVE_WINDOW_MS = 24 * 60 * 60 * 1000; // rolling 24h, not calendar-day
 
 interface SubmitAnswer {
   questionId: string;
@@ -147,12 +149,50 @@ export const submitQuizAttempt = onCall<SubmitQuizAttemptRequest, Promise<Submit
       .where("passed", "==", true)
       .where("status", "==", "pendingReply");
 
+    const solverRef = db.collection("users").doc(solverId);
+
     const result = await db.runTransaction(async (tx: Transaction) => {
-      const [priorSnap, reverseMatchSnap] = await Promise.all([tx.get(attemptsQuery), tx.get(reverseMatchQuery)]);
+      const [priorSnap, reverseMatchSnap, solverDocSnap] = await Promise.all([
+        tx.get(attemptsQuery),
+        tx.get(reverseMatchQuery),
+        tx.get(solverRef),
+      ]);
       if (!reverseMatchSnap.empty) {
         throw new HttpsError("failed-precondition", "already-matched");
       }
       const now = Timestamp.now();
+
+      // Free-tier daily solve cap (§6) — a rolling 24h window, not a
+      // calendar-day reset, to sidestep timezone questions. `isPremium`
+      // fully bypasses this (unlike the 3-attempt-per-pair cap below, which
+      // still applies to premium — only the cooldown and this daily cap are
+      // waived). Bookkeeping (count/window) updates regardless of premium
+      // or the testing toggle, matching `attemptNumber`'s unconditional
+      // increment further down; only the throw is conditional. A purchased
+      // `extraQuizCredits` balance is a second bypass, spent one at a time
+      // once the free count is exhausted — see `PremiumRepository` and the
+      // "Quiz Hakkı Satın Al" one-time paywall.
+      const solverData = solverDocSnap.data() ?? {};
+      const priorResetAt = solverData.dailySolveResetAt as Timestamp | undefined;
+      const windowStillActive = !!priorResetAt && priorResetAt.toMillis() > now.toMillis();
+      const dailySolveCountBefore = windowStillActive ? ((solverData.dailySolveCount as number | undefined) ?? 0) : 0;
+      const dailySolveResetAt = windowStillActive
+        ? priorResetAt!
+        : Timestamp.fromMillis(now.toMillis() + DAILY_SOLVE_WINDOW_MS);
+      let quizCreditToConsume = 0;
+      if (enforceAttemptLimits && !isPremium && dailySolveCountBefore >= FREE_DAILY_SOLVE_LIMIT) {
+        const extraQuizCredits = (solverData.extraQuizCredits as number | undefined) ?? 0;
+        if (extraQuizCredits > 0) {
+          quizCreditToConsume = 1;
+        } else {
+          throw new HttpsError("resource-exhausted", "daily-limit-reached");
+        }
+      }
+      tx.update(solverRef, {
+        dailySolveCount: dailySolveCountBefore + 1,
+        dailySolveResetAt,
+        ...(quizCreditToConsume > 0 ? { extraQuizCredits: FieldValue.increment(-quizCreditToConsume) } : {}),
+      });
 
       let attemptCount = 0;
       let hasActivePending = false;
@@ -469,4 +509,76 @@ export const deleteAccount = onCall<void, Promise<DeleteAccountResponse>>(async 
   await getAuth().deleteUser(uid);
 
   return { deletedQuizzes: ownedQuizzesSnap.size, deletedAttempts: attemptDocs.length };
+});
+
+interface UseRetryCreditRequest {
+  targetId: string;
+}
+
+interface UseRetryCreditResponse {
+  attemptVoided: boolean;
+}
+
+/**
+ * Retry paywall's "Tek Seferlik Hak" — spends one already-purchased
+ * `extraRetryCredits` (a generic credit, usable on any locked pair, per
+ * product decision — not scoped to one target) to void the caller's most
+ * recent `failed` attempt against [targetId], clearing both its cooldown
+ * and its contribution to the 3-attempt-per-pair cap in one move. Has to
+ * be a Cloud Function: `quizAttempts` denies client delete entirely, and
+ * decrementing the credit atomically alongside the void needs a
+ * transaction anyway.
+ *
+ * Also grants +1 `extraQuizCredits` — the client always immediately
+ * re-submits this same [targetId] right after a successful call here (see
+ * `QuizSolvePage`'s failed-result "Retry" action and the retry paywall),
+ * and that resubmission must go through even if the free daily solve cap
+ * is otherwise exhausted (product requirement: a paid-for retry can't be
+ * blocked by an unrelated limit). Rather than trusting a client-supplied
+ * "bypass the cap" flag on `submitQuizAttempt` — which would need its own
+ * proof against spoofing — this reuses the cap's *existing*, already-
+ * trusted bypass mechanism, so the very next `submitQuizAttempt` call
+ * spends this credit automatically if (and only if) the cap is actually
+ * hit. If it isn't, the credit is simply banked for next time, same as any
+ * other purchased `extraQuizCredits`.
+ */
+export const useRetryCredit = onCall<UseRetryCreditRequest, Promise<UseRetryCreditResponse>>(async (request) => {
+  const solverId = request.auth?.uid;
+  if (!solverId) {
+    throw new HttpsError("unauthenticated", "Sign in required.");
+  }
+
+  const { targetId } = request.data ?? ({} as UseRetryCreditRequest);
+  if (typeof targetId !== "string" || targetId.length === 0) {
+    throw new HttpsError("invalid-argument", "targetId is required.");
+  }
+
+  const solverRef = db.collection("users").doc(solverId);
+  const blockedQuery = db
+    .collection("quizAttempts")
+    .where("solverId", "==", solverId)
+    .where("targetId", "==", targetId)
+    .where("status", "==", "failed")
+    .orderBy("createdAt", "desc")
+    .limit(1);
+
+  await db.runTransaction(async (tx: Transaction) => {
+    const [solverSnap, blockedSnap] = await Promise.all([tx.get(solverRef), tx.get(blockedQuery)]);
+
+    const credits = (solverSnap.data()?.extraRetryCredits as number | undefined) ?? 0;
+    if (credits <= 0) {
+      throw new HttpsError("failed-precondition", "no-retry-credit");
+    }
+    if (blockedSnap.empty) {
+      throw new HttpsError("failed-precondition", "no-blocked-attempt");
+    }
+
+    tx.update(solverRef, {
+      extraRetryCredits: FieldValue.increment(-1),
+      extraQuizCredits: FieldValue.increment(1),
+    });
+    tx.delete(blockedSnap.docs[0].ref);
+  });
+
+  return { attemptVoided: true };
 });

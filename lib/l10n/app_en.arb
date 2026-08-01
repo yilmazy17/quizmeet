@@ -284,6 +284,7 @@
   },
   "quizSolveSubmitAction": "Submit answers",
   "quizSolveDoneAction": "Done",
+  "quizSolveRetryAction": "Retry",
   "quizSolveMessageAction": "Message {name}",
   "@quizSolveMessageAction": {
     "placeholders": {"name": {"type": "String"}}
@@ -307,5 +308,86 @@
   "confirmLocationAction": "Confirm location",
   "resolvingLocationLabel": "Finding your location...",
   "locationPermissionDeniedMessage": "Location permission is needed for this. Please allow it in your device settings.",
-  "locationServicesDisabledMessage": "Location services are turned off on this device."
+  "locationServicesDisabledMessage": "Location services are turned off on this device.",
+
+  "notNowAction": "Not now",
+  "paywallUnavailableMessage": "Plans aren't available right now — try again later.",
+  "restorePurchasesAction": "Restore purchases",
+  "planMonthlyTitle": "1 Month",
+  "planSemiAnnualTitle": "6 Months",
+  "planSemiAnnualBadge": "SAVE 33%",
+  "planAnnualTitle": "12 Months",
+  "planAnnualBadge": "SAVE 50%",
+  "subscribeAction": "Subscribe",
+
+  "photoPaywallTapToUnlock": "Tap to view",
+  "photoPaywallTitle": "View {name}'s Photos",
+  "@photoPaywallTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "photoPaywallSubtitle": "Unlock every photo of everyone you discover with a subscription — no quiz required.",
+  "photoPaywallBenefit1": "See everyone's photos without solving their quiz",
+  "photoPaywallBenefit2": "Unlimited profile previews",
+
+  "dailyLimitPaywallTitle": "You're Out of Daily Quizzes",
+  "dailyLimitPaywallSubtitle": "You've used today's {limit} free quiz attempts. Go Premium to solve without limits.",
+  "@dailyLimitPaywallSubtitle": {
+    "placeholders": {"limit": {"type": "int"}}
+  },
+  "dailyLimitTodayLabel": "Today",
+  "dailyLimitUsedCount": "{used} / {limit} used",
+  "@dailyLimitUsedCount": {
+    "placeholders": {"used": {"type": "int"}, "limit": {"type": "int"}}
+  },
+  "dailyLimitResetCountdown": "Your new attempts renew in {time}",
+  "@dailyLimitResetCountdown": {
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "dailyLimitBuyCreditsPrompt": "Just need a few more? Buy quiz attempts instead",
+
+  "retryPaywallTitle": "You Didn't Pass This Quiz",
+  "retryPaywallSubtitle": "You got {score}/{total} correct on {name}'s quiz; you need at least {threshold}/{total} to pass. Use one of the options below to try again.",
+  "@retryPaywallSubtitle": {
+    "placeholders": {
+      "score": {"type": "int"},
+      "total": {"type": "int"},
+      "name": {"type": "String"},
+      "threshold": {"type": "int"}
+    }
+  },
+  "retryBuyCreditsPrompt": "Just this one person? Buy a one-time retry instead",
+
+  "premiumPaywallTitle": "Go Premium",
+  "premiumPaywallSubtitle": "Unlimited quiz solves, everyone's photos without solving, and unlimited retries.",
+  "premiumHeroTagline": "More visibility, less waiting",
+  "premiumBenefitUnlimitedSolve": "Unlimited quiz solving",
+  "premiumBenefitUnlimitedRetries": "One extra retry attempt with every person",
+
+  "quizCreditsPaywallTitle": "Buy Quiz Attempts",
+  "quizCreditsPaywallSubtitle": "Out of daily attempts? Buy as many quiz attempts as you want without a subscription — they never expire.",
+  "quizCreditsPlanTitle": "{quantity, plural, one{1 Quiz Attempt} other{{quantity} Quiz Attempts}}",
+  "@quizCreditsPlanTitle": {
+    "placeholders": {"quantity": {"type": "num"}}
+  },
+  "quizCreditsMostPopular": "MOST POPULAR",
+  "quizCreditsOneTimeNote": "One-time purchase, not a subscription",
+  "purchaseAction": "Purchase",
+
+  "retryCreditsPaywallTitle": "Buy Retry Attempts",
+  "retryCreditsPaywallSubtitle": "Want to retry people you didn't pass? Buy retry attempts without a subscription — they never expire.",
+  "retryCreditsPlanTitle": "{quantity, plural, one{1 Retry Attempt} other{{quantity} Retry Attempts}}",
+  "@retryCreditsPlanTitle": {
+    "placeholders": {"quantity": {"type": "num"}}
+  },
+
+  "profilePremiumSectionTitle": "Premium",
+  "profilePremiumActiveLabel": "Premium active",
+  "profileQuizCreditsBalance": "{count} quiz credits",
+  "@profileQuizCreditsBalance": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "profileRetryCreditsBalance": "{count} retry credits",
+  "@profileRetryCreditsBalance": {
+    "placeholders": {"count": {"type": "int"}}
+  }
 }

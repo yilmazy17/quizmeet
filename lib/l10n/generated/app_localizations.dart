@@ -1124,6 +1124,12 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get quizSolveDoneAction;
 
+  /// No description provided for @quizSolveRetryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get quizSolveRetryAction;
+
   /// No description provided for @quizSolveMessageAction.
   ///
   /// In en, this message translates to:
@@ -1225,6 +1231,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location services are turned off on this device.'**
   String get locationServicesDisabledMessage;
+
+  /// No description provided for @notNowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNowAction;
+
+  /// No description provided for @paywallUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans aren\'t available right now — try again later.'**
+  String get paywallUnavailableMessage;
+
+  /// No description provided for @restorePurchasesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get restorePurchasesAction;
+
+  /// No description provided for @planMonthlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Month'**
+  String get planMonthlyTitle;
+
+  /// No description provided for @planSemiAnnualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'6 Months'**
+  String get planSemiAnnualTitle;
+
+  /// No description provided for @planSemiAnnualBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'SAVE 33%'**
+  String get planSemiAnnualBadge;
+
+  /// No description provided for @planAnnualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'12 Months'**
+  String get planAnnualTitle;
+
+  /// No description provided for @planAnnualBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'SAVE 50%'**
+  String get planAnnualBadge;
+
+  /// No description provided for @subscribeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get subscribeAction;
+
+  /// No description provided for @photoPaywallTapToUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to view'**
+  String get photoPaywallTapToUnlock;
+
+  /// No description provided for @photoPaywallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View {name}\'s Photos'**
+  String photoPaywallTitle(String name);
+
+  /// No description provided for @photoPaywallSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock every photo of everyone you discover with a subscription — no quiz required.'**
+  String get photoPaywallSubtitle;
+
+  /// No description provided for @photoPaywallBenefit1.
+  ///
+  /// In en, this message translates to:
+  /// **'See everyone\'s photos without solving their quiz'**
+  String get photoPaywallBenefit1;
+
+  /// No description provided for @photoPaywallBenefit2.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited profile previews'**
+  String get photoPaywallBenefit2;
+
+  /// No description provided for @dailyLimitPaywallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re Out of Daily Quizzes'**
+  String get dailyLimitPaywallTitle;
+
+  /// No description provided for @dailyLimitPaywallSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used today\'s {limit} free quiz attempts. Go Premium to solve without limits.'**
+  String dailyLimitPaywallSubtitle(int limit);
+
+  /// No description provided for @dailyLimitTodayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dailyLimitTodayLabel;
+
+  /// No description provided for @dailyLimitUsedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} / {limit} used'**
+  String dailyLimitUsedCount(int used, int limit);
+
+  /// No description provided for @dailyLimitResetCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new attempts renew in {time}'**
+  String dailyLimitResetCountdown(String time);
+
+  /// No description provided for @dailyLimitBuyCreditsPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Just need a few more? Buy quiz attempts instead'**
+  String get dailyLimitBuyCreditsPrompt;
+
+  /// No description provided for @retryPaywallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You Didn\'t Pass This Quiz'**
+  String get retryPaywallTitle;
+
+  /// No description provided for @retryPaywallSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You got {score}/{total} correct on {name}\'s quiz; you need at least {threshold}/{total} to pass. Use one of the options below to try again.'**
+  String retryPaywallSubtitle(int score, int total, String name, int threshold);
+
+  /// No description provided for @retryBuyCreditsPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Just this one person? Buy a one-time retry instead'**
+  String get retryBuyCreditsPrompt;
+
+  /// No description provided for @premiumPaywallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Premium'**
+  String get premiumPaywallTitle;
+
+  /// No description provided for @premiumPaywallSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited quiz solves, everyone\'s photos without solving, and unlimited retries.'**
+  String get premiumPaywallSubtitle;
+
+  /// No description provided for @premiumHeroTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'More visibility, less waiting'**
+  String get premiumHeroTagline;
+
+  /// No description provided for @premiumBenefitUnlimitedSolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited quiz solving'**
+  String get premiumBenefitUnlimitedSolve;
+
+  /// No description provided for @premiumBenefitUnlimitedRetries.
+  ///
+  /// In en, this message translates to:
+  /// **'One extra retry attempt with every person'**
+  String get premiumBenefitUnlimitedRetries;
+
+  /// No description provided for @quizCreditsPaywallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Quiz Attempts'**
+  String get quizCreditsPaywallTitle;
+
+  /// No description provided for @quizCreditsPaywallSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of daily attempts? Buy as many quiz attempts as you want without a subscription — they never expire.'**
+  String get quizCreditsPaywallSubtitle;
+
+  /// No description provided for @quizCreditsPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity, plural, one{1 Quiz Attempt} other{{quantity} Quiz Attempts}}'**
+  String quizCreditsPlanTitle(num quantity);
+
+  /// No description provided for @quizCreditsMostPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'MOST POPULAR'**
+  String get quizCreditsMostPopular;
+
+  /// No description provided for @quizCreditsOneTimeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time purchase, not a subscription'**
+  String get quizCreditsOneTimeNote;
+
+  /// No description provided for @purchaseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get purchaseAction;
+
+  /// No description provided for @retryCreditsPaywallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Retry Attempts'**
+  String get retryCreditsPaywallTitle;
+
+  /// No description provided for @retryCreditsPaywallSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to retry people you didn\'t pass? Buy retry attempts without a subscription — they never expire.'**
+  String get retryCreditsPaywallSubtitle;
+
+  /// No description provided for @retryCreditsPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity, plural, one{1 Retry Attempt} other{{quantity} Retry Attempts}}'**
+  String retryCreditsPlanTitle(num quantity);
+
+  /// No description provided for @profilePremiumSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get profilePremiumSectionTitle;
+
+  /// No description provided for @profilePremiumActiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium active'**
+  String get profilePremiumActiveLabel;
+
+  /// No description provided for @profileQuizCreditsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} quiz credits'**
+  String profileQuizCreditsBalance(int count);
+
+  /// No description provided for @profileRetryCreditsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} retry credits'**
+  String profileRetryCreditsBalance(int count);
 }
 
 class _AppLocalizationsDelegate

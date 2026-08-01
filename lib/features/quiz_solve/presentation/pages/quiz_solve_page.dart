@@ -6,6 +6,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/router/fade_page_route.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
+import '../../../../core/utils/result.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
@@ -13,6 +14,9 @@ import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/app_secondary_button.dart';
 import '../../../../shared/widgets/step_progress_bar.dart';
 import '../../../chat/presentation/pages/chat_thread_page.dart';
+import '../../../premium/domain/repositories/premium_repository.dart';
+import '../../../premium/presentation/pages/retry_paywall_page.dart';
+import '../../../premium/presentation/widgets/paywall_sheet.dart';
 import '../../domain/entities/quiz_attempt_result.dart';
 import '../../domain/entities/quiz_to_solve.dart';
 import '../bloc/quiz_solve_bloc.dart';
@@ -77,7 +81,14 @@ class _QuizSolveView extends StatelessWidget {
             }
 
             if (state.result != null) {
-              return _ResultView(result: state.result!, quiz: state.quiz, l10n: l10n, onMatchCreated: onMatchCreated);
+              return _ResultView(
+                result: state.result!,
+                quiz: state.quiz,
+                targetId: targetId,
+                targetDisplayName: targetDisplayName,
+                l10n: l10n,
+                onMatchCreated: onMatchCreated,
+              );
             }
 
             if (state.actionFailure != null) {
@@ -172,10 +183,19 @@ class _QuestionView extends StatelessWidget {
 }
 
 class _ResultView extends StatelessWidget {
-  const _ResultView({required this.result, required this.quiz, required this.l10n, this.onMatchCreated});
+  const _ResultView({
+    required this.result,
+    required this.quiz,
+    required this.targetId,
+    required this.targetDisplayName,
+    required this.l10n,
+    this.onMatchCreated,
+  });
 
   final QuizAttemptResult result;
   final QuizToSolve? quiz;
+  final String targetId;
+  final String targetDisplayName;
   final AppLocalizations l10n;
   final VoidCallback? onMatchCreated;
 
@@ -240,6 +260,16 @@ class _ResultView extends StatelessWidget {
                   Navigator.of(context).popUntil((route) => route.isFirst);
                 },
               ),
+            ] else if (!result.passed) ...[
+              const SizedBox(height: 24),
+              _FailedResultActions(
+                targetId: targetId,
+                targetDisplayName: targetDisplayName,
+                score: result.score,
+                questionCount: result.questionCount,
+                threshold: result.threshold,
+                l10n: l10n,
+              ),
             ] else ...[
               const SizedBox(height: 24),
               AppPrimaryButton(label: l10n.quizSolveDoneAction, onPressed: () => Navigator.of(context).pop()),
@@ -247,6 +277,107 @@ class _ResultView extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The failed-result "Retry"/"Done" actions. Every failed attempt
+/// immediately sets a ~45-day cooldown server-side (see
+/// `submitQuizAttempt`), so this shows on every failure, not just once a
+/// pair happens to be locked.
+///
+/// "Retry" first checks whether the solver can already retry for free —
+/// premium (which bypasses the cooldown check entirely, server-side) or an
+/// already-owned `extraRetryCredits` (spent via `useRetryCredit`, which
+/// also voids the failed attempt so the resubmit isn't blocked). Only if
+/// neither applies does it fall through to the retry paywall (screen 3).
+/// Either path succeeding re-solves the same quiz in place by re-adding
+/// `QuizSolveStarted` to this page's existing bloc, rather than pushing a
+/// new page.
+class _FailedResultActions extends StatefulWidget {
+  const _FailedResultActions({
+    required this.targetId,
+    required this.targetDisplayName,
+    required this.score,
+    required this.questionCount,
+    required this.threshold,
+    required this.l10n,
+  });
+
+  final String targetId;
+  final String targetDisplayName;
+  final int score;
+  final int questionCount;
+  final int threshold;
+  final AppLocalizations l10n;
+
+  @override
+  State<_FailedResultActions> createState() => _FailedResultActionsState();
+}
+
+class _FailedResultActionsState extends State<_FailedResultActions> {
+  bool _isProcessing = false;
+
+  Future<void> _handleRetry() async {
+    final bloc = context.read<QuizSolveBloc>();
+    setState(() => _isProcessing = true);
+
+    final statusResult = await sl<PremiumRepository>().fetchStatus();
+    if (!context.mounted) return;
+    final status = statusResult.when(ok: (s) => s, err: (_) => null);
+
+    var canRetryNow = status?.isPremium == true;
+    if (!canRetryNow && (status?.extraRetryCredits ?? 0) > 0) {
+      final useResult = await sl<PremiumRepository>().useRetryCredit(widget.targetId);
+      if (!context.mounted) return;
+      if (useResult case Err()) {
+        setState(() => _isProcessing = false);
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(widget.l10n.genericErrorTitle)));
+        return;
+      }
+      canRetryNow = true;
+    }
+
+    if (!canRetryNow) {
+      setState(() => _isProcessing = false);
+      if (!context.mounted) return;
+      final unlocked = await showPaywallSheet<bool>(
+        context,
+        (_) => RetryPaywallPage(
+          targetId: widget.targetId,
+          targetDisplayName: widget.targetDisplayName,
+          score: widget.score,
+          questionCount: widget.questionCount,
+          threshold: widget.threshold,
+        ),
+      );
+      if (unlocked != true || !context.mounted) return;
+      canRetryNow = true;
+      setState(() => _isProcessing = true);
+    }
+
+    bloc.add(QuizSolveStarted(targetId: widget.targetId, targetDisplayName: widget.targetDisplayName));
+    if (mounted) setState(() => _isProcessing = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        AppPrimaryButton(
+          label: widget.l10n.quizSolveRetryAction,
+          isLoading: _isProcessing,
+          onPressed: _handleRetry,
+        ),
+        const SizedBox(height: 9),
+        AppSecondaryButton(
+          label: widget.l10n.quizSolveDoneAction,
+          onPressed: _isProcessing ? null : () => Navigator.of(context).pop(),
+        ),
+      ],
     );
   }
 }

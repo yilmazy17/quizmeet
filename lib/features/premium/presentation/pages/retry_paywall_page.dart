@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/di/injector.dart';
+import '../../../../core/theme/quizmeet_colors.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/widgets/app_loading_indicator.dart';
+import '../../../../shared/widgets/app_primary_button.dart';
+import '../bloc/premium_bloc.dart';
+import '../bloc/premium_event.dart';
+import '../bloc/premium_state.dart';
+import '../widgets/paywall_benefit_row.dart';
+import '../widgets/paywall_gradient_icon.dart';
+import '../widgets/paywall_sheet.dart';
+import '../widgets/subscription_tier_picker.dart';
+import 'retry_credits_paywall_page.dart';
+
+/// Screen 3 — shown from `QuizSolvePage`'s failed-result "Retry" action
+/// when the solver has no `extraRetryCredits` banked (and isn't premium,
+/// which never needs this at all — `submitQuizAttempt`'s cooldown check is
+/// skipped entirely for premium solvers). Offers a subscription (unlimited
+/// retries with everyone), or a link to screen 5 to buy a one-time retry
+/// scoped to just [targetId].
+///
+/// Pops `true` once the caller can retry [targetId] right now — either a
+/// subscription purchase completed here, or screen 5 bought-and-spent a
+/// credit on it (bubbled back up by popping this screen too).
+class RetryPaywallPage extends StatelessWidget {
+  const RetryPaywallPage({
+    super.key,
+    required this.targetId,
+    required this.targetDisplayName,
+    required this.score,
+    required this.questionCount,
+    required this.threshold,
+  });
+
+  final String targetId;
+  final String targetDisplayName;
+  final int score;
+  final int questionCount;
+  final int threshold;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<PremiumBloc>()..add(const PremiumStarted()),
+      child: _RetryPaywallView(
+        targetId: targetId,
+        targetDisplayName: targetDisplayName,
+        score: score,
+        questionCount: questionCount,
+        threshold: threshold,
+      ),
+    );
+  }
+}
+
+class _RetryPaywallView extends StatefulWidget {
+  const _RetryPaywallView({
+    required this.targetId,
+    required this.targetDisplayName,
+    required this.score,
+    required this.questionCount,
+    required this.threshold,
+  });
+
+  final String targetId;
+  final String targetDisplayName;
+  final int score;
+  final int questionCount;
+  final int threshold;
+
+  @override
+  State<_RetryPaywallView> createState() => _RetryPaywallViewState();
+}
+
+class _RetryPaywallViewState extends State<_RetryPaywallView> {
+  int _selectedIndex = -1;
+
+  Future<void> _openRetryCredits(BuildContext context) async {
+    final unlocked =
+        await showPaywallSheet<bool>(context, (_) => RetryCreditsPaywallPage(targetId: widget.targetId));
+    if (unlocked == true && context.mounted) Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final brand = context.quizmeetColors;
+
+    return SafeArea(
+      child: BlocConsumer<PremiumBloc, PremiumState>(
+        listenWhen: (previous, current) =>
+            (current.isComplete && !previous.isComplete) ||
+            (current.actionFailure != null && current.actionFailure != previous.actionFailure),
+        listener: (context, state) {
+          if (state.isComplete) {
+            Navigator.of(context).pop(true);
+            return;
+          }
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
+        },
+        builder: (context, state) {
+          if (state.isLoading) return const AppLoadingIndicator();
+          final plans = state.subscriptionPlans;
+          final selectedIndex = _selectedIndex == -1
+              ? (plans.isEmpty ? 0 : plans.length - 1)
+              : _selectedIndex.clamp(0, plans.isEmpty ? 0 : plans.length - 1);
+
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: IconButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    icon: const Icon(Icons.close),
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        const PaywallGradientIcon(icon: Icons.replay),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.retryPaywallTitle,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.retryPaywallSubtitle(
+                            widget.score,
+                            widget.questionCount,
+                            widget.targetDisplayName,
+                            widget.threshold,
+                          ),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: brand.muted),
+                        ),
+                        const SizedBox(height: 20),
+                        PaywallBenefitRow(text: l10n.premiumBenefitUnlimitedRetries),
+                        PaywallBenefitRow(text: l10n.premiumBenefitUnlimitedSolve),
+                        PaywallBenefitRow(text: l10n.photoPaywallBenefit1),
+                        if (plans.isNotEmpty) ...[
+                          const SizedBox(height: 18),
+                          SubscriptionTierPicker(
+                            plans: plans,
+                            selectedIndex: selectedIndex,
+                            onSelect: (i) => setState(() => _selectedIndex = i),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                if (plans.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  AppPrimaryButton(
+                    label: l10n.subscribeAction,
+                    isLoading: state.isPurchasing,
+                    onPressed: () =>
+                        context.read<PremiumBloc>().add(PremiumPurchaseRequested(plans[selectedIndex])),
+                  ),
+                ] else
+                  Text(
+                    l10n.paywallUnavailableMessage,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+                  ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: state.isPurchasing ? null : () => _openRetryCredits(context),
+                  child: Text(l10n.retryBuyCreditsPrompt),
+                ),
+                const SizedBox(height: 4),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: Text(l10n.notNowAction),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

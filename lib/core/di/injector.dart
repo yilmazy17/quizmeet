@@ -6,9 +6,11 @@ import '../../features/chat/chat_injector.dart';
 import '../../features/location/location_injector.dart';
 import '../../features/my_quizzes/my_quizzes_injector.dart';
 import '../../features/onboarding/onboarding_injector.dart';
+import '../../features/premium/premium_injector.dart';
 import '../../features/profile/profile_injector.dart';
 import '../../features/quiz_builder/quiz_builder_injector.dart';
 import '../../features/quiz_solve/quiz_solve_injector.dart';
+import '../../services/purchases_service.dart';
 import '../../services/remote_config_service.dart';
 
 /// App-wide service locator. Each feature registers its services, data
@@ -19,12 +21,14 @@ final GetIt sl = GetIt.instance;
 
 Future<void> setupInjector() async {
   sl.registerLazySingleton<RemoteConfigService>(() => RemoteConfigService());
+  sl.registerLazySingleton<PurchasesService>(() => PurchasesService());
   await setupAuthInjector();
   await setupBrowseInjector();
   await setupChatInjector();
   await setupLocationInjector();
   await setupMyQuizzesInjector();
   await setupOnboardingInjector();
+  await setupPremiumInjector();
   await setupProfileInjector();
   await setupQuizBuilderInjector();
   await setupQuizSolveInjector();

@@ -1,0 +1,32 @@
+import '../../../../core/utils/result.dart';
+import '../entities/premium_status.dart';
+import '../entities/purchasable_plan.dart';
+
+abstract class PremiumRepository {
+  Future<Result<PremiumStatus>> fetchStatus();
+
+  /// The current offering's monthly/annual subscription packages, for the
+  /// photo-unlock and daily-limit paywalls.
+  Future<Result<List<PurchasablePlan>>> fetchSubscriptionPlans();
+
+  /// The one-time "extra retry credit" consumable packs (1/5/10), if
+  /// configured — empty (not an error) if none are set up yet.
+  Future<Result<List<PurchasablePlan>>> fetchRetryCreditPlans();
+
+  /// The one-time "extra quiz solve" consumable packs (1/5/10), if
+  /// configured — empty (not an error) if none are set up yet.
+  Future<Result<List<PurchasablePlan>>> fetchQuizCreditPlans();
+
+  /// Buys [plan] (looked up from whichever `fetch*` call returned it).
+  /// Updates `users/{uid}` on success: `isPremium: true` for a
+  /// subscription, `extraRetryCredits`/`extraQuizCredits` incremented by
+  /// `plan.quantity` for the matching consumable.
+  Future<Result<void>> purchase(PurchasablePlan plan);
+
+  /// Spends one `extraRetryCredits` to void the caller's most recent failed
+  /// attempt against [targetId], clearing its cooldown so they can retry
+  /// immediately. Fails if there's no credit, or nothing to unblock.
+  Future<Result<void>> useRetryCredit(String targetId);
+
+  Future<Result<void>> restorePurchases();
+}

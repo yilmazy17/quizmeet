@@ -590,6 +590,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quizSolveDoneAction => 'Done';
 
   @override
+  String get quizSolveRetryAction => 'Retry';
+
+  @override
   String quizSolveMessageAction(String name) {
     return 'Message $name';
   }
@@ -650,4 +653,171 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get locationServicesDisabledMessage =>
       'Location services are turned off on this device.';
+
+  @override
+  String get notNowAction => 'Not now';
+
+  @override
+  String get paywallUnavailableMessage =>
+      'Plans aren\'t available right now — try again later.';
+
+  @override
+  String get restorePurchasesAction => 'Restore purchases';
+
+  @override
+  String get planMonthlyTitle => '1 Month';
+
+  @override
+  String get planSemiAnnualTitle => '6 Months';
+
+  @override
+  String get planSemiAnnualBadge => 'SAVE 33%';
+
+  @override
+  String get planAnnualTitle => '12 Months';
+
+  @override
+  String get planAnnualBadge => 'SAVE 50%';
+
+  @override
+  String get subscribeAction => 'Subscribe';
+
+  @override
+  String get photoPaywallTapToUnlock => 'Tap to view';
+
+  @override
+  String photoPaywallTitle(String name) {
+    return 'View $name\'s Photos';
+  }
+
+  @override
+  String get photoPaywallSubtitle =>
+      'Unlock every photo of everyone you discover with a subscription — no quiz required.';
+
+  @override
+  String get photoPaywallBenefit1 =>
+      'See everyone\'s photos without solving their quiz';
+
+  @override
+  String get photoPaywallBenefit2 => 'Unlimited profile previews';
+
+  @override
+  String get dailyLimitPaywallTitle => 'You\'re Out of Daily Quizzes';
+
+  @override
+  String dailyLimitPaywallSubtitle(int limit) {
+    return 'You\'ve used today\'s $limit free quiz attempts. Go Premium to solve without limits.';
+  }
+
+  @override
+  String get dailyLimitTodayLabel => 'Today';
+
+  @override
+  String dailyLimitUsedCount(int used, int limit) {
+    return '$used / $limit used';
+  }
+
+  @override
+  String dailyLimitResetCountdown(String time) {
+    return 'Your new attempts renew in $time';
+  }
+
+  @override
+  String get dailyLimitBuyCreditsPrompt =>
+      'Just need a few more? Buy quiz attempts instead';
+
+  @override
+  String get retryPaywallTitle => 'You Didn\'t Pass This Quiz';
+
+  @override
+  String retryPaywallSubtitle(
+    int score,
+    int total,
+    String name,
+    int threshold,
+  ) {
+    return 'You got $score/$total correct on $name\'s quiz; you need at least $threshold/$total to pass. Use one of the options below to try again.';
+  }
+
+  @override
+  String get retryBuyCreditsPrompt =>
+      'Just this one person? Buy a one-time retry instead';
+
+  @override
+  String get premiumPaywallTitle => 'Go Premium';
+
+  @override
+  String get premiumPaywallSubtitle =>
+      'Unlimited quiz solves, everyone\'s photos without solving, and unlimited retries.';
+
+  @override
+  String get premiumHeroTagline => 'More visibility, less waiting';
+
+  @override
+  String get premiumBenefitUnlimitedSolve => 'Unlimited quiz solving';
+
+  @override
+  String get premiumBenefitUnlimitedRetries =>
+      'One extra retry attempt with every person';
+
+  @override
+  String get quizCreditsPaywallTitle => 'Buy Quiz Attempts';
+
+  @override
+  String get quizCreditsPaywallSubtitle =>
+      'Out of daily attempts? Buy as many quiz attempts as you want without a subscription — they never expire.';
+
+  @override
+  String quizCreditsPlanTitle(num quantity) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantity,
+      locale: localeName,
+      other: '$quantity Quiz Attempts',
+      one: '1 Quiz Attempt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizCreditsMostPopular => 'MOST POPULAR';
+
+  @override
+  String get quizCreditsOneTimeNote => 'One-time purchase, not a subscription';
+
+  @override
+  String get purchaseAction => 'Purchase';
+
+  @override
+  String get retryCreditsPaywallTitle => 'Buy Retry Attempts';
+
+  @override
+  String get retryCreditsPaywallSubtitle =>
+      'Want to retry people you didn\'t pass? Buy retry attempts without a subscription — they never expire.';
+
+  @override
+  String retryCreditsPlanTitle(num quantity) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantity,
+      locale: localeName,
+      other: '$quantity Retry Attempts',
+      one: '1 Retry Attempt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profilePremiumSectionTitle => 'Premium';
+
+  @override
+  String get profilePremiumActiveLabel => 'Premium active';
+
+  @override
+  String profileQuizCreditsBalance(int count) {
+    return '$count quiz credits';
+  }
+
+  @override
+  String profileRetryCreditsBalance(int count) {
+    return '$count retry credits';
+  }
 }

@@ -47,23 +47,25 @@ class QuizSolveState extends Equatable {
     bool? isLoading,
     QuizToSolve? quiz,
     Failure? loadFailure,
+    bool clearLoadFailure = false,
     int? currentIndex,
     Map<int, List<int>>? optionOrder,
     Map<int, int>? selectedDisplayIndex,
     bool? isSubmitting,
     QuizAttemptResult? result,
+    bool clearResult = false,
     Failure? actionFailure,
     bool clearActionFailure = false,
   }) {
     return QuizSolveState(
       isLoading: isLoading ?? this.isLoading,
       quiz: quiz ?? this.quiz,
-      loadFailure: loadFailure ?? this.loadFailure,
+      loadFailure: clearLoadFailure ? null : (loadFailure ?? this.loadFailure),
       currentIndex: currentIndex ?? this.currentIndex,
       optionOrder: optionOrder ?? this.optionOrder,
       selectedDisplayIndex: selectedDisplayIndex ?? this.selectedDisplayIndex,
       isSubmitting: isSubmitting ?? this.isSubmitting,
-      result: result ?? this.result,
+      result: clearResult ? null : (result ?? this.result),
       actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
     );
   }

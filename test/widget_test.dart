@@ -27,6 +27,7 @@ import 'package:triviameet/features/quiz_builder/domain/entities/seed_question_s
 import 'package:triviameet/features/quiz_builder/domain/repositories/quiz_builder_repository.dart';
 import 'package:triviameet/features/quiz_builder/presentation/bloc/quiz_builder_bloc.dart';
 import 'package:triviameet/features/quiz_builder/presentation/pages/quiz_builder_page.dart';
+import 'package:triviameet/services/purchases_service.dart';
 
 class _FakeUnauthenticatedRepository implements AuthRepository {
   @override
@@ -216,7 +217,7 @@ class _FakeProfileRepository implements ProfileRepository {
 void main() {
   setUp(() {
     sl.registerLazySingleton<ProfileRepository>(() => _FakeProfileRepository());
-    sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeUnauthenticatedRepository()));
+    sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeUnauthenticatedRepository(), PurchasesService()));
     sl.registerFactory<AuthFlowBloc>(() => AuthFlowBloc(_FakeUnauthenticatedRepository()));
     sl.registerLazySingleton<OnboardingRepository>(() => const _FakeOnboardingRepository());
     sl.registerFactory<OnboardingBloc>(() => OnboardingBloc(sl<OnboardingRepository>()));
@@ -238,7 +239,7 @@ void main() {
 
   testWidgets('Authenticated but incomplete profile lands on onboarding', (WidgetTester tester) async {
     sl.unregister<AuthBloc>();
-    sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeAuthenticatedRepository()));
+    sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeAuthenticatedRepository(), PurchasesService()));
 
     await tester.pumpWidget(const QuizmeetApp());
     await tester.pump();
@@ -250,7 +251,7 @@ void main() {
 
   testWidgets('Onboarded but no active quiz lands on quiz builder', (WidgetTester tester) async {
     sl.unregister<AuthBloc>();
-    sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeAuthenticatedRepository()));
+    sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeAuthenticatedRepository(), PurchasesService()));
     sl.unregister<OnboardingRepository>();
     sl.registerLazySingleton<OnboardingRepository>(() => const _FakeOnboardingRepository(complete: true));
 

@@ -8,6 +8,7 @@ import 'app.dart';
 import 'core/di/injector.dart';
 import 'core/error/error_reporter.dart';
 import 'firebase_options.dart';
+import 'services/purchases_service.dart';
 
 void main() {
   // Standard Crashlytics-shaped bootstrap (see ErrorReporter): Flutter
@@ -19,6 +20,7 @@ void main() {
       WidgetsFlutterBinding.ensureInitialized();
       await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
       await setupInjector();
+      await sl<PurchasesService>().configure();
 
       FlutterError.onError = (details) {
         FlutterError.presentError(details);

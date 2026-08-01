@@ -10,6 +10,7 @@ import '../../../../core/router/fade_page_route.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
@@ -18,6 +19,12 @@ import '../../../location/presentation/pages/location_picker_page.dart';
 import '../../../onboarding/domain/entities/extended_info_options.dart';
 import '../../../onboarding/domain/entities/gender.dart';
 import '../../../onboarding/presentation/extended_info_labels.dart';
+import '../../../premium/domain/entities/premium_status.dart';
+import '../../../premium/domain/repositories/premium_repository.dart';
+import '../../../premium/presentation/pages/daily_limit_paywall_page.dart';
+import '../../../premium/presentation/pages/quiz_credits_paywall_page.dart';
+import '../../../premium/presentation/pages/retry_credits_paywall_page.dart';
+import '../../../premium/presentation/widgets/paywall_sheet.dart';
 import '../bloc/profile_bloc.dart';
 import '../bloc/profile_event.dart';
 import '../bloc/profile_state.dart';
@@ -70,6 +77,8 @@ class _ProfileView extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               children: [
                 _PhotoGrid(photos: profile.photos, uploadingSlots: state.uploadingSlots),
+                const SizedBox(height: 16),
+                const _PremiumSection(),
                 const SizedBox(height: 24),
                 _SectionLabel(l10n.fullNameLabel),
                 _EditableTextRow(
@@ -424,6 +433,112 @@ class _LocationRow extends StatelessWidget {
   }
 }
 
+/// Standalone entry points into the subscription and one-time
+/// retry-/quiz-credits paywalls (screens 6, 5, and 4 respectively),
+/// reachable from Profile regardless of whether the user has actually hit
+/// a limit — the contextual triggers (blurred photo, daily cap, failed
+/// quiz) are the other ways into the same paywalls. Ordered retry credits
+/// above the main subscribe row, quiz credits below it, per the design.
+class _PremiumSection extends StatefulWidget {
+  const _PremiumSection();
+
+  @override
+  State<_PremiumSection> createState() => _PremiumSectionState();
+}
+
+class _PremiumSectionState extends State<_PremiumSection> {
+  PremiumStatus? _status;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final result = await sl<PremiumRepository>().fetchStatus();
+    if (!mounted) return;
+    result.when(ok: (status) => setState(() => _status = status), err: (_) {});
+  }
+
+  Future<void> _openRetryCredits(BuildContext context) async {
+    final purchased = await showPaywallSheet<bool>(context, (_) => const RetryCreditsPaywallPage());
+    if (purchased == true) _refresh();
+  }
+
+  Future<void> _openSubscribe(BuildContext context) async {
+    final purchased = await showPaywallSheet<bool>(context, (_) => const DailyLimitPaywallPage(standalone: true));
+    if (purchased == true) _refresh();
+  }
+
+  Future<void> _openQuizCredits(BuildContext context) async {
+    final purchased = await showPaywallSheet<bool>(context, (_) => const QuizCreditsPaywallPage());
+    if (purchased == true) _refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final status = _status;
+    final isPremium = status?.isPremium == true;
+    final retryCredits = status?.extraRetryCredits ?? 0;
+    final quizCredits = status?.extraQuizCredits ?? 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionLabel(l10n.profilePremiumSectionTitle),
+        _PremiumRow(
+          icon: Icons.workspace_premium_outlined,
+          title: isPremium ? l10n.profilePremiumActiveLabel : l10n.premiumPaywallTitle,
+          trailing: isPremium ? const Icon(Icons.check_circle_outline) : const Icon(Icons.chevron_right),
+          onTap: isPremium ? null : () => _openSubscribe(context),
+        ),
+        const SizedBox(height: 9),
+        _PremiumRow(
+          icon: Icons.replay,
+          title: retryCredits > 0 ? l10n.profileRetryCreditsBalance(retryCredits) : l10n.retryCreditsPaywallTitle,
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _openRetryCredits(context),
+        ),
+        const SizedBox(height: 9),
+        _PremiumRow(
+          icon: Icons.bolt_outlined,
+          title: quizCredits > 0 ? l10n.profileQuizCreditsBalance(quizCredits) : l10n.quizCreditsPaywallTitle,
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _openQuizCredits(context),
+        ),
+      ],
+    );
+  }
+}
+
+class _PremiumRow extends StatelessWidget {
+  const _PremiumRow({required this.icon, required this.title, required this.trailing, this.onTap});
+
+  final IconData icon;
+  final String title;
+  final Widget trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.quizmeetColors;
+    return AppCard(
+      borderRadius: AppRadii.listRow,
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: brand.muted),
+          const SizedBox(width: 10),
+          Expanded(child: Text(title, style: Theme.of(context).textTheme.bodyMedium)),
+          trailing,
+        ],
+      ),
+    );
+  }
+}
+
 class _SignOutButton extends StatelessWidget {
   const _SignOutButton({required this.isSigningOut});
   final bool isSigningOut;
@@ -496,11 +611,26 @@ class _DeleteAccountButton extends StatelessWidget {
   }
 }
 
-class _PhotoGrid extends StatelessWidget {
+class _PhotoGrid extends StatefulWidget {
   const _PhotoGrid({required this.photos, required this.uploadingSlots});
 
   final List<String?> photos;
   final Set<int> uploadingSlots;
+
+  @override
+  State<_PhotoGrid> createState() => _PhotoGridState();
+}
+
+// Keeps this subtree's Elements alive even when scrolled out of the
+// ListView's viewport — without this, Profile's photo grid gets torn down
+// and rebuilt on scroll-away-then-back like any off-screen Sliver child,
+// which briefly blanks each `Image.network` before its (cached) bytes
+// repaint. Same fix already applied to the candidate photo gallery's
+// `PageView` earlier this session (see `AutomaticKeepAliveClientMixin` on
+// `_KeepAlivePage` in candidate_profile_preview_page.dart).
+class _PhotoGridState extends State<_PhotoGrid> with AutomaticKeepAliveClientMixin<_PhotoGrid> {
+  @override
+  bool get wantKeepAlive => true;
 
   Future<void> _pick(BuildContext context, int slotIndex) async {
     final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
@@ -510,6 +640,9 @@ class _PhotoGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final photos = widget.photos;
+    final uploadingSlots = widget.uploadingSlots;
     return Column(
       children: [
         Row(
@@ -598,7 +731,7 @@ class _PhotoSlot extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (filled)
-              Image.network(url, fit: BoxFit.cover)
+              Image.network(url, fit: BoxFit.cover, gaplessPlayback: true)
             else
               DecoratedBox(
                 decoration: BoxDecoration(

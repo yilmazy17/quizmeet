@@ -165,13 +165,29 @@ class _Section extends StatelessWidget {
   }
 }
 
-class _ThreadRow extends StatelessWidget {
+// Keeps each row's Element (and its `Image.network`'s decode state) alive
+// even when scrolled out of the ListView's viewport, and the live
+// `watchThreads()` stream re-emitting a fresh-but-equivalent thread list
+// doesn't blank the avatar either — same fix already applied to Profile's
+// photo grid and the candidate photo gallery's `PageView` for the same
+// "cached image still shows a blank frame on Element rebuild" symptom.
+class _ThreadRow extends StatefulWidget {
   const _ThreadRow({required this.thread});
 
   final ChatThreadSummary thread;
 
   @override
+  State<_ThreadRow> createState() => _ThreadRowState();
+}
+
+class _ThreadRowState extends State<_ThreadRow> with AutomaticKeepAliveClientMixin<_ThreadRow> {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final thread = widget.thread;
     final l10n = AppLocalizations.of(context);
     final brand = context.quizmeetColors;
     final photoUrl = thread.counterpartyMainPhotoUrl;
@@ -190,7 +206,9 @@ class _ThreadRow extends StatelessWidget {
             size: 44,
             label:
                 thread.counterpartyDisplayName.isEmpty ? '?' : thread.counterpartyDisplayName.substring(0, 1).toUpperCase(),
-            child: photoUrl == null ? null : Image.network(photoUrl, fit: BoxFit.cover, width: 44, height: 44),
+            child: photoUrl == null
+                ? null
+                : Image.network(photoUrl, fit: BoxFit.cover, width: 44, height: 44, gaplessPlayback: true),
           ),
           const SizedBox(width: 11),
           Expanded(
