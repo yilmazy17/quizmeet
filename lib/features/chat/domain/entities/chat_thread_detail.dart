@@ -21,10 +21,11 @@ class ChatThreadDetail extends Equatable {
   final ChatBucket bucket;
   final BrowseCandidate counterparty;
 
-  /// Whether the viewer may send a message right now — false only for the
-  /// solver mid-`firstTouchPending` (already sent the opener, waiting on a
-  /// reply); everyone else can always send.
-  bool get canSend => !(isSolver && bucket == ChatBucket.firstTouchPending);
+  /// Whether the viewer may send a message right now — false only while
+  /// [bucket] is [ChatBucket.firstTouchPending] (the viewer already sent the
+  /// opener and is waiting on a reply, regardless of solver/target role);
+  /// everyone else can always send.
+  bool get canSend => bucket != ChatBucket.firstTouchPending;
 
   @override
   List<Object?> get props => [attemptId, isSolver, bucket, counterparty];

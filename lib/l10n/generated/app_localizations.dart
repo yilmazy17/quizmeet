@@ -818,6 +818,12 @@ abstract class AppLocalizations {
   /// **'First Touch'**
   String get chatFirstTouchSectionTitle;
 
+  /// No description provided for @chatIncomingFirstTouchSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply Needed'**
+  String get chatIncomingFirstTouchSectionTitle;
+
   /// No description provided for @chatFirstTouchPendingSectionTitle.
   ///
   /// In en, this message translates to:
@@ -836,16 +842,10 @@ abstract class AppLocalizations {
   /// **'You matched! Send the first message.'**
   String get chatFirstTouchHint;
 
-  /// No description provided for @chatFirstTouchPendingHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for a reply...'**
-  String get chatFirstTouchPendingHint;
-
   /// No description provided for @chatIncomingFirstTouchHint.
   ///
   /// In en, this message translates to:
-  /// **'They solved your quiz and said hi — reply to open the chat.'**
+  /// **'They sent you a message — reply to open the chat.'**
   String get chatIncomingFirstTouchHint;
 
   /// No description provided for @chatWaitingForReplyHint.

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -506,52 +507,37 @@ class _PremiumSection extends StatefulWidget {
 
 class _PremiumSectionState extends State<_PremiumSection> {
   PremiumStatus? _status;
+  StreamSubscription<PremiumStatus>? _subscription;
 
   @override
   void initState() {
     super.initState();
-    _refresh();
+    // Live Firestore listener instead of a one-shot fetch — reacts the
+    // moment `isPremium`/the credit fields change, whatever the source (the
+    // `revenueCatWebhook` Cloud Function after a purchase/expiration, or a
+    // manual Firestore edit), so no post-purchase poll or manual refresh is
+    // needed after closing a paywall.
+    _subscription = sl<PremiumRepository>().watchStatus().listen((status) {
+      if (mounted) setState(() => _status = status);
+    });
   }
 
-  /// [awaitIncreaseFrom], when given, keeps re-fetching (mirroring the
-  /// `revenueCatWebhook` Cloud Function's own `_waitForRetryCredit` poll)
-  /// until `isPremium`/the credit fields actually move past that snapshot,
-  /// up to ~4s — `purchase()` only triggers the store transaction, so
-  /// `isPremium`/`extraQuizCredits`/`extraRetryCredits` land in Firestore a
-  /// moment later via the webhook, and a single immediate re-fetch right
-  /// after the paywall closes can easily read the pre-webhook, stale value.
-  Future<void> _refresh({PremiumStatus? awaitIncreaseFrom, int attempts = 1}) async {
-    for (var attempt = 0; attempt < attempts; attempt++) {
-      final result = await sl<PremiumRepository>().fetchStatus();
-      if (!mounted) return;
-      final status = result.when(ok: (s) => s, err: (_) => null);
-      if (status != null) setState(() => _status = status);
-      final grew = status != null &&
-          awaitIncreaseFrom != null &&
-          ((status.isPremium && !awaitIncreaseFrom.isPremium) ||
-              status.extraRetryCredits > awaitIncreaseFrom.extraRetryCredits ||
-              status.extraQuizCredits > awaitIncreaseFrom.extraQuizCredits);
-      if (awaitIncreaseFrom == null || grew) return;
-      if (attempt < attempts - 1) await Future.delayed(const Duration(milliseconds: 700));
-    }
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
   }
 
   Future<void> _openRetryCredits(BuildContext context) async {
-    final before = _status;
-    final purchased = await showPaywallSheet<bool>(context, (_) => const RetryCreditsPaywallPage());
-    if (purchased == true) _refresh(awaitIncreaseFrom: before, attempts: 6);
+    await showPaywallSheet<bool>(context, (_) => const RetryCreditsPaywallPage());
   }
 
   Future<void> _openSubscribe(BuildContext context) async {
-    final before = _status;
-    final purchased = await showPaywallSheet<bool>(context, (_) => const DailyLimitPaywallPage(standalone: true));
-    if (purchased == true) _refresh(awaitIncreaseFrom: before, attempts: 6);
+    await showPaywallSheet<bool>(context, (_) => const DailyLimitPaywallPage(standalone: true));
   }
 
   Future<void> _openQuizCredits(BuildContext context) async {
-    final before = _status;
-    final purchased = await showPaywallSheet<bool>(context, (_) => const QuizCreditsPaywallPage());
-    if (purchased == true) _refresh(awaitIncreaseFrom: before, attempts: 6);
+    await showPaywallSheet<bool>(context, (_) => const QuizCreditsPaywallPage());
   }
 
   @override

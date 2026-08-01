@@ -41,14 +41,6 @@ class PurchasesService {
 
   Future<PurchaseResult> purchasePackage(Package package) => Purchases.purchase(PurchaseParams.package(package));
 
-  /// Used to check entitlement status directly from the SDK (which RevenueCat
-  /// already validated with the store as part of the purchase/restore call),
-  /// rather than only Firestore's `isPremium` — that field is granted
-  /// server-side by `revenueCatWebhook` and can lag a purchase by a second or
-  /// two, which would otherwise make a paywall look broken right after a
-  /// successful subscribe.
-  Future<CustomerInfo> getCustomerInfo() => Purchases.getCustomerInfo();
-
   Future<CustomerInfo> restorePurchases() => Purchases.restorePurchases();
 
   bool isUserCancelled(Object error) =>

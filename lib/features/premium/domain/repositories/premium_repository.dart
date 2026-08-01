@@ -5,6 +5,15 @@ import '../entities/purchasable_plan.dart';
 abstract class PremiumRepository {
   Future<Result<PremiumStatus>> fetchStatus();
 
+  /// Live version of [fetchStatus] — emits again on every change to
+  /// `users/{uid}`'s `isPremium`/credit fields, whatever the source (the
+  /// `revenueCatWebhook` Cloud Function, or a manual Firestore edit). UI
+  /// that reflects premium state (photo blur, browse thumbnails, the
+  /// Profile premium section) should prefer this over a one-shot
+  /// [fetchStatus] + manual re-fetch after actions, so it reacts instantly
+  /// instead of only after the next explicit refresh.
+  Stream<PremiumStatus> watchStatus();
+
   /// The current offering's monthly/annual subscription packages, for the
   /// photo-unlock and daily-limit paywalls.
   Future<Result<List<PurchasablePlan>>> fetchSubscriptionPlans();

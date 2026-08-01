@@ -16,6 +16,9 @@ class ChatListState extends Equatable {
   List<ChatThreadSummary> get firstTouchPending =>
       threads.where((t) => t.bucket == ChatBucket.firstTouchPending).toList();
 
+  List<ChatThreadSummary> get incomingFirstTouch =>
+      threads.where((t) => t.bucket == ChatBucket.incomingFirstTouch).toList();
+
   List<ChatThreadSummary> get openChats => threads.where((t) => t.bucket == ChatBucket.chat).toList();
 
   ChatListState copyWith({

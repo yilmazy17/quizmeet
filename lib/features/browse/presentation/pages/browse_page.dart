@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,6 +15,8 @@ import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
+import '../../../premium/domain/entities/premium_status.dart';
+import '../../../premium/domain/repositories/premium_repository.dart';
 import '../../domain/entities/browse_candidate.dart';
 import '../bloc/browse_bloc.dart';
 import '../bloc/browse_event.dart';
@@ -279,8 +283,33 @@ class _AgeFilterSheetState extends State<_AgeFilterSheet> {
   }
 }
 
-class _CandidateList extends StatelessWidget {
+class _CandidateList extends StatefulWidget {
   const _CandidateList();
+
+  @override
+  State<_CandidateList> createState() => _CandidateListState();
+}
+
+class _CandidateListState extends State<_CandidateList> {
+  bool _isPremium = false;
+  StreamSubscription<PremiumStatus>? _premiumSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    // Live listener so a change in `isPremium` (purchase, expiration, or a
+    // manual Firestore edit) shows/hides every row's photo instantly
+    // instead of only after the list is rebuilt some other way.
+    _premiumSubscription = sl<PremiumRepository>().watchStatus().listen((status) {
+      if (mounted) setState(() => _isPremium = status.isPremium);
+    });
+  }
+
+  @override
+  void dispose() {
+    _premiumSubscription?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -352,7 +381,7 @@ class _CandidateList extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             itemCount: state.candidates.length,
             separatorBuilder: (_, _) => const SizedBox(height: 9),
-            itemBuilder: (context, index) => _CandidateCard(candidate: state.candidates[index]),
+            itemBuilder: (context, index) => _CandidateCard(candidate: state.candidates[index], isPremium: _isPremium),
           );
           return RefreshIndicator(
             onRefresh: () async => context.read<BrowseBloc>().add(const BrowseRefreshRequested()),
@@ -379,9 +408,14 @@ class _CandidateList extends StatelessWidget {
 }
 
 class _CandidateCard extends StatelessWidget {
-  const _CandidateCard({required this.candidate});
+  const _CandidateCard({required this.candidate, required this.isPremium});
 
   final BrowseCandidate candidate;
+
+  /// Premium unlocks photos everywhere, not just the preview page — a
+  /// premium browser sees the candidate's actual (unblurred) main photo
+  /// here instead of the initial-letter placeholder.
+  final bool isPremium;
 
   @override
   Widget build(BuildContext context) {
@@ -412,6 +446,28 @@ class _CandidateCard extends StatelessWidget {
           AppAvatar(
             label: candidate.displayName.isEmpty ? '?' : candidate.displayName.substring(0, 1).toUpperCase(),
             size: 44,
+            child: (isPremium && candidate.mainPhotoUrl != null)
+                ? Image.network(
+                    candidate.mainPhotoUrl!,
+                    fit: BoxFit.cover,
+                    width: 44,
+                    height: 44,
+                    // Already warmed by this list's own `precacheImage` pass
+                    // above, so this is a cache hit in the common case —
+                    // same tinted-placeholder/fade-in fallback used
+                    // elsewhere for the rare miss.
+                    loadingBuilder: (context, child, progress) =>
+                        progress == null ? child : ColoredBox(color: brand.elevatedSurface),
+                    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                      if (wasSynchronouslyLoaded) return child;
+                      return AnimatedOpacity(
+                        opacity: frame == null ? 0 : 1,
+                        duration: const Duration(milliseconds: 200),
+                        child: child,
+                      );
+                    },
+                  )
+                : null,
           ),
           const SizedBox(width: 11),
           Expanded(

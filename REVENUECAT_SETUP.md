@@ -9,7 +9,7 @@ güncellenmesi gerekir):**
 | Ne | Değer |
 |---|---|
 | Bundle ID / Package name | `com.softrick.quizmeet` |
-| RevenueCat Entitlement kimliği | `premium` |
+| RevenueCat Entitlement kimliği | `TriviaMeet Premium` (harfi harfine böyle, boşluklu — dashboard'da nasıl girildiyse kod da onu bekliyor) |
 | Offering'ler (3 ayrı offering, tek "default" değil) | `premium`, `quiz_credit`, `retry_credit` (identifier'lar harfi harfine böyle) |
 | `premium` offering'indeki paket tipleri | `Monthly`, `Six Month`, `Annual` |
 | `quiz_credit` offering'indeki **custom identifier**'lar | `quiz_credit_1`, `quiz_credit_5`, `quiz_credit_10` (tekil "credit", harfi harfine böyle) |
@@ -110,7 +110,7 @@ isimle aranan offering bekliyor: `premium`, `quiz_credit`, `retry_credit`.
    iOS hem Android tarafında ayrı product ID'ye sahip olabilir, ya da aynı
    ID'yi iki platformda da kullanabilirsin — RevenueCat ikisini de
    destekler) ekle/içe aktar.
-2. **Entitlements** sekmesinde `premium` adında bir entitlement oluştur, üç
+2. **Entitlements** sekmesinde `TriviaMeet Premium` adında bir entitlement oluştur (identifier alanına harfi harfine bunu yaz — kod bu değeri bekliyor), üç
    abonelik ürününü de (aylık + 6 aylık + yıllık, her iki platform) buna
    bağla. `retry_credit_*`/`quiz_credit_*` ürünlerini **hiçbir
    entitlement'a bağlama** — bunlar consumable, entitlement'sız kalmaları
@@ -240,7 +240,7 @@ isimle aranan offering bekliyor: `premium`, `quiz_credit`, `retry_credit`.
 - [ ] App Store Connect: 3 abonelik + 6 consumable ürün, sandbox tester
 - [ ] Play Console: internal testing'e yüklü build, 1 subscription (3 base
       plan) + 6 consumable ürün, license tester
-- [ ] RevenueCat: `premium` entitlement (3 abonelik ürününe bağlı), 3 ayrı
+- [ ] RevenueCat: `TriviaMeet Premium` entitlement (3 abonelik ürününe bağlı), 3 ayrı
       offering — `premium` (Monthly+SixMonth+Annual), `quiz_credit`
       (`quiz_credit_1/5/10` custom package'ları), `retry_credit`
       (`retry_credit_1/5/10` custom package'ları)

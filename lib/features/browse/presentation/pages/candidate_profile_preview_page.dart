@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
@@ -13,6 +14,7 @@ import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/step_progress_bar.dart';
 import '../../../onboarding/presentation/extended_info_labels.dart';
+import '../../../premium/domain/entities/premium_status.dart';
 import '../../../premium/domain/repositories/premium_repository.dart';
 import '../../../premium/presentation/pages/daily_limit_paywall_page.dart';
 import '../../../premium/presentation/pages/photo_unlock_paywall_page.dart';
@@ -88,6 +90,7 @@ class CandidateProfileBody extends StatefulWidget {
 class _CandidateProfileBodyState extends State<CandidateProfileBody> {
   List<Category>? _categories;
   bool _isPremium = false;
+  StreamSubscription<PremiumStatus>? _premiumSubscription;
 
   @override
   void initState() {
@@ -95,24 +98,26 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
     sl<CategoryCacheService>().categories().then((categories) {
       if (mounted) setState(() => _categories = categories);
     });
-    _refreshPremiumStatus();
+    // Live listener, not a one-shot fetch — the blur/lock overlay below
+    // should lift the instant `isPremium` actually changes (a purchase's
+    // webhook landing, or an expiration), not only after this page is
+    // reopened.
+    _premiumSubscription = sl<PremiumRepository>().watchStatus().listen((status) {
+      if (mounted) setState(() => _isPremium = status.isPremium);
+    });
   }
 
-  Future<void> _refreshPremiumStatus() async {
-    final result = await sl<PremiumRepository>().fetchStatus();
-    if (!mounted) return;
-    result.when(
-      ok: (status) => setState(() => _isPremium = status.isPremium),
-      err: (_) {},
-    );
+  @override
+  void dispose() {
+    _premiumSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> _openPhotoPaywall(BuildContext context) async {
-    final unlocked = await showPaywallSheet<bool>(
+    await showPaywallSheet<bool>(
       context,
       (_) => PhotoUnlockPaywallPage(candidateDisplayName: widget.candidate.displayName),
     );
-    if (unlocked == true) _refreshPremiumStatus();
   }
 
   /// Checks the free daily solve cap before committing to the quiz — shows
@@ -235,8 +240,9 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
       // e.g. tapped in before it finished), show the same tinted
       // placeholder as the no-photo case instead of a blank/white gap,
       // then fade the photo in.
-      loadingBuilder: (context, child, progress) =>
-          progress == null ? child : ColoredBox(color: brand.elevatedSurface),
+      loadingBuilder: (context, child, progress) => progress == null
+          ? child
+          : ColoredBox(color: brand.elevatedSurface, child: const AppLoadingIndicator()),
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
         if (wasSynchronouslyLoaded) return child;
         return AnimatedOpacity(
@@ -339,6 +345,23 @@ class _PhotoGallery extends StatefulWidget {
 class _PhotoGalleryState extends State<_PhotoGallery> {
   final _controller = PageController();
   int _index = 0;
+  bool _precached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Warms every photo (not just the first, visible one) into the image
+    // cache as soon as the gallery mounts, so swiping ahead doesn't wait on
+    // a fresh network fetch — same `precacheImage` pattern already used for
+    // Browse's candidate list and Chat's counterparty photos. Precaching
+    // page 0 too is harmless: it resolves to the same cache entry
+    // `PageView` is already loading, no duplicate request.
+    if (_precached) return;
+    _precached = true;
+    for (final url in widget.photoUrls) {
+      precacheImage(NetworkImage(url), context, onError: (_, _) {});
+    }
+  }
 
   @override
   void dispose() {
@@ -348,6 +371,7 @@ class _PhotoGalleryState extends State<_PhotoGallery> {
 
   @override
   Widget build(BuildContext context) {
+    final brand = context.quizmeetColors;
     return Stack(
       children: [
         PageView.builder(
@@ -368,6 +392,21 @@ class _PhotoGalleryState extends State<_PhotoGallery> {
               fit: BoxFit.cover,
               width: double.infinity,
               height: double.infinity,
+              // No `loadingBuilder` here used to mean a blank/white frame
+              // while each photo fetched — this swaps it for a tinted
+              // placeholder with a spinner, then fades the photo in once
+              // it's actually decoded.
+              loadingBuilder: (context, child, progress) => progress == null
+                  ? child
+                  : ColoredBox(color: brand.elevatedSurface, child: const AppLoadingIndicator()),
+              frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                if (wasSynchronouslyLoaded) return child;
+                return AnimatedOpacity(
+                  opacity: frame == null ? 0 : 1,
+                  duration: const Duration(milliseconds: 200),
+                  child: child,
+                );
+              },
             ),
           ),
         ),

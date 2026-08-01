@@ -49,13 +49,13 @@ class ChatRepositoryImpl implements ChatRepository {
           .where('status', isEqualTo: 'pendingReply')
           .get();
 
-      // The target can't see a thread until the solver's opening message
-      // exists (spec: nothing to reveal until then) — filtered client-side
-      // since a `!=` filter combined with the equality filters above would
-      // need a composite index for little benefit at this data volume.
+      // Both roles show up immediately, even before anyone's sent a
+      // message — a target should see who solved their quiz right away
+      // (as [ChatBucket.firstTouch], same as the solver sees them), not
+      // only once a message exists.
       final relevantDocs = [
         ...solverSnap.docs.map((d) => (doc: d, isSolver: true)),
-        ...targetSnap.docs.where((d) => d.data()['firstMessageAt'] != null).map((d) => (doc: d, isSolver: false)),
+        ...targetSnap.docs.map((d) => (doc: d, isSolver: false)),
       ];
 
       final counterpartyIds = relevantDocs
@@ -76,9 +76,11 @@ class ChatRepositoryImpl implements ChatRepository {
         final counterpartyData = counterpartyById[counterpartyId];
         if (counterpartyData == null) continue;
 
-        final firstMessageAt = data['firstMessageAt'] as Timestamp?;
-        final repliedAt = data['repliedAt'] as Timestamp?;
-        final bucket = _bucketFor(isSolver: entry.isSolver, firstMessageAt: firstMessageAt, repliedAt: repliedAt);
+        final bucket = _bucketFor(
+          viewerUid: uid,
+          openedById: data['openedById'] as String?,
+          repliedAt: data['repliedAt'] as Timestamp?,
+        );
 
         final lastMessageAt = data['lastMessageAt'] as Timestamp?;
         final createdAt = data['createdAt'] as Timestamp?;
@@ -201,8 +203,8 @@ class ChatRepositoryImpl implements ChatRepository {
         );
 
         final bucket = _bucketFor(
-          isSolver: isSolver,
-          firstMessageAt: data['firstMessageAt'] as Timestamp?,
+          viewerUid: uid,
+          openedById: data['openedById'] as String?,
           repliedAt: data['repliedAt'] as Timestamp?,
         );
 
@@ -295,10 +297,9 @@ class ChatRepositoryImpl implements ChatRepository {
     }
   }
 
-  ChatBucket _bucketFor({required bool isSolver, Timestamp? firstMessageAt, Timestamp? repliedAt}) {
-    if (!isSolver) return ChatBucket.chat;
-    if (firstMessageAt == null) return ChatBucket.firstTouch;
-    if (repliedAt == null) return ChatBucket.firstTouchPending;
-    return ChatBucket.chat;
+  ChatBucket _bucketFor({required String viewerUid, String? openedById, Timestamp? repliedAt}) {
+    if (openedById == null) return ChatBucket.firstTouch;
+    if (repliedAt != null) return ChatBucket.chat;
+    return openedById == viewerUid ? ChatBucket.firstTouchPending : ChatBucket.incomingFirstTouch;
   }
 }

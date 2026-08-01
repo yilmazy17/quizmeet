@@ -18,8 +18,10 @@ import '../../domain/repositories/premium_repository.dart';
 /// retry credits are each merchandised on their own paywall screen with
 /// their own package set, so they're configured as their own offerings in
 /// the dashboard. [_premiumOfferingId] needs `monthly`/`sixMonth`/`annual`
-/// package types (entitlement [_premiumEntitlementId]); the other two need
-/// the custom, non-subscription consumable packages named in
+/// package types (entitlement `TriviaMeet Premium` — only the
+/// `revenueCatWebhook` Cloud Function needs that identifier, this client
+/// never checks entitlements directly); the other two need the custom,
+/// non-subscription consumable packages named in
 /// [_quizCreditPackageQuantities]/[_retryCreditPackageQuantities] — see the
 /// paywall pages for what each unlocks.
 ///
@@ -29,13 +31,13 @@ import '../../domain/repositories/premium_repository.dart';
 /// client. `firestore.rules` denies client writes to those three fields on
 /// `users/{uid}` entirely, so a modified app can't self-grant premium or
 /// credits by writing to Firestore directly; [purchase] below only ever
-/// triggers the actual store transaction. `fetchStatus`'s `isPremium` also
-/// ORs in a direct RevenueCat SDK entitlement check (see [_isPremiumFromSdk])
-/// so a fresh subscribe still reflects instantly in the UI even in the
-/// second or two before the webhook lands and Firestore itself catches up —
-/// `submitQuizAttempt`'s server-side cooldown-bypass logic still trusts
-/// only the Firestore field, which is fine since real solving actions
-/// happen well after that window.
+/// triggers the actual store transaction. `fetchStatus` reads Firestore's
+/// `isPremium` alone — no local RevenueCat SDK cross-check — so it's a
+/// single, always-authoritative source of truth that never disagrees with
+/// itself: a fresh subscribe reflects with the same few-second webhook
+/// delay `ProfilePage`'s post-purchase poll already tolerates, and a manual
+/// Firestore edit (or the webhook revoking on `EXPIRATION`) is reflected
+/// immediately instead of being masked by a stale local SDK cache.
 class PremiumRepositoryImpl implements PremiumRepository {
   PremiumRepositoryImpl({
     required AuthService authService,
@@ -55,12 +57,6 @@ class PremiumRepositoryImpl implements PremiumRepository {
   static const _premiumOfferingId = 'premium';
   static const _quizCreditOfferingId = 'quiz_credit';
   static const _retryCreditOfferingId = 'retry_credit';
-
-  /// Must match the entitlement identifier configured on the RevenueCat
-  /// dashboard's Entitlements tab (the one attached to `monthly`/`sixMonth`/
-  /// `annual` in the [_premiumOfferingId] offering) — used both by
-  /// [_isPremiumFromSdk] here and by the `revenueCatWebhook` Cloud Function.
-  static const _premiumEntitlementId = 'premium';
 
   /// Custom package identifier -> how many quiz-solve credits it grants —
   /// must be configured with these exact identifiers in the
@@ -86,15 +82,7 @@ class PremiumRepositoryImpl implements PremiumRepository {
   Future<Result<PremiumStatus>> fetchStatus() async {
     try {
       final snapshot = await FirestorePaths.userDoc(_firestore, _uid).get();
-      final data = snapshot.data() ?? const {};
-      final isPremiumFromSdk = await _isPremiumFromSdk();
-      return Ok(PremiumStatus(
-        isPremium: data['isPremium'] == true || isPremiumFromSdk,
-        extraRetryCredits: (data['extraRetryCredits'] as num?)?.toInt() ?? 0,
-        extraQuizCredits: (data['extraQuizCredits'] as num?)?.toInt() ?? 0,
-        dailySolveCount: (data['dailySolveCount'] as num?)?.toInt() ?? 0,
-        dailySolveResetAt: (data['dailySolveResetAt'] as Timestamp?)?.toDate(),
-      ));
+      return Ok(_toStatus(snapshot.data()));
     } on FirebaseException catch (e, st) {
       return Err(
         FriendlyError.from(e, st, context: 'fetch-premium-status', fallback: UnknownFailure(e.message ?? e.code)),
@@ -104,16 +92,20 @@ class PremiumRepositoryImpl implements PremiumRepository {
     }
   }
 
-  /// Best-effort only — a failure here (e.g. RevenueCat not configured,
-  /// no network) just falls back to Firestore's `isPremium` alone, so this
-  /// never turns a working status check into a failed one.
-  Future<bool> _isPremiumFromSdk() async {
-    try {
-      final info = await _purchasesService.getCustomerInfo();
-      return info.entitlements.active.containsKey(_premiumEntitlementId);
-    } catch (_) {
-      return false;
-    }
+  @override
+  Stream<PremiumStatus> watchStatus() {
+    return FirestorePaths.userDoc(_firestore, _uid).snapshots().map((snapshot) => _toStatus(snapshot.data()));
+  }
+
+  PremiumStatus _toStatus(Map<String, dynamic>? data) {
+    final map = data ?? const {};
+    return PremiumStatus(
+      isPremium: map['isPremium'] == true,
+      extraRetryCredits: (map['extraRetryCredits'] as num?)?.toInt() ?? 0,
+      extraQuizCredits: (map['extraQuizCredits'] as num?)?.toInt() ?? 0,
+      dailySolveCount: (map['dailySolveCount'] as num?)?.toInt() ?? 0,
+      dailySolveResetAt: (map['dailySolveResetAt'] as Timestamp?)?.toDate(),
+    );
   }
 
   @override

@@ -10,7 +10,6 @@ import '../../../../shared/widgets/app_avatar.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
-import '../../domain/entities/chat_bucket.dart';
 import '../../domain/entities/chat_thread_summary.dart';
 import '../bloc/chat_list_bloc.dart';
 import '../bloc/chat_list_event.dart';
@@ -74,6 +73,8 @@ class _ChatListView extends StatelessWidget {
                 children: [
                   if (state.firstTouch.isNotEmpty)
                     _Section(title: l10n.chatFirstTouchSectionTitle, threads: state.firstTouch),
+                  if (state.incomingFirstTouch.isNotEmpty)
+                    _Section(title: l10n.chatIncomingFirstTouchSectionTitle, threads: state.incomingFirstTouch),
                   if (state.firstTouchPending.isNotEmpty)
                     _Section(title: l10n.chatFirstTouchPendingSectionTitle, threads: state.firstTouchPending),
                   if (state.openChats.isNotEmpty)
@@ -191,8 +192,10 @@ class _ThreadRowState extends State<_ThreadRow> with AutomaticKeepAliveClientMix
     final l10n = AppLocalizations.of(context);
     final brand = context.quizmeetColors;
     final photoUrl = thread.counterpartyMainPhotoUrl;
-    final subtitle = thread.lastMessageText ??
-        (thread.bucket == ChatBucket.firstTouch ? l10n.chatFirstTouchHint : l10n.chatFirstTouchPendingHint);
+    // `lastMessageText` is only ever null in the true `firstTouch` bucket —
+    // every other bucket implies at least one message (the opener) already
+    // exists, so this is the only fallback case needed.
+    final subtitle = thread.lastMessageText ?? l10n.chatFirstTouchHint;
     final unread = thread.isUnread;
 
     return AppCard(

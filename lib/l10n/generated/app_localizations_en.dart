@@ -404,6 +404,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatFirstTouchSectionTitle => 'First Touch';
 
   @override
+  String get chatIncomingFirstTouchSectionTitle => 'Reply Needed';
+
+  @override
   String get chatFirstTouchPendingSectionTitle => 'Waiting for reply';
 
   @override
@@ -413,11 +416,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatFirstTouchHint => 'You matched! Send the first message.';
 
   @override
-  String get chatFirstTouchPendingHint => 'Waiting for a reply...';
-
-  @override
   String get chatIncomingFirstTouchHint =>
-      'They solved your quiz and said hi — reply to open the chat.';
+      'They sent you a message — reply to open the chat.';
 
   @override
   String get chatWaitingForReplyHint =>

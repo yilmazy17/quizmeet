@@ -17,7 +17,7 @@ const db = getFirestore("default");
 // moved here 2026-08-02 to avoid Firestore's per-doc-per-listener read
 // billing for a high-frequency, small-payload workload; RTDB bills
 // bandwidth instead, which fits chat better. Thread *metadata*
-// (firstMessageAt/repliedAt/lastMessage*/bucket state) stays on the
+// (openedById/openedAt/repliedAt/lastMessage*/bucket state) stays on the
 // Firestore `quizAttempts` doc — that's low-frequency and Firestore's
 // live-query model is the right fit for it. This is the project's default
 // (and only) RTDB instance, so no explicit URL/instance targeting needed.
@@ -49,8 +49,11 @@ const RETRY_CREDIT_QUANTITIES: Record<string, number> = {
   retry_credit_10: 10,
 };
 
-// Must match `PremiumRepositoryImpl._premiumEntitlementId` on the client.
-const PREMIUM_ENTITLEMENT_ID = "premium";
+// Must match `PremiumRepositoryImpl._premiumEntitlementId` on the client —
+// this is the RevenueCat *entitlement identifier* exactly as configured on
+// the dashboard's Entitlements tab, not a display name (it happens to be
+// "TriviaMeet Premium" with a space, not the more typical "premium").
+const PREMIUM_ENTITLEMENT_ID = "TriviaMeet Premium";
 
 // Event types meaning "this subscriber should now have what they paid
 // for" — covers subscriptions (which carry `entitlement_ids`) and the
@@ -291,8 +294,12 @@ export const submitQuizAttempt = onCall<SubmitQuizAttemptRequest, Promise<Submit
         // rather than a separate `chats` collection, since a passed attempt
         // *is* the chat thread 1:1, and `hasActivePending`'s expiry check
         // above already doubles as "is this match still live" for Browse's
-        // already-matched exclusion.
-        firstMessageAt: null,
+        // already-matched exclusion. Role-neutral by design: either the
+        // solver or the target may send the opening message (whoever does
+        // becomes `openedById`), not just the solver — both sides should
+        // see this match and be able to say hello first.
+        openedById: null,
+        openedAt: null,
         repliedAt: null,
         lastMessageText: null,
         lastMessageSenderId: null,
@@ -337,13 +344,13 @@ interface SendChatMessageResponse {
 const MAX_MESSAGE_LENGTH = 2000;
 
 /**
- * The only way a chat message ever gets written — enforces the asymmetric
- * "first touch" flow: the solver may send exactly one message before the
- * target has replied (the opening message), then must wait; the target has
- * no such restriction once that first message exists. This can't be a
- * Firestore rule alone since it needs to read/update sibling state
- * (`firstMessageAt`/`repliedAt` on the parent `quizAttempts` doc) alongside
- * the message write, atomically.
+ * The only way a chat message ever gets written — enforces a role-neutral
+ * "first touch" flow: whoever (solver or target) sends first becomes
+ * `openedById` and must then wait; the *other* participant may always reply,
+ * and their first reply sets `repliedAt`, after which either side can send
+ * freely. This can't be a Firestore rule alone since it needs to read/update
+ * sibling state (`openedById`/`repliedAt` on the parent `quizAttempts` doc)
+ * alongside the message write, atomically.
  */
 export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMessageResponse>>(async (request) => {
   const callerId = request.auth?.uid;
@@ -384,28 +391,25 @@ export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMe
       throw new HttpsError("failed-precondition", "match-not-active");
     }
 
-    const isSolver = callerId === attempt.solverId;
     const update: Record<string, unknown> = {
       lastMessageText: trimmed,
       lastMessageSenderId: callerId,
       lastMessageAt: FieldValue.serverTimestamp(),
     };
 
-    if (isSolver) {
-      if (!attempt.firstMessageAt) {
-        update.firstMessageAt = FieldValue.serverTimestamp();
-      } else if (!attempt.repliedAt) {
+    if (!attempt.openedById) {
+      // Nobody's messaged yet — whoever sends first becomes the opener.
+      update.openedById = callerId;
+      update.openedAt = FieldValue.serverTimestamp();
+    } else if (attempt.openedById === callerId) {
+      // The opener sending again before the other side has replied.
+      if (!attempt.repliedAt) {
         throw new HttpsError("failed-precondition", "waiting-for-reply");
       }
-    } else {
-      if (!attempt.firstMessageAt) {
-        // Shouldn't be reachable from the UI (target has nothing to see
-        // until the solver's first message exists) — guarded regardless.
-        throw new HttpsError("failed-precondition", "no-message-yet");
-      }
-      if (!attempt.repliedAt) {
-        update.repliedAt = FieldValue.serverTimestamp();
-      }
+    } else if (!attempt.repliedAt) {
+      // The other participant's first reply — flips the match to an
+      // unrestricted two-way chat for both sides from here on.
+      update.repliedAt = FieldValue.serverTimestamp();
     }
 
     tx.update(attemptRef, update);

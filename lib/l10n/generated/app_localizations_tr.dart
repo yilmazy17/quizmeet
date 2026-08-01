@@ -404,6 +404,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatFirstTouchSectionTitle => 'İlk Mesaj';
 
   @override
+  String get chatIncomingFirstTouchSectionTitle => 'Cevap Ver';
+
+  @override
   String get chatFirstTouchPendingSectionTitle => 'Cevap bekleniyor';
 
   @override
@@ -413,11 +416,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatFirstTouchHint => 'Eşleştiniz! İlk mesajı gönder.';
 
   @override
-  String get chatFirstTouchPendingHint => 'Cevap bekleniyor...';
-
-  @override
   String get chatIncomingFirstTouchHint =>
-      'Quizini çözdü ve merhaba dedi — sohbeti açmak için cevap ver.';
+      'Sana mesaj gönderdi — sohbeti açmak için cevap ver.';
 
   @override
   String get chatWaitingForReplyHint =>

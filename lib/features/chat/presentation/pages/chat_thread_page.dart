@@ -8,6 +8,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../services/auth_service.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../browse/presentation/pages/candidate_profile_preview_page.dart';
+import '../../domain/entities/chat_bucket.dart';
 import '../bloc/chat_thread_bloc.dart';
 import '../bloc/chat_thread_event.dart';
 import '../bloc/chat_thread_state.dart';
@@ -114,7 +115,7 @@ class _ChatThreadViewState extends State<_ChatThreadView> with SingleTickerProvi
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(horizontal: 32),
                                           child: Text(
-                                            detail.isSolver
+                                            detail.bucket == ChatBucket.firstTouch
                                                 ? l10n.chatFirstTouchHint
                                                 : l10n.chatIncomingFirstTouchHint,
                                             textAlign: TextAlign.center,
