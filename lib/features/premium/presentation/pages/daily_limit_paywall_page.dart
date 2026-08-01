@@ -117,11 +117,14 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Align(
-                  alignment: widget.standalone ? Alignment.topLeft : Alignment.topRight,
+                  alignment: widget.standalone ? Alignment.topRight : Alignment.topRight,
                   child: IconButton(
                     onPressed: () => Navigator.of(context).pop(false),
                     icon: const Icon(Icons.close),
                   ),
+                ),
+                SizedBox(
+                  height: 50,
                 ),
                 Expanded(
                   child: SingleChildScrollView(
@@ -136,7 +139,7 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  l10n.appName,
+                                  l10n.premiumPaywallTitle,
                                   style: Theme.of(context)
                                       .textTheme
                                       .titleLarge
@@ -205,6 +208,7 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
                         PaywallBenefitRow(text: l10n.premiumBenefitUnlimitedSolve),
                         PaywallBenefitRow(text: l10n.photoPaywallBenefit1),
                         PaywallBenefitRow(text: l10n.premiumBenefitUnlimitedRetries),
+                        const SizedBox(height: 40),
                         if (plans.isNotEmpty) ...[
                           const SizedBox(height: 18),
                           SubscriptionTierPicker(

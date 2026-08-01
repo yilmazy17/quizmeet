@@ -1,6 +1,6 @@
 {
   "@@locale": "tr",
-  "appName": "Quizmeet",
+  "appName": "TriviaMeet",
   "appTagline": "Fotoğrafla değil, sorularla tanış",
   "loading": "Yükleniyor...",
   "genericErrorTitle": "Bir şeyler ters gitti",
@@ -137,6 +137,8 @@
   "chatIncomingFirstTouchHint": "Quizini çözdü ve merhaba dedi — sohbeti açmak için cevap ver.",
   "chatWaitingForReplyHint": "Karşı taraf cevap verince tekrar mesaj gönderebilirsin.",
   "chatMessageHint": "Mesaj...",
+  "chatMessageSentLabel": "Gönderildi",
+  "chatMessageFailedLabel": "Gönderilemedi",
   "myQuizzesTabLabel": "Quizlerim",
   "myQuizzesActiveBadge": "Aktif",
   "myQuizzesActivateAction": "Aktif et",
@@ -254,6 +256,7 @@
 
   "profilePremiumSectionTitle": "Premium",
   "profilePremiumActiveLabel": "Premium aktif",
+  "profilePremiumRowSubtitle": "Reklamsız, sınırsız oyun deneyimi",
   "profileQuizCreditsBalance": "{count} quiz hakkın var",
   "profileRetryCreditsBalance": "{count} tekrar hakkın var"
 }

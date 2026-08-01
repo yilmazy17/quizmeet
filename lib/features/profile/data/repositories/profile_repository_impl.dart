@@ -70,9 +70,6 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
-  Future<Result<void>> updateName(String name) => _update({'name': name.trim()}, context: 'update-name');
-
-  @override
   Future<Result<void>> updateBirthday(DateTime birthday) =>
       _update({'birthday': Timestamp.fromDate(birthday)}, context: 'update-birthday');
 

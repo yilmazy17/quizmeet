@@ -8,8 +8,6 @@ import '../entities/profile.dart';
 abstract class ProfileRepository {
   Future<Result<Profile>> fetchProfile();
 
-  Future<Result<void>> updateName(String name);
-
   Future<Result<void>> updateBirthday(DateTime birthday);
 
   Future<Result<void>> updateGender(Gender gender);

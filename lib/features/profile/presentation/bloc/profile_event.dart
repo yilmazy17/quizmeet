@@ -16,14 +16,6 @@ class ProfileStarted extends ProfileEvent {
   const ProfileStarted();
 }
 
-class ProfileNameChanged extends ProfileEvent {
-  const ProfileNameChanged(this.name);
-  final String name;
-
-  @override
-  List<Object?> get props => [name];
-}
-
 class ProfileBirthdayChanged extends ProfileEvent {
   const ProfileBirthdayChanged(this.birthday);
   final DateTime birthday;

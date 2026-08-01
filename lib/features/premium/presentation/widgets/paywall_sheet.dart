@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/quizmeet_colors.dart';
 
-/// Presents [builder] as a bottom sheet that opens from below and covers
-/// nearly the entire screen — the shared presentation for every premium
-/// paywall (screens 1-6): photo unlock, daily-limit, retry, and the three
-/// one-time/subscription credit screens. Replaces the earlier pattern of
-/// pushing each paywall as its own full [Scaffold] page.
+/// Presents [builder] as a bottom sheet that opens from below and covers the
+/// entire screen (down to the status bar) — the shared presentation for
+/// every premium paywall (screens 1-6): photo unlock, daily-limit, retry,
+/// and the three one-time/subscription credit screens. Replaces the earlier
+/// pattern of pushing each paywall as its own full [Scaffold] page.
 ///
 /// Every call site lives inside `RootShellPage`'s `StatefulShellRoute`
 /// branches, so the *nearest* Navigator is the branch's nested one, scoped
@@ -23,7 +23,7 @@ Future<T?> showPaywallSheet<T>(BuildContext context, WidgetBuilder builder) {
     backgroundColor: context.quizmeetColors.canvas,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (sheetContext) => FractionallySizedBox(
-      heightFactor: 0.94,
+      heightFactor: 1,
       child: builder(sheetContext),
     ),
   );

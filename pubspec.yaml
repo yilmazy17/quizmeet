@@ -76,5 +76,6 @@ flutter:
     - assets/chat/
     - assets/my-quizzes/
     - assets/profile/
+    - assets/paywall/
 
 

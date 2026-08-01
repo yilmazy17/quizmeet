@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/di/injector.dart';
@@ -10,7 +11,6 @@ import '../../../../core/router/fade_page_route.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
@@ -75,22 +75,15 @@ class _ProfileView extends StatelessWidget {
 
             return ListView(
               padding: const EdgeInsets.all(20),
-              children: [
-                _PhotoGrid(photos: profile.photos, uploadingSlots: state.uploadingSlots),
+              children: [                                                               
+                
+                _SectionLabel(l10n.fullNameLabel),
+                _ReadOnlyTextRow(value: profile.name),
+                const SizedBox(height: 16), 
+                _PhotoGrid(photos: profile.photos, uploadingSlots: state.uploadingSlots),                
                 const SizedBox(height: 16),
                 const _PremiumSection(),
-                const SizedBox(height: 24),
-                _SectionLabel(l10n.fullNameLabel),
-                _EditableTextRow(
-                  value: profile.name,
-                  onEdit: () => _editText(
-                    context,
-                    title: l10n.fullNameLabel,
-                    initialValue: profile.name,
-                    onSave: (value) => context.read<ProfileBloc>().add(ProfileNameChanged(value)),
-                  ),
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),                                
                 _SectionLabel(l10n.birthdayLabel),
                 _BirthdayRow(birthday: profile.birthday),
                 const SizedBox(height: 16),
@@ -193,30 +186,74 @@ class _ProfileView extends StatelessWidget {
     TextInputType? keyboardType,
     List<TextInputFormatter>? inputFormatters,
   }) async {
-    final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: initialValue);
     final result = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: keyboardType,
-          inputFormatters: inputFormatters,
-          decoration: InputDecoration(hintText: hintText),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.noAction)),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: Text(l10n.saveAction),
-          ),
-        ],
+      builder: (_) => _EditTextDialog(
+        title: title,
+        initialValue: initialValue,
+        hintText: hintText,
+        keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
       ),
     );
-    controller.dispose();
     if (result != null) onSave(result.trim());
+  }
+}
+
+/// Owns and disposes its own [TextEditingController] via the [State]
+/// lifecycle instead of the caller disposing one manually right after
+/// `showDialog` returns — that pattern raced the dialog's pop *animation*
+/// (still mounted and listening to the controller for a few more frames
+/// after the awaited `Future` completes) and crashed with "A
+/// TextEditingController was used after being disposed."
+class _EditTextDialog extends StatefulWidget {
+  const _EditTextDialog({
+    required this.title,
+    required this.initialValue,
+    this.hintText,
+    this.keyboardType,
+    this.inputFormatters,
+  });
+
+  final String title;
+  final String initialValue;
+  final String? hintText;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+
+  @override
+  State<_EditTextDialog> createState() => _EditTextDialogState();
+}
+
+class _EditTextDialogState extends State<_EditTextDialog> {
+  late final _controller = TextEditingController(text: widget.initialValue);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        keyboardType: widget.keyboardType,
+        inputFormatters: widget.inputFormatters,
+        decoration: InputDecoration(hintText: widget.hintText),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.noAction)),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: Text(l10n.saveAction),
+        ),
+      ],
+    );
   }
 }
 
@@ -230,6 +267,27 @@ class _SectionLabel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: brand.muted)),
+    );
+  }
+}
+
+/// Plain display, no edit affordance — used for fields the user can't
+/// change themselves (currently just the full name).
+class _ReadOnlyTextRow extends StatelessWidget {
+  const _ReadOnlyTextRow({required this.value});
+
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.quizmeetColors;
+    final isEmpty = value.trim().isEmpty;
+    return InputDecorator(
+      decoration: const InputDecoration(),
+      child: Text(
+        isEmpty ? '—' : value,
+        style: TextStyle(color: isEmpty ? brand.muted : null),
+      ),
     );
   }
 }
@@ -455,25 +513,45 @@ class _PremiumSectionState extends State<_PremiumSection> {
     _refresh();
   }
 
-  Future<void> _refresh() async {
-    final result = await sl<PremiumRepository>().fetchStatus();
-    if (!mounted) return;
-    result.when(ok: (status) => setState(() => _status = status), err: (_) {});
+  /// [awaitIncreaseFrom], when given, keeps re-fetching (mirroring the
+  /// `revenueCatWebhook` Cloud Function's own `_waitForRetryCredit` poll)
+  /// until `isPremium`/the credit fields actually move past that snapshot,
+  /// up to ~4s — `purchase()` only triggers the store transaction, so
+  /// `isPremium`/`extraQuizCredits`/`extraRetryCredits` land in Firestore a
+  /// moment later via the webhook, and a single immediate re-fetch right
+  /// after the paywall closes can easily read the pre-webhook, stale value.
+  Future<void> _refresh({PremiumStatus? awaitIncreaseFrom, int attempts = 1}) async {
+    for (var attempt = 0; attempt < attempts; attempt++) {
+      final result = await sl<PremiumRepository>().fetchStatus();
+      if (!mounted) return;
+      final status = result.when(ok: (s) => s, err: (_) => null);
+      if (status != null) setState(() => _status = status);
+      final grew = status != null &&
+          awaitIncreaseFrom != null &&
+          ((status.isPremium && !awaitIncreaseFrom.isPremium) ||
+              status.extraRetryCredits > awaitIncreaseFrom.extraRetryCredits ||
+              status.extraQuizCredits > awaitIncreaseFrom.extraQuizCredits);
+      if (awaitIncreaseFrom == null || grew) return;
+      if (attempt < attempts - 1) await Future.delayed(const Duration(milliseconds: 700));
+    }
   }
 
   Future<void> _openRetryCredits(BuildContext context) async {
+    final before = _status;
     final purchased = await showPaywallSheet<bool>(context, (_) => const RetryCreditsPaywallPage());
-    if (purchased == true) _refresh();
+    if (purchased == true) _refresh(awaitIncreaseFrom: before, attempts: 6);
   }
 
   Future<void> _openSubscribe(BuildContext context) async {
+    final before = _status;
     final purchased = await showPaywallSheet<bool>(context, (_) => const DailyLimitPaywallPage(standalone: true));
-    if (purchased == true) _refresh();
+    if (purchased == true) _refresh(awaitIncreaseFrom: before, attempts: 6);
   }
 
   Future<void> _openQuizCredits(BuildContext context) async {
+    final before = _status;
     final purchased = await showPaywallSheet<bool>(context, (_) => const QuizCreditsPaywallPage());
-    if (purchased == true) _refresh();
+    if (purchased == true) _refresh(awaitIncreaseFrom: before, attempts: 6);
   }
 
   @override
@@ -483,29 +561,38 @@ class _PremiumSectionState extends State<_PremiumSection> {
     final isPremium = status?.isPremium == true;
     final retryCredits = status?.extraRetryCredits ?? 0;
     final quizCredits = status?.extraQuizCredits ?? 0;
+    final brightness = Theme.of(context).brightness;
+    final gold = _PremiumAccent.gold(brightness);
+    final green = _PremiumAccent.green(brightness);
+    final purple = _PremiumAccent.purple(brightness);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _SectionLabel(l10n.profilePremiumSectionTitle),
         _PremiumRow(
-          icon: Icons.workspace_premium_outlined,
+          svgIconPath: 'assets/paywall/icon_crown.svg',
+          accent: gold,
+          featured: !isPremium,
           title: isPremium ? l10n.profilePremiumActiveLabel : l10n.premiumPaywallTitle,
-          trailing: isPremium ? const Icon(Icons.check_circle_outline) : const Icon(Icons.chevron_right),
+          subtitle: isPremium ? null : l10n.profilePremiumRowSubtitle,
+          trailing: isPremium ? Icon(Icons.check_circle_outline, color: gold.iconColor) : null,
           onTap: isPremium ? null : () => _openSubscribe(context),
         ),
-        const SizedBox(height: 9),
+        const SizedBox(height: 10),
         _PremiumRow(
-          icon: Icons.replay,
-          title: retryCredits > 0 ? l10n.profileRetryCreditsBalance(retryCredits) : l10n.retryCreditsPaywallTitle,
-          trailing: const Icon(Icons.chevron_right),
+          svgIconPath: 'assets/paywall/icon_retry.svg',
+          accent: green,
+          title: l10n.retryCreditsPaywallTitle,
+          badgeText: retryCredits > 0 ? l10n.profileRetryCreditsBalance(retryCredits) : null,
           onTap: () => _openRetryCredits(context),
         ),
-        const SizedBox(height: 9),
+        const SizedBox(height: 10),
         _PremiumRow(
-          icon: Icons.bolt_outlined,
-          title: quizCredits > 0 ? l10n.profileQuizCreditsBalance(quizCredits) : l10n.quizCreditsPaywallTitle,
-          trailing: const Icon(Icons.chevron_right),
+          svgIconPath: 'assets/paywall/icon_bolt.svg',
+          accent: purple,
+          title: l10n.quizCreditsPaywallTitle,
+          badgeText: quizCredits > 0 ? l10n.profileQuizCreditsBalance(quizCredits) : null,
           onTap: () => _openQuizCredits(context),
         ),
       ],
@@ -513,27 +600,117 @@ class _PremiumSectionState extends State<_PremiumSection> {
   }
 }
 
-class _PremiumRow extends StatelessWidget {
-  const _PremiumRow({required this.icon, required this.title, required this.trailing, this.onTap});
+/// Icon-circle/badge tint for one [_PremiumRow] — hardcoded rather than
+/// pulled from [QuizmeetColors] since gold/green/purple-per-card is specific
+/// to this section's design, not a reusable brand role. Dark variants just
+/// invert the light pair's lightness (muted-dark background, lighter
+/// saturated icon) rather than reusing the light hex values as-is, which
+/// would look washed out on a dark canvas.
+class _PremiumAccent {
+  const _PremiumAccent({required this.iconBackground, required this.iconColor});
 
-  final IconData icon;
+  final Color iconBackground;
+  final Color iconColor;
+
+  static _PremiumAccent gold(Brightness brightness) => brightness == Brightness.dark
+      ? const _PremiumAccent(iconBackground: Color(0xFF4A3416), iconColor: Color(0xFFF2C878))
+      : const _PremiumAccent(iconBackground: Color(0xFFF5D9A0), iconColor: Color(0xFF7A4E0C));
+
+  static _PremiumAccent green(Brightness brightness) => brightness == Brightness.dark
+      ? const _PremiumAccent(iconBackground: Color(0xFF12352C), iconColor: Color(0xFF6FD8B8))
+      : const _PremiumAccent(iconBackground: Color(0xFFCBEEE0), iconColor: Color(0xFF0F6E56));
+
+  static _PremiumAccent purple(Brightness brightness) => brightness == Brightness.dark
+      ? const _PremiumAccent(iconBackground: Color(0xFF2E2A4D), iconColor: Color(0xFFB6A8F0))
+      : const _PremiumAccent(iconBackground: Color(0xFFE4D9F7), iconColor: Color(0xFF534AB7));
+}
+
+/// A single Premium-section card: icon circle, title, optional subtitle (the
+/// subscribe row) or optional pill badge (the credit-balance rows), and a
+/// trailing chevron/check. [featured] draws the 2px accent-colored border
+/// used for the subscribe row in the design.
+class _PremiumRow extends StatelessWidget {
+  const _PremiumRow({
+    required this.svgIconPath,
+    required this.accent,
+    required this.title,
+    this.subtitle,
+    this.badgeText,
+    this.featured = false,
+    this.trailing,
+    this.onTap,
+  });
+
+  final String svgIconPath;
+  final _PremiumAccent accent;
   final String title;
-  final Widget trailing;
+  final String? subtitle;
+  final String? badgeText;
+  final bool featured;
+  final Widget? trailing;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final brand = context.quizmeetColors;
-    return AppCard(
+    final textTheme = Theme.of(context).textTheme;
+    final background =
+        featured ? Color.alphaBlend(accent.iconColor.withValues(alpha: 0.08), brand.tintedSurface) : brand.tintedSurface;
+
+    return Material(
+      color: background,
       borderRadius: AppRadii.listRow,
-      onTap: onTap,
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: brand.muted),
-          const SizedBox(width: 10),
-          Expanded(child: Text(title, style: Theme.of(context).textTheme.bodyMedium)),
-          trailing,
-        ],
+      child: InkWell(
+        borderRadius: AppRadii.listRow,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: AppRadii.listRow,
+            border: Border.all(color: featured ? accent.iconColor : brand.border, width: featured ? 2 : 0.5),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: accent.iconBackground, shape: BoxShape.circle),
+                child: SvgPicture.asset(svgIconPath,width: 19,colorFilter: ColorFilter.mode(accent.iconColor, BlendMode.srcIn),),
+                // child: Icon(icon, size: 19, color: accent.iconColor),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(title, style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+                    if (subtitle != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(subtitle!, style: textTheme.bodySmall?.copyWith(color: brand.muted)),
+                      ),
+                    if (badgeText != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(color: accent.iconBackground, borderRadius: AppRadii.pill),
+                          child: Text(
+                            badgeText!,
+                            style: textTheme.labelSmall?.copyWith(color: accent.iconColor, fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              trailing ?? Icon(Icons.chevron_right, color: featured ? accent.iconColor : brand.muted),
+            ],
+          ),
+        ),
       ),
     );
   }

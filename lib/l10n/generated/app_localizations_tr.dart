@@ -9,7 +9,7 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get appName => 'Quizmeet';
+  String get appName => 'TriviaMeet';
 
   @override
   String get appTagline => 'Fotoğrafla değil, sorularla tanış';
@@ -427,6 +427,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatMessageHint => 'Mesaj...';
 
   @override
+  String get chatMessageSentLabel => 'Gönderildi';
+
+  @override
+  String get chatMessageFailedLabel => 'Gönderilemedi';
+
+  @override
   String get myQuizzesTabLabel => 'Quizlerim';
 
   @override
@@ -809,6 +815,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profilePremiumActiveLabel => 'Premium aktif';
+
+  @override
+  String get profilePremiumRowSubtitle => 'Reklamsız, sınırsız oyun deneyimi';
 
   @override
   String profileQuizCreditsBalance(int count) {

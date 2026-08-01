@@ -13,7 +13,6 @@ import 'profile_state.dart';
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ProfileBloc(this._repository) : super(const ProfileState()) {
     on<ProfileStarted>(_onStarted);
-    on<ProfileNameChanged>(_onNameChanged);
     on<ProfileBirthdayChanged>(_onBirthdayChanged);
     on<ProfileGenderChanged>(_onGenderChanged);
     on<ProfileExtendedInfoChanged>(_onExtendedInfoChanged);
@@ -32,14 +31,6 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       ok: (profile) => emit(state.copyWith(profile: profile, isLoading: false)),
       err: (failure) => emit(state.copyWith(isLoading: false, failure: failure)),
     );
-  }
-
-  Future<void> _onNameChanged(ProfileNameChanged event, Emitter<ProfileState> emit) async {
-    final profile = state.profile;
-    if (profile == null) return;
-    emit(state.copyWith(profile: profile.copyWith(name: event.name), clearActionFailure: true));
-    final result = await _repository.updateName(event.name);
-    result.when(ok: (_) {}, err: (failure) => emit(state.copyWith(actionFailure: failure)));
   }
 
   Future<void> _onBirthdayChanged(ProfileBirthdayChanged event, Emitter<ProfileState> emit) async {

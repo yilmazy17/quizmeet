@@ -18,9 +18,10 @@ abstract class PremiumRepository {
   Future<Result<List<PurchasablePlan>>> fetchQuizCreditPlans();
 
   /// Buys [plan] (looked up from whichever `fetch*` call returned it).
-  /// Updates `users/{uid}` on success: `isPremium: true` for a
-  /// subscription, `extraRetryCredits`/`extraQuizCredits` incremented by
-  /// `plan.quantity` for the matching consumable.
+  /// Only triggers the store transaction — `isPremium`/the credit fields on
+  /// `users/{uid}` are granted server-side by the `revenueCatWebhook` Cloud
+  /// Function once RevenueCat confirms the purchase, never written by this
+  /// client directly (see `PremiumRepositoryImpl`'s security-model doc).
   Future<Result<void>> purchase(PurchasablePlan plan);
 
   /// Spends one `extraRetryCredits` to void the caller's most recent failed

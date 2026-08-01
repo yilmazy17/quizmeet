@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Brand name, not translated but kept as a string resource for consistency.
   ///
   /// In en, this message translates to:
-  /// **'Quizmeet'**
+  /// **'TriviaMeet'**
   String get appName;
 
   /// Subtitle shown under the wordmark on the splash/sign-in screen.
@@ -860,6 +860,18 @@ abstract class AppLocalizations {
   /// **'Message...'**
   String get chatMessageHint;
 
+  /// No description provided for @chatMessageSentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get chatMessageSentLabel;
+
+  /// No description provided for @chatMessageFailedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send'**
+  String get chatMessageFailedLabel;
+
   /// No description provided for @myQuizzesTabLabel.
   ///
   /// In en, this message translates to:
@@ -1465,6 +1477,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Premium active'**
   String get profilePremiumActiveLabel;
+
+  /// No description provided for @profilePremiumRowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad-free, unlimited play experience'**
+  String get profilePremiumRowSubtitle;
 
   /// No description provided for @profileQuizCreditsBalance.
   ///

@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart' hide Result;
-import 'package:purchases_flutter/purchases_flutter.dart' show Package;
+import 'package:purchases_flutter/purchases_flutter.dart' show Offerings, Package;
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/friendly_error.dart';
@@ -12,21 +12,30 @@ import '../../domain/entities/premium_status.dart';
 import '../../domain/entities/purchasable_plan.dart';
 import '../../domain/repositories/premium_repository.dart';
 
-/// Expects the RevenueCat dashboard's *current offering* to contain
-/// `monthly`/`sixMonth`/`annual` package types (for subscriptions,
-/// entitlement `premium`) and the custom, non-subscription consumable
-/// packages named in
+/// Expects three separate RevenueCat offerings — [_premiumOfferingId],
+/// [_quizCreditOfferingId], [_retryCreditOfferingId] — rather than one
+/// "current" offering holding everything: subscriptions, quiz credits, and
+/// retry credits are each merchandised on their own paywall screen with
+/// their own package set, so they're configured as their own offerings in
+/// the dashboard. [_premiumOfferingId] needs `monthly`/`sixMonth`/`annual`
+/// package types (entitlement [_premiumEntitlementId]); the other two need
+/// the custom, non-subscription consumable packages named in
 /// [_quizCreditPackageQuantities]/[_retryCreditPackageQuantities] — see the
 /// paywall pages for what each unlocks.
 ///
-/// **Security note**: `isPremium`/`extraRetryCredits` are written directly
-/// by this client right after a purchase succeeds, for instant UI feedback
-/// — same trust level as every other field on `users/{uid}` (already fully
-/// owner-writable, see `firestore.rules`). This is *not* the authoritative
-/// source of truth for a production launch: wire RevenueCat's webhook or
-/// Firebase integration to set these fields server-side before shipping,
-/// so a modified client can't self-grant premium. `submitQuizAttempt`'s
-/// Cloud Function already trusts `isPremium` for its cooldown-bypass logic.
+/// **Security model**: `isPremium`/`extraQuizCredits`/`extraRetryCredits`
+/// are granted *only* by the `revenueCatWebhook` Cloud Function, driven by
+/// a real, RevenueCat-verified purchase event — never written by this
+/// client. `firestore.rules` denies client writes to those three fields on
+/// `users/{uid}` entirely, so a modified app can't self-grant premium or
+/// credits by writing to Firestore directly; [purchase] below only ever
+/// triggers the actual store transaction. `fetchStatus`'s `isPremium` also
+/// ORs in a direct RevenueCat SDK entitlement check (see [_isPremiumFromSdk])
+/// so a fresh subscribe still reflects instantly in the UI even in the
+/// second or two before the webhook lands and Firestore itself catches up —
+/// `submitQuizAttempt`'s server-side cooldown-bypass logic still trusts
+/// only the Firestore field, which is fine since real solving actions
+/// happen well after that window.
 class PremiumRepositoryImpl implements PremiumRepository {
   PremiumRepositoryImpl({
     required AuthService authService,
@@ -43,21 +52,32 @@ class PremiumRepositoryImpl implements PremiumRepository {
   final FirebaseFirestore _firestore;
   final FirebaseFunctions _functions;
 
+  static const _premiumOfferingId = 'premium';
+  static const _quizCreditOfferingId = 'quiz_credit';
+  static const _retryCreditOfferingId = 'retry_credit';
+
+  /// Must match the entitlement identifier configured on the RevenueCat
+  /// dashboard's Entitlements tab (the one attached to `monthly`/`sixMonth`/
+  /// `annual` in the [_premiumOfferingId] offering) — used both by
+  /// [_isPremiumFromSdk] here and by the `revenueCatWebhook` Cloud Function.
+  static const _premiumEntitlementId = 'premium';
+
   /// Custom package identifier -> how many quiz-solve credits it grants —
-  /// must be configured with these exact identifiers in the RevenueCat
-  /// dashboard's current offering.
+  /// must be configured with these exact identifiers in the
+  /// [_quizCreditOfferingId] offering.
   static const _quizCreditPackageQuantities = {
-    'quiz_credits_1': 1,
-    'quiz_credits_5': 5,
-    'quiz_credits_10': 10,
+    'quiz_credit_1': 1,
+    'quiz_credit_5': 5,
+    'quiz_credit_10': 10,
   };
 
   /// Same idea as [_quizCreditPackageQuantities], for the one-time "extra
-  /// retry credit" packs offered by the retry paywall (screen 5).
+  /// retry credit" packs offered by the retry paywall (screen 5), in
+  /// [_retryCreditOfferingId].
   static const _retryCreditPackageQuantities = {
-    'retry_credits_1': 1,
-    'retry_credits_5': 5,
-    'retry_credits_10': 10,
+    'retry_credit_1': 1,
+    'retry_credit_5': 5,
+    'retry_credit_10': 10,
   };
 
   String get _uid => _authService.currentUser!.uid;
@@ -67,8 +87,9 @@ class PremiumRepositoryImpl implements PremiumRepository {
     try {
       final snapshot = await FirestorePaths.userDoc(_firestore, _uid).get();
       final data = snapshot.data() ?? const {};
+      final isPremiumFromSdk = await _isPremiumFromSdk();
       return Ok(PremiumStatus(
-        isPremium: data['isPremium'] == true,
+        isPremium: data['isPremium'] == true || isPremiumFromSdk,
         extraRetryCredits: (data['extraRetryCredits'] as num?)?.toInt() ?? 0,
         extraQuizCredits: (data['extraQuizCredits'] as num?)?.toInt() ?? 0,
         dailySolveCount: (data['dailySolveCount'] as num?)?.toInt() ?? 0,
@@ -83,10 +104,22 @@ class PremiumRepositoryImpl implements PremiumRepository {
     }
   }
 
+  /// Best-effort only — a failure here (e.g. RevenueCat not configured,
+  /// no network) just falls back to Firestore's `isPremium` alone, so this
+  /// never turns a working status check into a failed one.
+  Future<bool> _isPremiumFromSdk() async {
+    try {
+      final info = await _purchasesService.getCustomerInfo();
+      return info.entitlements.active.containsKey(_premiumEntitlementId);
+    } catch (_) {
+      return false;
+    }
+  }
+
   @override
   Future<Result<List<PurchasablePlan>>> fetchSubscriptionPlans() async {
     try {
-      final offering = (await _purchasesService.getOfferings()).current;
+      final offering = (await _purchasesService.getOfferings()).getOffering(_premiumOfferingId);
       if (offering == null) return const Ok([]);
       final plans = <PurchasablePlan>[];
       if (offering.monthly != null) plans.add(_toPlan(offering.monthly!, PlanPeriod.monthly));
@@ -101,7 +134,7 @@ class PremiumRepositoryImpl implements PremiumRepository {
   @override
   Future<Result<List<PurchasablePlan>>> fetchRetryCreditPlans() async {
     try {
-      final offering = (await _purchasesService.getOfferings()).current;
+      final offering = (await _purchasesService.getOfferings()).getOffering(_retryCreditOfferingId);
       if (offering == null) return const Ok([]);
       final plans = <PurchasablePlan>[];
       for (final entry in _retryCreditPackageQuantities.entries) {
@@ -117,7 +150,7 @@ class PremiumRepositoryImpl implements PremiumRepository {
   @override
   Future<Result<List<PurchasablePlan>>> fetchQuizCreditPlans() async {
     try {
-      final offering = (await _purchasesService.getOfferings()).current;
+      final offering = (await _purchasesService.getOfferings()).getOffering(_quizCreditOfferingId);
       if (offering == null) return const Ok([]);
       final plans = <PurchasablePlan>[];
       for (final entry in _quizCreditPackageQuantities.entries) {
@@ -133,20 +166,20 @@ class PremiumRepositoryImpl implements PremiumRepository {
   @override
   Future<Result<void>> purchase(PurchasablePlan plan) async {
     try {
-      final offering = (await _purchasesService.getOfferings()).current;
-      final package = offering == null ? null : _findPackage(offering.availablePackages, plan.identifier);
+      // The plan's package can live in any of the three offerings
+      // depending on which paywall it came from, so search across all of
+      // them rather than assuming one "current" offering holds everything.
+      final offerings = await _purchasesService.getOfferings();
+      final package = _findPackageInAnyOffering(offerings, plan.identifier);
       if (package == null) return const Err(NotFoundFailure('plan-not-found'));
 
+      // That's it — granting `isPremium`/the credit fields is entirely the
+      // `revenueCatWebhook` Cloud Function's job now (see the class doc),
+      // triggered by RevenueCat once it independently confirms this
+      // transaction with the store. Writing them here directly would let
+      // any client call `purchase()` semantics without ever completing a
+      // real store transaction.
       await _purchasesService.purchasePackage(package);
-
-      if (plan.period == PlanPeriod.oneTime) {
-        final creditField =
-            _retryCreditPackageQuantities.containsKey(plan.identifier) ? 'extraRetryCredits' : 'extraQuizCredits';
-        await FirestorePaths.userDoc(_firestore, _uid)
-            .set({creditField: FieldValue.increment(plan.quantity)}, SetOptions(merge: true));
-      } else {
-        await FirestorePaths.userDoc(_firestore, _uid).set({'isPremium': true}, SetOptions(merge: true));
-      }
       return const Ok(null);
     } catch (e, st) {
       if (_purchasesService.isUserCancelled(e)) {
@@ -182,6 +215,14 @@ class PremiumRepositoryImpl implements PremiumRepository {
   Package? _findPackage(List<Package> packages, String identifier) {
     for (final package in packages) {
       if (package.identifier == identifier) return package;
+    }
+    return null;
+  }
+
+  Package? _findPackageInAnyOffering(Offerings offerings, String identifier) {
+    for (final offering in offerings.all.values) {
+      final package = _findPackage(offering.availablePackages, identifier);
+      if (package != null) return package;
     }
     return null;
   }

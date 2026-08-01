@@ -189,9 +189,6 @@ class _FakeProfileRepository implements ProfileRepository {
       ));
 
   @override
-  Future<Result<void>> updateName(String name) async => throw UnimplementedError();
-
-  @override
   Future<Result<void>> updateBirthday(DateTime birthday) async => throw UnimplementedError();
 
   @override

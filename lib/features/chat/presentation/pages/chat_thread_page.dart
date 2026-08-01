@@ -8,10 +8,10 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../services/auth_service.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../browse/presentation/pages/candidate_profile_preview_page.dart';
-import '../../domain/entities/chat_message.dart';
 import '../bloc/chat_thread_bloc.dart';
 import '../bloc/chat_thread_event.dart';
 import '../bloc/chat_thread_state.dart';
+import '../bloc/pending_chat_message.dart';
 
 class ChatThreadPage extends StatelessWidget {
   const ChatThreadPage({super.key, required this.attemptId});
@@ -74,9 +74,11 @@ class _ChatThreadViewState extends State<_ChatThreadView> with SingleTickerProvi
 
     return BlocConsumer<ChatThreadBloc, ChatThreadState>(
       listenWhen: (previous, current) =>
-          previous.messages.length != current.messages.length || previous.actionFailure != current.actionFailure,
+          previous.messages.length != current.messages.length ||
+          previous.pendingMessages.length != current.pendingMessages.length ||
+          previous.actionFailure != current.actionFailure,
       listener: (context, state) {
-        if (state.messages.isNotEmpty) _scrollToBottom();
+        if (state.messages.isNotEmpty || state.pendingMessages.isNotEmpty) _scrollToBottom();
         if (state.actionFailure != null) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
@@ -107,7 +109,7 @@ class _ChatThreadViewState extends State<_ChatThreadView> with SingleTickerProvi
                           Column(
                             children: [
                               Expanded(
-                                child: state.messages.isEmpty
+                                child: state.messages.isEmpty && state.pendingMessages.isEmpty
                                     ? Center(
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -122,12 +124,21 @@ class _ChatThreadViewState extends State<_ChatThreadView> with SingleTickerProvi
                                     : ListView.builder(
                                         controller: _scrollController,
                                         padding: const EdgeInsets.all(20),
-                                        itemCount: state.messages.length,
+                                        itemCount: state.messages.length + state.pendingMessages.length,
                                         itemBuilder: (context, index) {
-                                          final message = state.messages[index];
+                                          if (index < state.messages.length) {
+                                            final message = state.messages[index];
+                                            return _MessageBubble(
+                                              text: message.text,
+                                              isMine: message.senderId == currentUid,
+                                            );
+                                          }
+                                          final pending =
+                                              state.pendingMessages[index - state.messages.length];
                                           return _MessageBubble(
-                                            message: message,
-                                            isMine: message.senderId == currentUid,
+                                            text: pending.text,
+                                            isMine: true,
+                                            pendingStatus: pending.status,
                                           );
                                         },
                                       ),
@@ -151,30 +162,59 @@ class _ChatThreadViewState extends State<_ChatThreadView> with SingleTickerProvi
 }
 
 class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({required this.message, required this.isMine});
+  const _MessageBubble({required this.text, required this.isMine, this.pendingStatus});
 
-  final ChatMessage message;
+  final String text;
   final bool isMine;
+
+  /// Non-null only for a message this user just sent that hasn't been
+  /// reconciled with the real `watchMessages` stream yet — `null` means
+  /// it's an ordinary, already-confirmed message (no label shown).
+  final PendingMessageStatus? pendingStatus;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final brand = context.quizmeetColors;
     return Align(
       alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 9),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.75),
-        decoration: BoxDecoration(
-          gradient: isMine ? brand.gradient : null,
-          color: isMine ? null : brand.elevatedSurface,
-          borderRadius: isMine ? AppRadii.chatBubbleOut : AppRadii.chatBubbleIn,
-        ),
-        child: Text(
-          message.text,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: isMine ? brand.onGradient : Theme.of(context).colorScheme.onSurface,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 9),
+        child: Column(
+          crossAxisAlignment: isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.75),
+              decoration: BoxDecoration(
+                gradient: isMine ? brand.gradient : null,
+                color: isMine ? null : brand.elevatedSurface,
+                borderRadius: isMine ? AppRadii.chatBubbleOut : AppRadii.chatBubbleIn,
               ),
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: isMine ? brand.onGradient : Theme.of(context).colorScheme.onSurface,
+                    ),
+              ),
+            ),
+            if (pendingStatus == PendingMessageStatus.sent)
+              Padding(
+                padding: const EdgeInsets.only(top: 3, right: 4),
+                child: Text(
+                  l10n.chatMessageSentLabel,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(color: brand.muted),
+                ),
+              )
+            else if (pendingStatus == PendingMessageStatus.failed)
+              Padding(
+                padding: const EdgeInsets.only(top: 3, right: 4),
+                child: Text(
+                  l10n.chatMessageFailedLabel,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+          ],
         ),
       ),
     );

@@ -3,7 +3,8 @@ import { getAuth } from "firebase-admin/auth";
 import { getDatabase, ServerValue } from "firebase-admin/database";
 import { FieldValue, getFirestore, Timestamp, Transaction } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { defineSecret } from "firebase-functions/params";
+import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 
 initializeApp();
 
@@ -27,6 +28,50 @@ const PENDING_REPLY_EXPIRY_MS = 15 * 24 * 60 * 60 * 1000; // 15 days
 const COOLDOWN_MS = 45 * 24 * 60 * 60 * 1000; // ~1.5 months
 const FREE_DAILY_SOLVE_LIMIT = 5;
 const DAILY_SOLVE_WINDOW_MS = 24 * 60 * 60 * 1000; // rolling 24h, not calendar-day
+
+// --- RevenueCat webhook config (see `revenueCatWebhook` below) ---
+
+const revenueCatWebhookAuthHeader = defineSecret("REVENUECAT_WEBHOOK_AUTH_HEADER");
+
+// Product identifier -> how many credits it grants. Must mirror
+// PremiumRepositoryImpl's `_quizCreditPackageQuantities`/
+// `_retryCreditPackageQuantities` (lib/features/premium/data/repositories/
+// premium_repository_impl.dart) — keep both lists in sync if a pack is
+// added, renamed, or repriced in RevenueCat.
+const QUIZ_CREDIT_QUANTITIES: Record<string, number> = {
+  quiz_credit_1: 1,
+  quiz_credit_5: 5,
+  quiz_credit_10: 10,
+};
+const RETRY_CREDIT_QUANTITIES: Record<string, number> = {
+  retry_credit_1: 1,
+  retry_credit_5: 5,
+  retry_credit_10: 10,
+};
+
+// Must match `PremiumRepositoryImpl._premiumEntitlementId` on the client.
+const PREMIUM_ENTITLEMENT_ID = "premium";
+
+// Event types meaning "this subscriber should now have what they paid
+// for" — covers subscriptions (which carry `entitlement_ids`) and the
+// one-time consumable packs (matched by `product_id` instead, since
+// they're not entitlement-linked). TRANSFER moves an entitlement between
+// app_user_ids and is treated as a grant for the incoming one, same as any
+// other event here.
+const GRANTING_EVENT_TYPES = new Set([
+  "INITIAL_PURCHASE",
+  "RENEWAL",
+  "UNCANCELLATION",
+  "PRODUCT_CHANGE",
+  "TRANSFER",
+  "NON_RENEWING_PURCHASE",
+]);
+
+// Only a real expiration revokes access — CANCELLATION just means
+// auto-renew was turned off; the subscriber keeps access until the period
+// they already paid for actually ends, which RevenueCat signals with its
+// own later EXPIRATION event for the same entitlement.
+const REVOKING_EVENT_TYPES = new Set(["EXPIRATION"]);
 
 interface SubmitAnswer {
   questionId: string;
@@ -541,6 +586,15 @@ interface UseRetryCreditResponse {
  * spends this credit automatically if (and only if) the cap is actually
  * hit. If it isn't, the credit is simply banked for next time, same as any
  * other purchased `extraQuizCredits`.
+ *
+ * When called right after buying a retry-credit pack (screen 5, reached
+ * from screen 3), the client's `purchase()` call has already returned
+ * successfully by the time this runs, but the credit it grants only lands
+ * in Firestore once `revenueCatWebhook` processes RevenueCat's *separate*,
+ * asynchronous webhook delivery — normally near-instant, but not
+ * guaranteed to have arrived yet. [_waitForRetryCredit] tolerates that
+ * short race with a brief poll before giving up, rather than failing a
+ * purchase that, from the user's perspective, just succeeded.
  */
 export const useRetryCredit = onCall<UseRetryCreditRequest, Promise<UseRetryCreditResponse>>(async (request) => {
   const solverId = request.auth?.uid;
@@ -562,6 +616,11 @@ export const useRetryCredit = onCall<UseRetryCreditRequest, Promise<UseRetryCred
     .orderBy("createdAt", "desc")
     .limit(1);
 
+  const hasCredit = await _waitForRetryCredit(solverRef);
+  if (!hasCredit) {
+    throw new HttpsError("failed-precondition", "no-retry-credit");
+  }
+
   await db.runTransaction(async (tx: Transaction) => {
     const [solverSnap, blockedSnap] = await Promise.all([tx.get(solverRef), tx.get(blockedQuery)]);
 
@@ -581,4 +640,110 @@ export const useRetryCredit = onCall<UseRetryCreditRequest, Promise<UseRetryCred
   });
 
   return { attemptVoided: true };
+});
+
+/**
+ * Polls `extraRetryCredits` for up to ~4s (6 attempts, 700ms apart) before
+ * reporting "no credit" — see the doc comment on `useRetryCredit` above for
+ * why: it can legitimately still be zero for a moment right after a
+ * successful purchase, while `revenueCatWebhook`'s async delivery catches
+ * up. The actual spend below still re-checks inside its own transaction
+ * regardless, so this is purely about not rejecting too early.
+ */
+async function _waitForRetryCredit(
+  solverRef: FirebaseFirestore.DocumentReference,
+  attempts = 6,
+  delayMs = 700,
+): Promise<boolean> {
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const snap = await solverRef.get();
+    const credits = (snap.data()?.extraRetryCredits as number | undefined) ?? 0;
+    if (credits > 0) return true;
+    if (attempt < attempts - 1) {
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+  return false;
+}
+
+interface RevenueCatWebhookEvent {
+  id?: string;
+  type?: string;
+  app_user_id?: string;
+  product_id?: string;
+  entitlement_ids?: string[];
+}
+
+/**
+ * Receives RevenueCat's server-to-server webhook — the *only* place
+ * `isPremium`/`extraQuizCredits`/`extraRetryCredits` are ever granted.
+ * `firestore.rules` denies the client write path for those three fields
+ * entirely (see `PremiumRepositoryImpl`'s security-model doc on the client
+ * side), so this function is what actually turns a real, store-confirmed
+ * purchase into premium access or credits.
+ *
+ * **Setup** (not done by this code — dashboard + CLI steps):
+ * 1. Pick a secret string and set it as this function's
+ *    `REVENUECAT_WEBHOOK_AUTH_HEADER` secret:
+ *    `firebase functions:secrets:set REVENUECAT_WEBHOOK_AUTH_HEADER`.
+ * 2. In the RevenueCat dashboard → Project settings → Integrations →
+ *    Webhooks, add this function's deployed URL, and set "Authorization
+ *    header value" to the *exact same* string — RevenueCat sends it
+ *    verbatim in every webhook request's `Authorization` header, which is
+ *    what's checked below before trusting anything in the body.
+ *
+ * Idempotent via `revenueCatEvents/{event.id}`: RevenueCat retries
+ * undelivered webhooks, and the same purchase can also surface across more
+ * than one related event, so every grant happens inside a transaction that
+ * first checks "have I already processed this exact event id".
+ */
+export const revenueCatWebhook = onRequest({ secrets: [revenueCatWebhookAuthHeader] }, async (req, res) => {
+  const expected = revenueCatWebhookAuthHeader.value();
+  const authHeader = req.get("Authorization") ?? "";
+  if (!expected || authHeader !== expected) {
+    res.status(401).send("unauthorized");
+    return;
+  }
+
+  const event = (req.body?.event ?? {}) as RevenueCatWebhookEvent;
+  const eventId = event.id;
+  const uid = event.app_user_id;
+  if (!eventId || !uid) {
+    // The dashboard's "send test event" ping and any malformed payload
+    // land here — 200 so RevenueCat doesn't keep retrying something that
+    // will never resolve into a grant.
+    res.status(200).send("ignored");
+    return;
+  }
+
+  await db.runTransaction(async (tx: Transaction) => {
+    const eventRef = db.collection("revenueCatEvents").doc(eventId);
+    const eventSnap = await tx.get(eventRef);
+    if (eventSnap.exists) return;
+    tx.set(eventRef, {
+      type: event.type ?? null,
+      productId: event.product_id ?? null,
+      appUserId: uid,
+      processedAt: FieldValue.serverTimestamp(),
+    });
+
+    const userRef = db.collection("users").doc(uid);
+    const productId = event.product_id;
+    const entitlementIds = event.entitlement_ids ?? [];
+    const eventType = event.type ?? "";
+
+    if (productId && QUIZ_CREDIT_QUANTITIES[productId] && GRANTING_EVENT_TYPES.has(eventType)) {
+      tx.set(userRef, { extraQuizCredits: FieldValue.increment(QUIZ_CREDIT_QUANTITIES[productId]) }, { merge: true });
+    } else if (productId && RETRY_CREDIT_QUANTITIES[productId] && GRANTING_EVENT_TYPES.has(eventType)) {
+      tx.set(userRef, { extraRetryCredits: FieldValue.increment(RETRY_CREDIT_QUANTITIES[productId]) }, { merge: true });
+    } else if (entitlementIds.includes(PREMIUM_ENTITLEMENT_ID)) {
+      if (GRANTING_EVENT_TYPES.has(eventType)) {
+        tx.set(userRef, { isPremium: true }, { merge: true });
+      } else if (REVOKING_EVENT_TYPES.has(eventType)) {
+        tx.set(userRef, { isPremium: false }, { merge: true });
+      }
+    }
+  });
+
+  res.status(200).send("ok");
 });

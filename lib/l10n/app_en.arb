@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "Quizmeet",
+  "appName": "TriviaMeet",
   "@appName": {
     "description": "Brand name, not translated but kept as a string resource for consistency."
   },
@@ -203,6 +203,8 @@
   "chatIncomingFirstTouchHint": "They solved your quiz and said hi — reply to open the chat.",
   "chatWaitingForReplyHint": "You'll be able to send another message once they reply.",
   "chatMessageHint": "Message...",
+  "chatMessageSentLabel": "Sent",
+  "chatMessageFailedLabel": "Failed to send",
   "myQuizzesTabLabel": "My Quizzes",
   "myQuizzesActiveBadge": "Active",
   "myQuizzesActivateAction": "Activate",
@@ -382,6 +384,7 @@
 
   "profilePremiumSectionTitle": "Premium",
   "profilePremiumActiveLabel": "Premium active",
+  "profilePremiumRowSubtitle": "Ad-free, unlimited play experience",
   "profileQuizCreditsBalance": "{count} quiz credits",
   "@profileQuizCreditsBalance": {
     "placeholders": {"count": {"type": "int"}}

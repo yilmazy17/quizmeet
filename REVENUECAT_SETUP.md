@@ -10,10 +10,12 @@ güncellenmesi gerekir):**
 |---|---|
 | Bundle ID / Package name | `com.softrick.quizmeet` |
 | RevenueCat Entitlement kimliği | `premium` |
-| Abonelik paket tipleri (RevenueCat Offering içinde) | `Monthly`, `Annual` |
-| Tek seferlik "Retry Credit" paketinin **custom identifier**'ı | `retry_credit` (harfi harfine böyle olmalı) |
-| Tek seferlik "Quiz Hakkı" paketlerinin **custom identifier**'ları | `quiz_credits_1`, `quiz_credits_5`, `quiz_credits_10` (harfi harfine böyle olmalı — sayı, o paketin kaç quiz hakkı verdiğini kodda da belirliyor) |
+| Offering'ler (3 ayrı offering, tek "default" değil) | `premium`, `quiz_credit`, `retry_credit` (identifier'lar harfi harfine böyle) |
+| `premium` offering'indeki paket tipleri | `Monthly`, `Six Month`, `Annual` |
+| `quiz_credit` offering'indeki **custom identifier**'lar | `quiz_credit_1`, `quiz_credit_5`, `quiz_credit_10` (tekil "credit", harfi harfine böyle) |
+| `retry_credit` offering'indeki **custom identifier**'lar | `retry_credit_1`, `retry_credit_5`, `retry_credit_10` (tekil "credit", harfi harfine böyle) |
 | API key'in konacağı yer | `env.json` → `REVENUECAT_API_KEY` (tek key, Flutter için iOS+Android ortak) |
+| Webhook doğrulama secret'ı | Cloud Functions secret `REVENUECAT_WEBHOOK_AUTH_HEADER` — bkz. §2.3 |
 
 ---
 
@@ -55,16 +57,19 @@ Submit" durumunda kalabilirler).
    (`com.softrick.quizmeet`) oluştur/aç. Henüz yoksa My Apps → + → New App.
 2. **Monetization → Subscriptions**:
    - Yeni bir **Subscription Group** oluştur (ör. "Premium").
-   - Bu grubun içine iki auto-renewable subscription ekle:
+   - Bu grubun içine üç auto-renewable subscription ekle:
      - `triviameet_premium_monthly` — aylık.
+     - `triviameet_premium_sixmonth` — 6 aylık.
      - `triviameet_premium_annual` — yıllık.
    - Her biri için fiyat, referans adı, en az bir yerelleştirme (TR/EN) ve
      App Store içi açıklama gerekiyor.
-3. **Monetization → In-App Purchases** → dört **Consumable** ürün ekle:
-   - `triviameet_retry_credit` — "Tekrar Deneme Hakkı".
-   - `triviameet_quiz_credits_1` — "1 Quiz Hakkı".
-   - `triviameet_quiz_credits_5` — "5 Quiz Hakkı".
-   - `triviameet_quiz_credits_10` — "10 Quiz Hakkı".
+3. **Monetization → In-App Purchases** → altı **Consumable** ürün ekle:
+   - `triviameet_retry_credit_1` — "1 Tekrar Hakkı".
+   - `triviameet_retry_credit_5` — "5 Tekrar Hakkı".
+   - `triviameet_retry_credit_10` — "10 Tekrar Hakkı".
+   - `triviameet_quiz_credit_1` — "1 Quiz Hakkı".
+   - `triviameet_quiz_credit_5` — "5 Quiz Hakkı".
+   - `triviameet_quiz_credit_10` — "10 Quiz Hakkı".
    (Ürün ID'leri App Store Connect'te istediğin gibi olabilir — RevenueCat
    tarafında bunları 1.5'teki custom identifier'lara sen eşleştireceksin.)
 4. **Users and Access → Sandbox → Testers** altında en az bir sandbox test
@@ -83,41 +88,49 @@ tamamen offline/local test yok).
    (imzalı bir AAB/APK ile) yayınla — bu adım şart, yoksa hiçbir satın alma
    testi çalışmaz.
 3. **Monetize → Products → Subscriptions**:
-   - Yeni bir subscription ürünü oluştur (ör. `premium`), içine iki
-     **base plan** ekle: `monthly` ve `annual`.
+   - Yeni bir subscription ürünü oluştur (ör. `premium`), içine üç
+     **base plan** ekle: `monthly`, `sixmonth` ve `annual`.
 4. **Monetize → Products → In-app products**:
-   - `retry_credit`, `quiz_credits_1`, `quiz_credits_5`, `quiz_credits_10`
-     adlarında dört consumable ürün oluştur (Play'de ürün ID'yi doğrudan
-     bu şekilde girebilirsin, RevenueCat tarafında ekstra eşleme gerekmez).
+   - `retry_credit_1`, `retry_credit_5`, `retry_credit_10`, `quiz_credit_1`,
+     `quiz_credit_5`, `quiz_credit_10` adlarında altı consumable ürün
+     oluştur (Play'de ürün ID'yi doğrudan bu şekilde girebilirsin,
+     RevenueCat tarafında ekstra eşleme gerekmez).
 5. **Setup → License testing** altına test edecek Google hesaplarının
    e-postalarını ekle — bu hesaplar gerçek para çekilmeden satın alma
    yapabilir.
 
-### 1.5 Ürünleri RevenueCat'te birleştir (Entitlement + Offering)
+### 1.5 Ürünleri RevenueCat'te birleştir (Entitlement + 3 Offering)
 
 Kodun okuduğu yapı tam olarak bu — isimler burada birebir eşleşmeli.
+`PremiumRepositoryImpl` bir tane "current" offering yerine üç ayrı,
+isimle aranan offering bekliyor: `premium`, `quiz_credit`, `retry_credit`.
 
 1. RevenueCat panelinde **Products** sekmesi → App Store Connect'teki ve
-   Play Console'daki tüm ürünleri (2 abonelik + 4 consumable, her ürün hem
+   Play Console'daki tüm ürünleri (3 abonelik + 6 consumable, her ürün hem
    iOS hem Android tarafında ayrı product ID'ye sahip olabilir, ya da aynı
    ID'yi iki platformda da kullanabilirsin — RevenueCat ikisini de
    destekler) ekle/içe aktar.
-2. **Entitlements** sekmesinde `premium` adında bir entitlement oluştur, iki
-   abonelik ürününü (aylık + yıllık, her iki platform) buna bağla.
-   `retry_credit`/`quiz_credits_*` ürünlerini **hiçbir entitlement'a
-   bağlama** — bunlar consumable, entitlement'sız kalmaları gerekiyor.
-3. **Offerings** sekmesinde bir Offering oluştur (ör. `default`), **Current**
-   olarak işaretle, içine 6 Package ekle:
-   - Package type **Monthly** → aylık abonelik ürününü bağla.
-   - Package type **Annual** → yıllık abonelik ürününü bağla.
-   - **Custom** package, identifier alanına harfi harfine `retry_credit`
-     yaz → retry-credit consumable ürününü bağla.
-   - **Custom** package, identifier `quiz_credits_1` → 1'lik quiz hakkı
-     ürününü bağla.
-   - **Custom** package, identifier `quiz_credits_5` → 5'lik quiz hakkı
-     ürününü bağla.
-   - **Custom** package, identifier `quiz_credits_10` → 10'luk quiz hakkı
-     ürününü bağla.
+2. **Entitlements** sekmesinde `premium` adında bir entitlement oluştur, üç
+   abonelik ürününü de (aylık + 6 aylık + yıllık, her iki platform) buna
+   bağla. `retry_credit_*`/`quiz_credit_*` ürünlerini **hiçbir
+   entitlement'a bağlama** — bunlar consumable, entitlement'sız kalmaları
+   gerekiyor.
+3. **Offerings** sekmesinde **üç ayrı** Offering oluştur (üçü de aynı anda
+   var olabilir, "Current" olarak sadece birini işaretlemen gerekmiyor —
+   kod her birini kendi identifier'ıyla ayrı ayrı çekiyor):
+   - **`premium`** identifier'lı offering → 3 Package:
+     - Package type **Monthly** → aylık abonelik ürününü bağla.
+     - Package type **Six Month** → 6 aylık abonelik ürününü bağla.
+     - Package type **Annual** → yıllık abonelik ürününü bağla.
+   - **`quiz_credit`** identifier'lı offering → 3 **Custom** Package:
+     - identifier alanına harfi harfine `quiz_credit_1` yaz → 1'lik quiz
+       hakkı ürününü bağla.
+     - `quiz_credit_5` → 5'lik quiz hakkı ürününü bağla.
+     - `quiz_credit_10` → 10'luk quiz hakkı ürününü bağla.
+   - **`retry_credit`** identifier'lı offering → 3 **Custom** Package:
+     - identifier `retry_credit_1` → 1'lik tekrar hakkı ürününü bağla.
+     - `retry_credit_5` → 5'lik tekrar hakkı ürününü bağla.
+     - `retry_credit_10` → 10'luk tekrar hakkı ürününü bağla.
 
 ### 1.6 Cihazda test et
 
@@ -180,22 +193,40 @@ Kodun okuduğu yapı tam olarak bu — isimler burada birebir eşleşmeli.
    (Service Account JSON) oluşturup RevenueCat'e bağla — Android tarafında
    makbuz doğrulama ve gerçek zamanlı abonelik durumu bildirimleri
    (Real-time Developer Notifications) için gerekiyor.
-4. **Önemli — kod tarafındaki güvenlik notu**: şu an `isPremium` ve
-   `extraRetryCredits` alanları satın alma sonrası doğrudan client
-   tarafından Firestore'a yazılıyor (anlık UI geri bildirimi için). Gerçek
-   yayın öncesi mutlaka şunlardan birini kur:
-   - RevenueCat'in resmi **Firebase entegrasyonu** (Integrations →
-     Firebase) — abonelik durumunu otomatik olarak Firestore'a yazar, kod
-     değişikliği gerekmez, sadece dashboard'dan bağlanır. **Önerilen yol
-     bu.**
-   - Ya da kendi webhook Cloud Function'ını yaz (RevenueCat → Integrations
-     → Webhooks) — bu durumda bana haber ver, fonksiyonu ben yazarım.
-   Bu adım atlanırsa, değiştirilmiş bir client kendi hesabına doğrudan
-   `isPremium: true` yazarak premium'u bedavaya alabilir (mevcut
-   `firestore.rules`, `users/{uid}` dokümanını sahibine tam yazma izni
-   veriyor — bu premium'a özgü yeni bir açık değil, projenin başından beri
-   var olan bir güven modeli, ama premium parayla ilgili olduğu için önemi
-   artıyor).
+4. **Güvenlik — webhook kurulumu (kod tarafı zaten yazıldı)**: `isPremium`/
+   `extraQuizCredits`/`extraRetryCredits` artık client tarafından hiç
+   yazılamıyor — `firestore.rules`'ta `users/{uid}` için bu üç alan client
+   yazmalarından tamamen kilitli, tek yazan taraf `functions/src/index.ts`
+   içindeki `revenueCatWebhook` (Admin SDK ile, kurallardan muaf). Bu
+   fonksiyon deploy edilip RevenueCat dashboard'a bağlanmadan gerçek satın
+   almalar hiçbir zaman bu alanları güncellemez, yani bunu atlarsan premium
+   ve krediler prod'da hiç açılmaz. Kurulum adımları:
+   - Fonksiyonu deploy et: `firebase deploy --only functions:revenueCatWebhook`
+     (veya tüm fonksiyonları: `firebase deploy --only functions`).
+   - Rastgele, uzun bir secret string üret (ör. `openssl rand -hex 32`) ve
+     Cloud Functions secret olarak kaydet:
+     `firebase functions:secrets:set REVENUECAT_WEBHOOK_AUTH_HEADER`
+     (komut senden değeri interaktif olarak isteyecek).
+   - Deploy sonrası Firebase Console → Functions'tan `revenueCatWebhook`
+     fonksiyonunun **Trigger URL**'sini kopyala (`https://.../revenueCatWebhook`
+     formatında).
+   - RevenueCat panelinde **Integrations → Webhooks** → "Add webhook":
+     - **Webhook URL**: yukarıda kopyaladığın Trigger URL.
+     - **Authorization header value**: `firebase functions:secrets:set`
+       ile kaydettiğin secret string ile **birebir aynısı** (webhook, bu
+       değeri `Authorization` header'ında gönderiyor; fonksiyon bunu secret
+       değeriyle karşılaştırıp eşleşmiyorsa 401 döndürüyor).
+     - Event türlerini kısıtlamana gerek yok, hepsini gönder — fonksiyon
+       zaten sadece ilgilendiği event tiplerini (`INITIAL_PURCHASE`,
+       `RENEWAL`, `UNCANCELLATION`, `PRODUCT_CHANGE`, `TRANSFER`,
+       `NON_RENEWING_PURCHASE`, `EXPIRATION`) işliyor, gerisini yok sayıyor.
+   - `firestore.rules`'ı da deploy et (bu değişikliği içeriyor):
+     `firebase deploy --only firestore:rules`.
+   - Test için RevenueCat dashboard'ında webhook satırının yanındaki "Send
+     test event" ile bir deneme isteği gönderip 200 döndüğünü doğrula, ya
+     da sandbox'ta gerçek bir satın alma yapıp birkaç saniye içinde
+     `users/{uid}.isPremium`/`extraQuizCredits`/`extraRetryCredits`
+     alanlarının Firestore Console'da güncellendiğini kontrol et.
 5. Yayın sonrası **Charts/Overview**'dan gerçek satın almaları izleyebilir,
    **Customers** sekmesinden tek tek kullanıcı bazında entitlement
    durumunu sorgulayabilirsin.
@@ -206,13 +237,23 @@ Kodun okuduğu yapı tam olarak bu — isimler burada birebir eşleşmeli.
 
 - [ ] RevenueCat projesi (Flutter seçildi, tek proje iOS+Android'i kapsıyor)
 - [ ] `env.json`'a gerçek `REVENUECAT_API_KEY`
-- [ ] App Store Connect: 2 abonelik + 4 consumable ürün, sandbox tester
-- [ ] Play Console: internal testing'e yüklü build, 1 subscription (2 base
-      plan) + 4 consumable ürün, license tester
-- [ ] RevenueCat: `premium` entitlement, `default` offering (Monthly +
-      Annual + `retry_credit` + `quiz_credits_1/5/10` custom package'ları)
+- [ ] App Store Connect: 3 abonelik + 6 consumable ürün, sandbox tester
+- [ ] Play Console: internal testing'e yüklü build, 1 subscription (3 base
+      plan) + 6 consumable ürün, license tester
+- [ ] RevenueCat: `premium` entitlement (3 abonelik ürününe bağlı), 3 ayrı
+      offering — `premium` (Monthly+SixMonth+Annual), `quiz_credit`
+      (`quiz_credit_1/5/10` custom package'ları), `retry_credit`
+      (`retry_credit_1/5/10` custom package'ları)
 - [ ] Cihazda uçtan uca test (4 paywall da denendi, Profil'den de açılabildi)
+- [x] Kod: `isPremium`/`extraQuizCredits`/`extraRetryCredits` client'tan
+      yazılamıyor (`firestore.rules`), sadece `revenueCatWebhook` Cloud
+      Function yazıyor — bkz. §2.3.4
+- [ ] `revenueCatWebhook` deploy edildi (`firebase deploy --only functions`)
+- [ ] `REVENUECAT_WEBHOOK_AUTH_HEADER` secret'ı set edildi
+      (`firebase functions:secrets:set REVENUECAT_WEBHOOK_AUTH_HEADER`)
+- [ ] RevenueCat dashboard → Integrations → Webhooks: URL + Authorization
+      header değeri (yukarıdaki secret ile birebir aynı) girildi, test
+      event 200 döndü
+- [ ] `firestore.rules` deploy edildi (`firebase deploy --only firestore:rules`)
 - [ ] Prod: mağaza listeleme bilgileri tamamlandı, ürünler Active/Review'da
 - [ ] Prod: RevenueCat App Store Connect + Play servis hesabı entegrasyonu
-- [ ] Prod: RevenueCat Firebase entegrasyonu (veya webhook) kuruldu —
-      `isPremium` artık sunucu tarafında otoriter

@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../services/auth_service.dart';
 import '../../domain/repositories/chat_repository.dart';
 import 'chat_thread_event.dart';
 import 'chat_thread_state.dart';
+import 'pending_chat_message.dart';
 
 class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
-  ChatThreadBloc(this._repository) : super(const ChatThreadState()) {
+  ChatThreadBloc(this._repository, this._authService) : super(const ChatThreadState()) {
     on<ChatThreadStarted>(_onStarted);
     on<ChatThreadSendRequested>(_onSendRequested);
     on<ChatThreadDetailReceived>(_onDetailReceived);
@@ -15,6 +17,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
   }
 
   final ChatRepository _repository;
+  final AuthService _authService;
   StreamSubscription<dynamic>? _detailSubscription;
   StreamSubscription<dynamic>? _messagesSubscription;
   String? _attemptId;
@@ -51,7 +54,24 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
   void _onMessagesReceived(ChatThreadMessagesReceived event, Emitter<ChatThreadState> emit) {
     event.result.when(
       ok: (messages) {
-        emit(state.copyWith(messages: messages));
+        // Drop any pending (optimistic) message that this now shows as
+        // having actually arrived — matched on text from this user,
+        // created no earlier than the pending copy (with a little slack
+        // for clock skew) so an old identical message already in history
+        // can't falsely reconcile a brand-new send away before it lands.
+        final myUid = _authService.currentUser?.uid;
+        final remainingPending = state.pendingMessages.where((pending) {
+          final arrived = messages.any(
+            (m) =>
+                m.senderId == myUid &&
+                m.text == pending.text &&
+                (m.createdAt == null ||
+                    m.createdAt!.isAfter(pending.createdAt.subtract(const Duration(seconds: 10)))),
+          );
+          return !arrived;
+        }).toList();
+
+        emit(state.copyWith(messages: messages, pendingMessages: remainingPending));
         // A message can arrive live while this thread is already open — the
         // read receipt from `_onStarted` only covers what existed at open
         // time, so without this, going back to the list right after would
@@ -64,14 +84,42 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
   }
 
   Future<void> _onSendRequested(ChatThreadSendRequested event, Emitter<ChatThreadState> emit) async {
-    emit(state.copyWith(isSending: true, clearActionFailure: true));
+    final pending = PendingChatMessage(
+      localId: DateTime.now().microsecondsSinceEpoch.toString(),
+      text: event.text,
+      createdAt: DateTime.now(),
+      status: PendingMessageStatus.sending,
+    );
+    // Shown immediately, before the network round-trip — the whole point
+    // of the optimistic send.
+    emit(state.copyWith(
+      isSending: true,
+      clearActionFailure: true,
+      pendingMessages: [...state.pendingMessages, pending],
+    ));
+
     final result = await _repository.sendMessage(attemptId: event.attemptId, text: event.text);
     result.when(
       // `detail`/`canSend` update on their own via the live
       // `watchThreadDetail` subscription once the send commits — no manual
-      // re-fetch needed here anymore.
-      ok: (_) => emit(state.copyWith(isSending: false)),
-      err: (failure) => emit(state.copyWith(isSending: false, actionFailure: failure)),
+      // re-fetch needed here anymore. The pending entry itself is dropped
+      // once `watchMessages` echoes it back (see `_onMessagesReceived`);
+      // until then it just gets the "Sent" label.
+      ok: (_) => emit(state.copyWith(
+        isSending: false,
+        pendingMessages: [
+          for (final p in state.pendingMessages)
+            if (p.localId == pending.localId) p.copyWith(status: PendingMessageStatus.sent) else p,
+        ],
+      )),
+      err: (failure) => emit(state.copyWith(
+        isSending: false,
+        actionFailure: failure,
+        pendingMessages: [
+          for (final p in state.pendingMessages)
+            if (p.localId == pending.localId) p.copyWith(status: PendingMessageStatus.failed) else p,
+        ],
+      )),
     );
   }
 

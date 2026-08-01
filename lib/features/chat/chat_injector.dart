@@ -8,5 +8,5 @@ import 'presentation/bloc/chat_thread_bloc.dart';
 Future<void> setupChatInjector() async {
   sl.registerLazySingleton<ChatRepository>(() => ChatRepositoryImpl(authService: sl<AuthService>()));
   sl.registerFactory<ChatListBloc>(() => ChatListBloc(sl<ChatRepository>()));
-  sl.registerFactory<ChatThreadBloc>(() => ChatThreadBloc(sl<ChatRepository>()));
+  sl.registerFactory<ChatThreadBloc>(() => ChatThreadBloc(sl<ChatRepository>(), sl<AuthService>()));
 }
