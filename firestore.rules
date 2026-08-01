@@ -5,21 +5,22 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // `isPremium`/`extraQuizCredits`/`extraRetryCredits` are granted only by
-    // the `revenueCatWebhook` Cloud Function (Admin SDK, bypasses these
-    // rules), driven by a RevenueCat-verified purchase event — never by the
-    // client directly, so a modified app can't self-grant premium or
-    // credits by writing to its own doc. See `functions/src/index.ts` and
-    // `PremiumRepositoryImpl`'s doc comment. No legitimate client write
-    // (onboarding, profile edits, location, quiz/browse prefs) ever touches
-    // these three fields, so denying them costs nothing else.
+    // `isPremium`/`extraQuizCredits`/`extraRetryCredits`/`revenueCatAppUserId`
+    // are written only by the `revenueCatWebhook` Cloud Function (Admin SDK,
+    // bypasses these rules), driven by a RevenueCat-verified purchase event
+    // — never by the client directly, so a modified app can't self-grant
+    // premium or credits, or spoof its own RevenueCat linkage, by writing to
+    // its own doc. See `functions/src/index.ts` and `PremiumRepositoryImpl`'s
+    // doc comment. No legitimate client write (onboarding, profile edits,
+    // location, quiz/browse prefs) ever touches these fields, so denying
+    // them costs nothing else.
     match /users/{uid} {
       allow read: if isSignedIn();
       allow create: if isSignedIn() && request.auth.uid == uid &&
-        !request.resource.data.keys().hasAny(['isPremium', 'extraQuizCredits', 'extraRetryCredits']);
+        !request.resource.data.keys().hasAny(['isPremium', 'extraQuizCredits', 'extraRetryCredits', 'revenueCatAppUserId']);
       allow update: if isSignedIn() && request.auth.uid == uid &&
         !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['isPremium', 'extraQuizCredits', 'extraRetryCredits']);
+          .hasAny(['isPremium', 'extraQuizCredits', 'extraRetryCredits', 'revenueCatAppUserId']);
       allow delete: if isSignedIn() && request.auth.uid == uid;
     }
 

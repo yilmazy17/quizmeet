@@ -736,6 +736,15 @@ export const revenueCatWebhook = onRequest({ secrets: [revenueCatWebhookAuthHead
     const entitlementIds = event.entitlement_ids ?? [];
     const eventType = event.type ?? "";
 
+    // Recorded on every event, independent of the grant/revoke branches
+    // below — lets support/debugging look up "what does RevenueCat think
+    // this user's id is" directly on their doc instead of digging through
+    // `revenueCatEvents`. Expected to equal `uid` itself (see
+    // `PurchasesService.logIn`, which aliases the RevenueCat subscriber to
+    // the Firebase uid on sign-in) — storing it explicitly is mostly a
+    // confirmation that the aliasing actually took effect for this event.
+    tx.set(userRef, { revenueCatAppUserId: uid }, { merge: true });
+
     if (productId && QUIZ_CREDIT_QUANTITIES[productId] && GRANTING_EVENT_TYPES.has(eventType)) {
       tx.set(userRef, { extraQuizCredits: FieldValue.increment(QUIZ_CREDIT_QUANTITIES[productId]) }, { merge: true });
     } else if (productId && RETRY_CREDIT_QUANTITIES[productId] && GRANTING_EVENT_TYPES.has(eventType)) {

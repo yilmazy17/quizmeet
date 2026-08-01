@@ -79,8 +79,10 @@ class _RetryPaywallViewState extends State<_RetryPaywallView> {
   int _selectedIndex = -1;
 
   Future<void> _openRetryCredits(BuildContext context) async {
-    final unlocked =
-        await showPaywallSheet<bool>(context, (_) => RetryCreditsPaywallPage(targetId: widget.targetId));
+    final unlocked = await showPaywallSheet<bool>(
+      context,
+      (_) => RetryCreditsPaywallPage(targetId: widget.targetId),
+    );
     if (unlocked == true && context.mounted) Navigator.of(context).pop(true);
   }
 
@@ -89,105 +91,124 @@ class _RetryPaywallViewState extends State<_RetryPaywallView> {
     final l10n = AppLocalizations.of(context);
     final brand = context.quizmeetColors;
 
-    return SafeArea(
-      child: BlocConsumer<PremiumBloc, PremiumState>(
-        listenWhen: (previous, current) =>
-            (current.isComplete && !previous.isComplete) ||
-            (current.actionFailure != null && current.actionFailure != previous.actionFailure),
-        listener: (context, state) {
-          if (state.isComplete) {
-            Navigator.of(context).pop(true);
-            return;
-          }
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
-        },
-        builder: (context, state) {
-          if (state.isLoading) return const AppLoadingIndicator();
-          final plans = state.subscriptionPlans;
-          final selectedIndex = _selectedIndex == -1
-              ? (plans.isEmpty ? 0 : plans.length - 1)
-              : _selectedIndex.clamp(0, plans.isEmpty ? 0 : plans.length - 1);
+    // Local `Scaffold` (not just `SafeArea`) so `ScaffoldMessenger.of` below
+    // finds one inside this modal bottom sheet's own subtree — otherwise it
+    // bubbles up to the page underneath, whose SnackBar renders behind the
+    // (full-screen) sheet and is never actually seen.
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        child: BlocConsumer<PremiumBloc, PremiumState>(
+          listenWhen: (previous, current) =>
+              (current.isComplete && !previous.isComplete) ||
+              (current.actionFailure != null &&
+                  current.actionFailure != previous.actionFailure),
+          listener: (context, state) {
+            if (state.isComplete) {
+              Navigator.of(context).pop(true);
+              return;
+            }
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
+          },
+          builder: (context, state) {
+            if (state.isLoading) return const AppLoadingIndicator();
+            final plans = state.subscriptionPlans;
+            final selectedIndex = _selectedIndex == -1
+                ? (plans.isEmpty ? 0 : plans.length - 1)
+                : _selectedIndex.clamp(0, plans.isEmpty ? 0 : plans.length - 1);
 
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: IconButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    icon: const Icon(Icons.close),
-                  ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        const PaywallGradientIcon(icon: Icons.replay),
-                        const SizedBox(height: 16),
-                        Text(
-                          l10n.retryPaywallTitle,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.retryPaywallSubtitle(
-                            widget.score,
-                            widget.questionCount,
-                            widget.targetDisplayName,
-                            widget.threshold,
-                          ),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: brand.muted),
-                        ),
-                        const SizedBox(height: 20),
-                        PaywallBenefitRow(text: l10n.premiumBenefitUnlimitedRetries),
-                        PaywallBenefitRow(text: l10n.premiumBenefitUnlimitedSolve),
-                        PaywallBenefitRow(text: l10n.photoPaywallBenefit1),
-                        if (plans.isNotEmpty) ...[
-                          const SizedBox(height: 18),
-                          SubscriptionTierPicker(
-                            plans: plans,
-                            selectedIndex: selectedIndex,
-                            onSelect: (i) => setState(() => _selectedIndex = i),
-                          ),
-                        ],
-                      ],
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).pop(false),
+                      icon: const Icon(Icons.close),
                     ),
                   ),
-                ),
-                if (plans.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  AppPrimaryButton(
-                    label: l10n.subscribeAction,
-                    isLoading: state.isPurchasing,
-                    onPressed: () =>
-                        context.read<PremiumBloc>().add(PremiumPurchaseRequested(plans[selectedIndex])),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          const PaywallGradientIcon(icon: Icons.replay),
+                          const SizedBox(height: 16),
+                          Text(
+                            l10n.retryPaywallTitle,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.retryPaywallSubtitle(
+                              widget.score,
+                              widget.questionCount,
+                              widget.targetDisplayName,
+                              widget.threshold,
+                            ),
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: brand.muted),
+                          ),
+                          const SizedBox(height: 20),
+                          PaywallBenefitRow(
+                            text: l10n.premiumBenefitUnlimitedRetries,
+                          ),
+                          PaywallBenefitRow(
+                            text: l10n.premiumBenefitUnlimitedSolve,
+                          ),
+                          PaywallBenefitRow(text: l10n.photoPaywallBenefit1),
+                          if (plans.isNotEmpty) ...[
+                            const SizedBox(height: 18),
+                            SubscriptionTierPicker(
+                              plans: plans,
+                              selectedIndex: selectedIndex,
+                              onSelect: (i) =>
+                                  setState(() => _selectedIndex = i),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
-                ] else
-                  Text(
-                    l10n.paywallUnavailableMessage,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+                  if (plans.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    AppPrimaryButton(
+                      label: l10n.subscribeAction,
+                      isLoading: state.isPurchasing,
+                      onPressed: () => context.read<PremiumBloc>().add(
+                        PremiumPurchaseRequested(plans[selectedIndex]),
+                      ),
+                    ),
+                  ] else
+                    Text(
+                      l10n.paywallUnavailableMessage,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: brand.muted),
+                    ),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: state.isPurchasing
+                        ? null
+                        : () => _openRetryCredits(context),
+                    child: Text(l10n.retryBuyCreditsPrompt),
                   ),
-                const SizedBox(height: 12),
-                TextButton(
-                  onPressed: state.isPurchasing ? null : () => _openRetryCredits(context),
-                  child: Text(l10n.retryBuyCreditsPrompt),
-                ),
-                const SizedBox(height: 4),
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
-                  child: Text(l10n.notNowAction),
-                ),
-              ],
-            ),
-          );
-        },
+                  const SizedBox(height: 4),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: Text(l10n.notNowAction),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

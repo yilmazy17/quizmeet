@@ -42,98 +42,119 @@ class _QuizCreditsViewState extends State<_QuizCreditsView> {
     final l10n = AppLocalizations.of(context);
     final brand = context.quizmeetColors;
 
-    return SafeArea(
-      child: BlocConsumer<PremiumBloc, PremiumState>(
-        listenWhen: (previous, current) =>
-            (current.isComplete && !previous.isComplete) ||
-            (current.actionFailure != null && current.actionFailure != previous.actionFailure),
-        listener: (context, state) {
-          if (state.isComplete) {
-            Navigator.of(context).pop(true);
-            return;
-          }
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
-        },
-        builder: (context, state) {
-          if (state.isLoading) return const AppLoadingIndicator();
-          final plans = [...state.quizCreditPlans]..sort((a, b) => a.quantity.compareTo(b.quantity));
-          // The middle tier (usually 5) is the "most popular" default —
-          // falls back to the first plan if there's only one or two.
-          final defaultIndex = plans.length >= 3 ? 1 : 0;
-          final selectedIndex = _selectedIndex.clamp(0, plans.isEmpty ? 0 : plans.length - 1);
+    // Local `Scaffold` (not just `SafeArea`) so `ScaffoldMessenger.of` below
+    // finds one inside this modal bottom sheet's own subtree — otherwise it
+    // bubbles up to the page underneath, whose SnackBar renders behind the
+    // (full-screen) sheet and is never actually seen.
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        child: BlocConsumer<PremiumBloc, PremiumState>(
+          listenWhen: (previous, current) =>
+              (current.isComplete && !previous.isComplete) ||
+              (current.actionFailure != null &&
+                  current.actionFailure != previous.actionFailure),
+          listener: (context, state) {
+            if (state.isComplete) {
+              Navigator.of(context).pop(true);
+              return;
+            }
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
+          },
+          builder: (context, state) {
+            if (state.isLoading) return const AppLoadingIndicator();
+            final plans = [...state.quizCreditPlans]
+              ..sort((a, b) => a.quantity.compareTo(b.quantity));
+            // The middle tier (usually 5) is the "most popular" default —
+            // falls back to the first plan if there's only one or two.
+            final defaultIndex = plans.length >= 3 ? 1 : 0;
+            final selectedIndex = _selectedIndex.clamp(
+              0,
+              plans.isEmpty ? 0 : plans.length - 1,
+            );
 
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: IconButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    icon: const Icon(Icons.close),
-                  ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        const PaywallGradientIcon(icon: Icons.bolt),
-                        const SizedBox(height: 16),
-                        Text(
-                          l10n.quizCreditsPaywallTitle,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.quizCreditsPaywallSubtitle,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: brand.muted),
-                        ),
-                        const SizedBox(height: 20),
-                        if (plans.isEmpty)
-                          Text(
-                            l10n.paywallUnavailableMessage,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
-                          )
-                        else
-                          for (var i = 0; i < plans.length; i++) ...[
-                            if (i > 0) const SizedBox(height: 9),
-                            PlanOptionCard(
-                              title: l10n.quizCreditsPlanTitle(plans[i].quantity),
-                              subtitle: i == defaultIndex ? l10n.quizCreditsMostPopular : null,
-                              plan: plans[i],
-                              highlighted: i == selectedIndex,
-                              onTap: () => setState(() => _selectedIndex = i),
-                            ),
-                          ],
-                      ],
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).pop(false),
+                      icon: const Icon(Icons.close),
                     ),
                   ),
-                ),
-                if (plans.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  AppPrimaryButton(
-                    label: l10n.purchaseAction,
-                    isLoading: state.isPurchasing,
-                    onPressed: () =>
-                        context.read<PremiumBloc>().add(PremiumPurchaseRequested(plans[selectedIndex])),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          const PaywallGradientIcon(icon: Icons.bolt),
+                          const SizedBox(height: 16),
+                          Text(
+                            l10n.quizCreditsPaywallTitle,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.quizCreditsPaywallSubtitle,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: brand.muted),
+                          ),
+                          const SizedBox(height: 20),
+                          if (plans.isEmpty)
+                            Text(
+                              l10n.paywallUnavailableMessage,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: brand.muted),
+                            )
+                          else
+                            for (var i = 0; i < plans.length; i++) ...[
+                              if (i > 0) const SizedBox(height: 9),
+                              PlanOptionCard(
+                                title: l10n.quizCreditsPlanTitle(
+                                  plans[i].quantity,
+                                ),
+                                subtitle: i == defaultIndex
+                                    ? l10n.quizCreditsMostPopular
+                                    : null,
+                                plan: plans[i],
+                                highlighted: i == selectedIndex,
+                                onTap: () => setState(() => _selectedIndex = i),
+                              ),
+                            ],
+                        ],
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.quizCreditsOneTimeNote,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
-                  ),
+                  if (plans.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    AppPrimaryButton(
+                      label: l10n.purchaseAction,
+                      isLoading: state.isPurchasing,
+                      onPressed: () => context.read<PremiumBloc>().add(
+                        PremiumPurchaseRequested(plans[selectedIndex]),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.quizCreditsOneTimeNote,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: brand.muted),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          );
-        },
+              ),
+            );
+          },
+        ),
       ),
     );
   }
