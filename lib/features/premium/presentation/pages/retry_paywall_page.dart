@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injector.dart';
+import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
@@ -30,6 +31,7 @@ class RetryPaywallPage extends StatelessWidget {
     super.key,
     required this.targetId,
     required this.targetDisplayName,
+    this.targetMainPhotoUrl,
     required this.score,
     required this.questionCount,
     required this.threshold,
@@ -37,6 +39,7 @@ class RetryPaywallPage extends StatelessWidget {
 
   final String targetId;
   final String targetDisplayName;
+  final String? targetMainPhotoUrl;
   final int score;
   final int questionCount;
   final int threshold;
@@ -48,6 +51,7 @@ class RetryPaywallPage extends StatelessWidget {
       child: _RetryPaywallView(
         targetId: targetId,
         targetDisplayName: targetDisplayName,
+        targetMainPhotoUrl: targetMainPhotoUrl,
         score: score,
         questionCount: questionCount,
         threshold: threshold,
@@ -60,6 +64,7 @@ class _RetryPaywallView extends StatefulWidget {
   const _RetryPaywallView({
     required this.targetId,
     required this.targetDisplayName,
+    this.targetMainPhotoUrl,
     required this.score,
     required this.questionCount,
     required this.threshold,
@@ -67,6 +72,7 @@ class _RetryPaywallView extends StatefulWidget {
 
   final String targetId;
   final String targetDisplayName;
+  final String? targetMainPhotoUrl;
   final int score;
   final int questionCount;
   final int threshold;
@@ -135,7 +141,16 @@ class _RetryPaywallViewState extends State<_RetryPaywallView> {
                     child: SingleChildScrollView(
                       child: Column(
                         children: [
-                          const PaywallGradientIcon(icon: Icons.replay),
+                          widget.targetMainPhotoUrl == null
+                              ? const PaywallGradientIcon(icon: Icons.replay)
+                              : ClipRRect(
+                                  borderRadius: AppRadii.card,
+                                  child: SizedBox(
+                                    width: 160,
+                                    height: 160,
+                                    child: Image.network(widget.targetMainPhotoUrl!, fit: BoxFit.cover),
+                                  ),
+                                ),
                           const SizedBox(height: 16),
                           Text(
                             l10n.retryPaywallTitle,

@@ -199,7 +199,7 @@
   "quizSolveMessageAction": "{name}'a mesaj gönder",
   "quizSolveKeepSolvingAction": "Quiz çözmeye devam et",
   "quizSolvePassedTitle": "Eşleştiniz!",
-  "quizSolveFailedTitle": "Bu sefer olmadı",
+  "quizSolveFailedMessage": "{name}'nin quizinde başarısız oldun. Fakat {remaining} doğru daha yaparsan başarabilirsin. Tekrar denemek ister misin?",
   "quizSolveScoreSummary": "{total} sorudan {score} doğru — eşleşmek için {threshold} gerekiyor",
   "quizSolveAttemptPendingMessage": "Bu kişinin cevap vermesini bekleyen bir denemen zaten var.",
   "quizSolveMaxAttemptsMessage": "Bu kişinin quizi için tüm deneme hakların doldu.",

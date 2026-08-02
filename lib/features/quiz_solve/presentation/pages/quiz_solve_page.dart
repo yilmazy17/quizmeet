@@ -210,15 +210,26 @@ class _ResultView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              result.passed ? Icons.celebration : Icons.sentiment_dissatisfied,
-              size: 48,
-              color: result.passed ? Theme.of(context).colorScheme.primary : brand.muted,
-            ),
+            result.passed || quiz?.targetMainPhotoUrl == null
+                ? Icon(
+                    result.passed ? Icons.celebration : Icons.sentiment_dissatisfied,
+                    size: 48,
+                    color: result.passed ? Theme.of(context).colorScheme.primary : brand.muted,
+                  )
+                : ClipRRect(
+                    borderRadius: AppRadii.card,
+                    child: SizedBox(
+                      width: 160,
+                      height: 160,
+                      child: Image.network(quiz!.targetMainPhotoUrl!, fit: BoxFit.cover),
+                    ),
+                  ),
             const SizedBox(height: 16),
             Text(
-              result.passed ? l10n.quizSolvePassedTitle : l10n.quizSolveFailedTitle,
-              style: Theme.of(context).textTheme.headlineSmall,
+              result.passed
+                  ? l10n.quizSolvePassedTitle
+                  : l10n.quizSolveFailedMessage(targetDisplayName, result.threshold - result.score),
+              style: result.passed ? Theme.of(context).textTheme.headlineSmall : Theme.of(context).textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -265,6 +276,7 @@ class _ResultView extends StatelessWidget {
               _FailedResultActions(
                 targetId: targetId,
                 targetDisplayName: targetDisplayName,
+                targetMainPhotoUrl: quiz?.targetMainPhotoUrl,
                 score: result.score,
                 questionCount: result.questionCount,
                 threshold: result.threshold,
@@ -298,6 +310,7 @@ class _FailedResultActions extends StatefulWidget {
   const _FailedResultActions({
     required this.targetId,
     required this.targetDisplayName,
+    this.targetMainPhotoUrl,
     required this.score,
     required this.questionCount,
     required this.threshold,
@@ -306,6 +319,7 @@ class _FailedResultActions extends StatefulWidget {
 
   final String targetId;
   final String targetDisplayName;
+  final String? targetMainPhotoUrl;
   final int score;
   final int questionCount;
   final int threshold;
@@ -349,6 +363,7 @@ class _FailedResultActionsState extends State<_FailedResultActions> {
         (_) => RetryPaywallPage(
           targetId: widget.targetId,
           targetDisplayName: widget.targetDisplayName,
+          targetMainPhotoUrl: widget.targetMainPhotoUrl,
           score: widget.score,
           questionCount: widget.questionCount,
           threshold: widget.threshold,

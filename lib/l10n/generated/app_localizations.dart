@@ -1226,11 +1226,11 @@ abstract class AppLocalizations {
   /// **'You matched!'**
   String get quizSolvePassedTitle;
 
-  /// No description provided for @quizSolveFailedTitle.
+  /// No description provided for @quizSolveFailedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Not quite this time'**
-  String get quizSolveFailedTitle;
+  /// **'You failed {name}\'s quiz. But {remaining} more correct answers would get you there. Want to try again?'**
+  String quizSolveFailedMessage(String name, int remaining);
 
   /// No description provided for @quizSolveScoreSummary.
   ///

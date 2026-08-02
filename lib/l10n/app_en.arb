@@ -301,7 +301,10 @@
   },
   "quizSolveKeepSolvingAction": "Keep solving quizzes",
   "quizSolvePassedTitle": "You matched!",
-  "quizSolveFailedTitle": "Not quite this time",
+  "quizSolveFailedMessage": "You failed {name}'s quiz. But {remaining} more correct answers would get you there. Want to try again?",
+  "@quizSolveFailedMessage": {
+    "placeholders": {"name": {"type": "String"}, "remaining": {"type": "int"}}
+  },
   "quizSolveScoreSummary": "{score}/{total} correct — {threshold} needed to match",
   "@quizSolveScoreSummary": {
     "placeholders": {"score": {"type": "int"}, "total": {"type": "int"}, "threshold": {"type": "int"}}

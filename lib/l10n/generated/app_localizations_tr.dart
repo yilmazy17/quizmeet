@@ -643,7 +643,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get quizSolvePassedTitle => 'Eşleştiniz!';
 
   @override
-  String get quizSolveFailedTitle => 'Bu sefer olmadı';
+  String quizSolveFailedMessage(String name, int remaining) {
+    return '$name\'nin quizinde başarısız oldun. Fakat $remaining doğru daha yaparsan başarabilirsin. Tekrar denemek ister misin?';
+  }
 
   @override
   String quizSolveScoreSummary(int score, int total, int threshold) {
