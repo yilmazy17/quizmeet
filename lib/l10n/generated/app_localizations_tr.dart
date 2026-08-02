@@ -222,16 +222,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String get relationshipGoalNotSureYet => 'Henüz bilmiyorum';
 
   @override
-  String get smokingDrinkingLabel => 'Sigara / alkol durumu';
+  String get smokingLabel => 'Sigara durumu';
 
   @override
-  String get smokingDrinkingNotUsing => 'Kullanmıyorum';
+  String get smokingNotUsing => 'Kullanmıyorum';
 
   @override
-  String get smokingDrinkingSocial => 'Sosyal içici';
+  String get smokingSocial => 'Sosyal içici';
 
   @override
-  String get smokingDrinkingRegular => 'Düzenli';
+  String get smokingRegular => 'Düzenli';
+
+  @override
+  String get drinkingLabel => 'Alkol durumu';
+
+  @override
+  String get drinkingNotUsing => 'Kullanmıyorum';
+
+  @override
+  String get drinkingSocial => 'Sosyal içici';
+
+  @override
+  String get drinkingRegular => 'Düzenli';
 
   @override
   String get religionLabel => 'Din / inanç';

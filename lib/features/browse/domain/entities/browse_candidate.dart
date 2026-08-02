@@ -38,7 +38,8 @@ class BrowseCandidate extends Equatable {
     this.school,
     this.height,
     this.relationshipGoal,
-    this.smokingDrinking,
+    this.smoking,
+    this.drinking,
     this.religion,
     this.zodiacSign,
   });
@@ -86,7 +87,8 @@ class BrowseCandidate extends Equatable {
   final String? school;
   final int? height;
   final RelationshipGoal? relationshipGoal;
-  final SmokingDrinkingStatus? smokingDrinking;
+  final SmokingStatus? smoking;
+  final DrinkingStatus? drinking;
   final String? religion;
   final ZodiacSign? zodiacSign;
 
@@ -106,7 +108,8 @@ class BrowseCandidate extends Equatable {
         school,
         height,
         relationshipGoal,
-        smokingDrinking,
+        smoking,
+        drinking,
         religion,
         zodiacSign,
       ];

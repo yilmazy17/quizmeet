@@ -313,8 +313,10 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
       if (candidate.height != null) _InfoRow(icon: Icons.height, text: l10n.browseHeightValue(candidate.height!)),
       if (candidate.relationshipGoal != null)
         _InfoRow(icon: Icons.favorite_border, text: relationshipGoalLabel(l10n, candidate.relationshipGoal!)),
-      if (candidate.smokingDrinking != null)
-        _InfoRow(icon: Icons.local_bar_outlined, text: smokingDrinkingLabel(l10n, candidate.smokingDrinking!)),
+      if (candidate.smoking != null)
+        _InfoRow(icon: Icons.local_bar_outlined, text: smokingLabel(l10n, candidate.smoking!)),
+      if (candidate.drinking != null)
+        _InfoRow(icon: Icons.local_bar_outlined, text: drinkingLabel(l10n, candidate.drinking!)),
       if (candidate.religion != null) _InfoRow(icon: Icons.self_improvement_outlined, text: candidate.religion!),
       if (candidate.zodiacSign != null)
         _InfoRow(icon: Icons.star_border, text: zodiacSignLabel(l10n, candidate.zodiacSign!)),

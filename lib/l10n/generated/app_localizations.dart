@@ -494,29 +494,53 @@ abstract class AppLocalizations {
   /// **'Not sure yet'**
   String get relationshipGoalNotSureYet;
 
-  /// No description provided for @smokingDrinkingLabel.
+  /// No description provided for @smokingLabel.
   ///
   /// In en, this message translates to:
-  /// **'Smoking / drinking'**
-  String get smokingDrinkingLabel;
+  /// **'Smoking'**
+  String get smokingLabel;
 
-  /// No description provided for @smokingDrinkingNotUsing.
+  /// No description provided for @smokingNotUsing.
   ///
   /// In en, this message translates to:
   /// **'Don\'t use'**
-  String get smokingDrinkingNotUsing;
+  String get smokingNotUsing;
 
-  /// No description provided for @smokingDrinkingSocial.
+  /// No description provided for @smokingSocial.
   ///
   /// In en, this message translates to:
   /// **'Socially'**
-  String get smokingDrinkingSocial;
+  String get smokingSocial;
 
-  /// No description provided for @smokingDrinkingRegular.
+  /// No description provided for @smokingRegular.
   ///
   /// In en, this message translates to:
   /// **'Regularly'**
-  String get smokingDrinkingRegular;
+  String get smokingRegular;
+
+  /// No description provided for @drinkingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Drinking alcohol '**
+  String get drinkingLabel;
+
+  /// No description provided for @drinkingNotUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t use'**
+  String get drinkingNotUsing;
+
+  /// No description provided for @drinkingSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Socially'**
+  String get drinkingSocial;
+
+  /// No description provided for @drinkingRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regularly'**
+  String get drinkingRegular;
 
   /// No description provided for @religionLabel.
   ///

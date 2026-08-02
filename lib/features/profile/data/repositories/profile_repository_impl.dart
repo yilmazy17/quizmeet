@@ -56,7 +56,8 @@ class ProfileRepositoryImpl implements ProfileRepository {
           school: extendedInfoData['school'] as String? ?? '',
           height: (extendedInfoData['height'] as num?)?.toInt(),
           relationshipGoal: _relationshipGoalFromName(extendedInfoData['relationshipGoal'] as String?),
-          smokingDrinking: _smokingDrinkingFromName(extendedInfoData['smokingDrinking'] as String?),
+          smoking: _smokingFromName(extendedInfoData['smoking'] as String?),
+          drinking: _drinkingFromName(extendedInfoData['drinking'] as String?),          
           religion: extendedInfoData['religion'] as String? ?? '',
           zodiacSign: _zodiacSignFromName(extendedInfoData['zodiacSign'] as String?),
         ),
@@ -83,7 +84,8 @@ class ProfileRepositoryImpl implements ProfileRepository {
           'school': _orNull(info.school),
           'height': info.height,
           'relationshipGoal': info.relationshipGoal?.name,
-          'smokingDrinking': info.smokingDrinking?.name,
+          'smoking': info.smoking?.name,
+          'drinking': info.drinking?.name,
           'religion': _orNull(info.religion),
           'zodiacSign': info.zodiacSign?.name,
         },
@@ -148,7 +150,8 @@ class ProfileRepositoryImpl implements ProfileRepository {
 
   RelationshipGoal? _relationshipGoalFromName(String? name) => _findByName(RelationshipGoal.values, name);
 
-  SmokingDrinkingStatus? _smokingDrinkingFromName(String? name) => _findByName(SmokingDrinkingStatus.values, name);
+  SmokingStatus? _smokingFromName(String? name) => _findByName(SmokingStatus.values, name);
+  DrinkingStatus? _drinkingFromName(String? name) => _findByName(DrinkingStatus.values, name);
 
   ZodiacSign? _zodiacSignFromName(String? name) => _findByName(ZodiacSign.values, name);
 

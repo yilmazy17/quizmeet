@@ -57,7 +57,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       school: event.school,
       height: event.height,
       relationshipGoal: event.relationshipGoal,
-      smokingDrinking: event.smokingDrinking,
+      smoking: event.smoking,
+      drinking: event.drinking,
       religion: event.religion,
       zodiacSign: event.zodiacSign,
     );

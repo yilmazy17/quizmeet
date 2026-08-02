@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart' hide Result;
+import 'package:flutter/material.dart';
 import 'package:purchases_flutter/purchases_flutter.dart' show Offerings, Package;
 
+import '../../../../core/error/error_reporter.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/friendly_error.dart';
 import '../../../../core/utils/result.dart';
@@ -94,7 +96,17 @@ class PremiumRepositoryImpl implements PremiumRepository {
 
   @override
   Stream<PremiumStatus> watchStatus() {
-    return FirestorePaths.userDoc(_firestore, _uid).snapshots().map((snapshot) => _toStatus(snapshot.data()));
+    // Unlike every other repository stream (chat, etc.), this one is
+    // consumed via raw `.listen()` at several call sites rather than a
+    // `Result`-aware `StreamBuilder`, so an error here must never reach
+    // those subscribers — most commonly `permission-denied` for the brief
+    // window between sign-out clearing the session and this widget actually
+    // unmounting. Swallowed (just reported) rather than surfaced: there's no
+    // sensible `PremiumStatus` to emit for a doc that just became
+    // unreadable, and subscribers already tolerate a stale last-known value.
+    return FirestorePaths.userDoc(_firestore, _uid).snapshots().map((snapshot) => _toStatus(snapshot.data())).handleError(
+          (Object e, StackTrace st) => ErrorReporter.capture(e, st, context: 'watch-premium-status'),
+        );
   }
 
   PremiumStatus _toStatus(Map<String, dynamic>? data) {
@@ -130,8 +142,11 @@ class PremiumRepositoryImpl implements PremiumRepository {
       if (offering == null) return const Ok([]);
       final plans = <PurchasablePlan>[];
       for (final entry in _retryCreditPackageQuantities.entries) {
+        
         final package = _findPackage(offering.availablePackages, entry.key);
-        if (package != null) plans.add(_toPlan(package, PlanPeriod.oneTime, quantity: entry.value));
+        
+        if (package != null) {
+          plans.add(_toPlan(package, PlanPeriod.oneTime, quantity: entry.value));}
       }
       return Ok(plans);
     } catch (e, st) {

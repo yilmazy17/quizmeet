@@ -40,7 +40,8 @@ class ProfileExtendedInfoChanged extends ProfileEvent {
     this.school,
     this.height,
     this.relationshipGoal,
-    this.smokingDrinking,
+    this.smoking,
+    this.drinking,
     this.religion,
     this.zodiacSign,
   });
@@ -49,12 +50,13 @@ class ProfileExtendedInfoChanged extends ProfileEvent {
   final String? school;
   final int? height;
   final RelationshipGoal? relationshipGoal;
-  final SmokingDrinkingStatus? smokingDrinking;
+  final SmokingStatus? smoking;
+  final DrinkingStatus? drinking;
   final String? religion;
   final ZodiacSign? zodiacSign;
 
   @override
-  List<Object?> get props => [job, school, height, relationshipGoal, smokingDrinking, religion, zodiacSign];
+  List<Object?> get props => [job, school, height, relationshipGoal, smoking,drinking, religion, zodiacSign];
 }
 
 class ProfilePhotoPicked extends ProfileEvent {

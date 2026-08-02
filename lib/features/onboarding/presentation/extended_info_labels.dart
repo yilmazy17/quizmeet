@@ -11,10 +11,16 @@ String relationshipGoalLabel(AppLocalizations l10n, RelationshipGoal goal) => sw
       RelationshipGoal.notSureYet => l10n.relationshipGoalNotSureYet,
     };
 
-String smokingDrinkingLabel(AppLocalizations l10n, SmokingDrinkingStatus status) => switch (status) {
-      SmokingDrinkingStatus.notUsing => l10n.smokingDrinkingNotUsing,
-      SmokingDrinkingStatus.social => l10n.smokingDrinkingSocial,
-      SmokingDrinkingStatus.regular => l10n.smokingDrinkingRegular,
+String smokingLabel(AppLocalizations l10n, SmokingStatus status) => switch (status) {
+      SmokingStatus.notUsing => l10n.smokingNotUsing,
+      SmokingStatus.social => l10n.smokingSocial,
+      SmokingStatus.regular => l10n.smokingRegular,
+    };
+
+    String drinkingLabel(AppLocalizations l10n, DrinkingStatus status) => switch (status) {
+      DrinkingStatus.notUsing => l10n.drinkingNotUsing,
+      DrinkingStatus.social => l10n.drinkingSocial,
+      DrinkingStatus.regular => l10n.drinkingRegular,
     };
 
 String zodiacSignLabel(AppLocalizations l10n, ZodiacSign sign) => switch (sign) {

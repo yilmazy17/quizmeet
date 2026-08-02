@@ -103,27 +103,52 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
           ],
         ),
         const SizedBox(height: 16),
-        Text(l10n.smokingDrinkingLabel, style: labelStyle),
+        Text(l10n.smokingLabel, style: labelStyle),
         const SizedBox(height: 8),
         Wrap(
           spacing: 7,
           runSpacing: 7,
           children: [
             AppChip(
-              label: l10n.smokingDrinkingNotUsing,
-              selected: draft.smokingDrinking == SmokingDrinkingStatus.notUsing,
+              label: l10n.smokingNotUsing,
+              selected: draft.smoking == SmokingStatus.notUsing,
               onTap: () =>
-                  _emit(const OnboardingExtendedInfoChanged(smokingDrinking: SmokingDrinkingStatus.notUsing)),
+                  _emit(const OnboardingExtendedInfoChanged(smoking: SmokingStatus.notUsing)),
             ),
             AppChip(
-              label: l10n.smokingDrinkingSocial,
-              selected: draft.smokingDrinking == SmokingDrinkingStatus.social,
-              onTap: () => _emit(const OnboardingExtendedInfoChanged(smokingDrinking: SmokingDrinkingStatus.social)),
+              label: l10n.smokingSocial,
+              selected: draft.smoking == SmokingStatus.social,
+              onTap: () => _emit(const OnboardingExtendedInfoChanged(smoking: SmokingStatus.social)),
             ),
             AppChip(
-              label: l10n.smokingDrinkingRegular,
-              selected: draft.smokingDrinking == SmokingDrinkingStatus.regular,
-              onTap: () => _emit(const OnboardingExtendedInfoChanged(smokingDrinking: SmokingDrinkingStatus.regular)),
+              label: l10n.smokingRegular,
+              selected: draft.smoking == SmokingStatus.regular,
+              onTap: () => _emit(const OnboardingExtendedInfoChanged(smoking: SmokingStatus.regular)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(l10n.drinkingLabel, style: labelStyle),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 7,
+          runSpacing: 7,
+          children: [
+            AppChip(
+              label: l10n.drinkingNotUsing,
+              selected: draft.drinking == DrinkingStatus.notUsing,
+              onTap: () =>
+                  _emit(const OnboardingExtendedInfoChanged(drinking: DrinkingStatus.notUsing)),
+            ),
+            AppChip(
+              label: l10n.drinkingSocial,
+              selected: draft.drinking == DrinkingStatus.social,
+              onTap: () => _emit(const OnboardingExtendedInfoChanged(drinking: DrinkingStatus.social)),
+            ),
+            AppChip(
+              label: l10n.drinkingRegular,
+              selected: draft.drinking == DrinkingStatus.regular,
+              onTap: () => _emit(const OnboardingExtendedInfoChanged(drinking: DrinkingStatus.regular)),
             ),
           ],
         ),

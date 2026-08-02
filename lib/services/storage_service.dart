@@ -15,7 +15,7 @@ class StorageService {
     required File file,
   }) async {
     final ref = _storage.ref('users/$uid/photos/$slotIndex.jpg');
-    await ref.putFile(file);
-    return ref.getDownloadURL();
+    await ref.putFile(file,SettableMetadata(contentType: 'image/jpeg'),);
+    return ref. getDownloadURL();
   }
 }

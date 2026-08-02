@@ -221,16 +221,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get relationshipGoalNotSureYet => 'Not sure yet';
 
   @override
-  String get smokingDrinkingLabel => 'Smoking / drinking';
+  String get smokingLabel => 'Smoking';
 
   @override
-  String get smokingDrinkingNotUsing => 'Don\'t use';
+  String get smokingNotUsing => 'Don\'t use';
 
   @override
-  String get smokingDrinkingSocial => 'Socially';
+  String get smokingSocial => 'Socially';
 
   @override
-  String get smokingDrinkingRegular => 'Regularly';
+  String get smokingRegular => 'Regularly';
+
+  @override
+  String get drinkingLabel => 'Drinking alcohol ';
+
+  @override
+  String get drinkingNotUsing => 'Don\'t use';
+
+  @override
+  String get drinkingSocial => 'Socially';
+
+  @override
+  String get drinkingRegular => 'Regularly';
 
   @override
   String get religionLabel => 'Religion / beliefs';

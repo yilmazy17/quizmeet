@@ -39,7 +39,8 @@ BrowseCandidate mapUserDocToBrowseCandidate({
     school: _orNull(extendedInfo['school'] as String?),
     height: (extendedInfo['height'] as num?)?.toInt(),
     relationshipGoal: _enumFromName(RelationshipGoal.values, extendedInfo['relationshipGoal']),
-    smokingDrinking: _enumFromName(SmokingDrinkingStatus.values, extendedInfo['smokingDrinking']),
+    smoking: _enumFromName(SmokingStatus.values, extendedInfo['smoking']),
+    drinking: _enumFromName(DrinkingStatus.values, extendedInfo['drinking']),    
     religion: _orNull(extendedInfo['religion'] as String?),
     zodiacSign: _enumFromName(ZodiacSign.values, extendedInfo['zodiacSign']),
   );

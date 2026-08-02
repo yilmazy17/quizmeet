@@ -11,7 +11,8 @@ class ExtendedInfoDraft extends Equatable {
     this.school = '',
     this.height,
     this.relationshipGoal,
-    this.smokingDrinking,
+    this.smoking,
+    this.drinking,
     this.religion = '',
     this.zodiacSign,
   });
@@ -20,7 +21,8 @@ class ExtendedInfoDraft extends Equatable {
   final String school;
   final int? height;
   final RelationshipGoal? relationshipGoal;
-  final SmokingDrinkingStatus? smokingDrinking;
+  final SmokingStatus? smoking;
+  final DrinkingStatus? drinking;
   final String religion;
   final ZodiacSign? zodiacSign;
 
@@ -29,7 +31,8 @@ class ExtendedInfoDraft extends Equatable {
     String? school,
     int? height,
     RelationshipGoal? relationshipGoal,
-    SmokingDrinkingStatus? smokingDrinking,
+    SmokingStatus? smoking,
+    DrinkingStatus? drinking,
     String? religion,
     ZodiacSign? zodiacSign,
   }) {
@@ -38,14 +41,15 @@ class ExtendedInfoDraft extends Equatable {
       school: school ?? this.school,
       height: height ?? this.height,
       relationshipGoal: relationshipGoal ?? this.relationshipGoal,
-      smokingDrinking: smokingDrinking ?? this.smokingDrinking,
+      smoking: smoking ?? this.smoking,
+      drinking: drinking ?? this.drinking,
       religion: religion ?? this.religion,
       zodiacSign: zodiacSign ?? this.zodiacSign,
     );
   }
 
   @override
-  List<Object?> get props => [job, school, height, relationshipGoal, smokingDrinking, religion, zodiacSign];
+  List<Object?> get props => [job, school, height, relationshipGoal, smoking,drinking, religion, zodiacSign];
 }
 
 class OnboardingDraft extends Equatable {

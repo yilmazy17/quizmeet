@@ -3,7 +3,8 @@
 /// only collects them.
 enum RelationshipGoal { serious, casual, notSureYet }
 
-enum SmokingDrinkingStatus { notUsing, social, regular }
+enum SmokingStatus { notUsing, social, regular }
+enum DrinkingStatus { notUsing, social, regular }
 
 enum ZodiacSign {
   aries,

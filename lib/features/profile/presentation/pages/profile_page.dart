@@ -163,10 +163,16 @@ class _ProfileView extends StatelessWidget {
                     selected: profile.extendedInfo.relationshipGoal,
                   ),
                   const SizedBox(height: 16),
-                  _SectionLabel(l10n.smokingDrinkingLabel),
+                  _SectionLabel(l10n.smokingLabel),
                   const SizedBox(height: 8),
-                  _SmokingDrinkingChips(
-                    selected: profile.extendedInfo.smokingDrinking,
+                  _SmokingChips(
+                    selected: profile.extendedInfo.smoking,
+                  ),
+                  const SizedBox(height: 16),
+                  _SectionLabel(l10n.drinkingLabel),
+                  const SizedBox(height: 8),
+                  _DrinkingChips(
+                    selected: profile.extendedInfo.drinking,
                   ),
                   const SizedBox(height: 16),
                   _SectionLabel(l10n.religionLabel),
@@ -549,9 +555,9 @@ class _RelationshipGoalChips extends StatelessWidget {
   }
 }
 
-class _SmokingDrinkingChips extends StatelessWidget {
-  const _SmokingDrinkingChips({required this.selected});
-  final SmokingDrinkingStatus? selected;
+class _SmokingChips extends StatelessWidget {
+  const _SmokingChips({required this.selected});
+  final SmokingStatus? selected;
 
   @override
   Widget build(BuildContext context) {
@@ -559,12 +565,35 @@ class _SmokingDrinkingChips extends StatelessWidget {
     return Wrap(
       spacing: 7,
       runSpacing: 7,
-      children: SmokingDrinkingStatus.values.map((status) {
+      children: SmokingStatus.values.map((status) {
         return AppChip(
-          label: smokingDrinkingLabel(l10n, status),
+          label: smokingLabel(l10n, status),
           selected: selected == status,
           onTap: () => context.read<ProfileBloc>().add(
-            ProfileExtendedInfoChanged(smokingDrinking: status),
+            ProfileExtendedInfoChanged(smoking: status),
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
+
+class _DrinkingChips extends StatelessWidget {
+  const _DrinkingChips({required this.selected});
+  final DrinkingStatus? selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Wrap(
+      spacing: 7,
+      runSpacing: 7,
+      children: DrinkingStatus.values.map((status) {
+        return AppChip(
+          label: drinkingLabel(l10n, status),
+          selected: selected == status,
+          onTap: () => context.read<ProfileBloc>().add(
+            ProfileExtendedInfoChanged(drinking: status),
           ),
         );
       }).toList(),
