@@ -218,15 +218,19 @@ class _PhotoSlot extends StatelessWidget {
               ),
             if (isUploading)
               ColoredBox(
-                color: Colors.black.withValues(alpha: 0.35),
-                child: const Center(
-                  child: SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
+              color: Colors.black.withValues(alpha: 0.35),
+              child: const Center(
+                child: RepaintBoundary(
+                  child: ExcludeSemantics(
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
+                    ),
                   ),
                 ),
               ),
+            ),
           ],
         ),
       ),

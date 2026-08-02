@@ -159,7 +159,7 @@ class _CategoryCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(10),
-                  onTap: () => context.read<QuizBuilderBloc>().add(QuizBuilderCategoryToggled(category.id)),
+                  onTap: () => context.read<QuizBuilderBloc>().add(QuizBuilderCategoryRemoved(category.id)),
                   child: SizedBox(
                     width: 32,
                     height: 32,

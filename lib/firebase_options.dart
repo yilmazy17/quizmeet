@@ -55,7 +55,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '35793494495',
     projectId: 'quizmeet-prod-21429',
     databaseURL: 'https://quizmeet-prod-21429-default-rtdb.europe-west1.firebasedatabase.app',
-    storageBucket: 'quizmeet-prod-21429',
+    storageBucket: 'quizmeet-prod-21429.firebasestorage.app',
   );
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCK_pQFJcThmHCmwc9Pe_cVhkb0t2Wx4aM',
@@ -63,7 +63,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '35793494495',
     projectId: 'quizmeet-prod-21429',
     databaseURL: 'https://quizmeet-prod-21429-default-rtdb.europe-west1.firebasedatabase.app',
-    storageBucket: 'quizmeet-prod-21429',
+    storageBucket: 'quizmeet-prod-21429.firebasestorage.app',
     iosClientId: '35793494495-t9790jc0kg9od7m70lmjfkpusme9thbe.apps.googleusercontent.com',
     iosBundleId: 'com.softrick.quizmeet',
   );

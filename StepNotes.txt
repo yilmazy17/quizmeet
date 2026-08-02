@@ -1,0 +1,41 @@
+
+
+- Category Slection Step : TriviaMeet kullanıcının kişisel sorularından oluşan bir quiz hazırladığı ve eşleşmek 
+    isteyenlerin doğru cevapları bilmeye çalıştığı bir eşleşme uygulamasıdır. Bu adımda senden 5 
+    adet ilgi alanı seçmeni isteyeceğiz. Bu ilgi alanlarına sorular ekleyeceksin. Senin
+    için Genel ilgi alanını ekledik. Bu ilgi alanında alt ilgi alanları mevcut. Örneğin "Ofsayt Durum / Fiyasko(en : Red Flag)" 
+    alt ilgi alanına "Şu durumda kalsan ne yapardın ?" gibi bir soru ekleyip eşleşeceğin insanın ,
+    o durumda nasıl tepki vereceğini test edebilirsin. Senin için alt ilgi alanı seçmeden de soru ekleyebilirsin
+    Unutma burda sen kendi quizini hazırlıyorsun ve oldukça özgürsün. Şimdi ilgi alanlarını seç bakalım.
+
+- CategoryListStep : Burada seçtiğin kategorileri görüyorsun burda her kategoriye en az bir soru eklemen gerekiyor 
+    istiyorsan daha fazla da ekleyebilirsin. İstedğin miktarda soruyla quiz hazırlamak sana kalmış.
+
+- AddQuestionPage : Burda bir soru ve ona bağlı 3 şık görüyorsun senin için örnek bir soru ekledik. istersen 
+    değiştirmekte özgürsün. Sorunu ve caplarını hazırladıktan sonra senin içi doğru olan şıkkın solundaki
+    seçeneğe tıklayarak doğru cevabı belirtmeyi unutma. Sonrasında "Kaydet" diyerek diğer kategorilere geçebilir
+    veya bu kategoriye soru eklemeye devam edebilirsin. 
+
+- ThresholdReviewStep : Burada seninle eşlebilecek kişilerin quizinden kaç doğru yapması gerektiğini belirteceksin
+    Şu an ekranda gördüğün senin için önerilen doğru cevap eşiği. Fakat sen istersen ben mükemmel uyum arıyorum
+    hepsini doğru yapsın da diyebilirsin. "Quizini yayınla" butonuna tıklayarak. Çevrendeki insanların quizlerei görebilir
+    ve onlaru çözmeye başlayabilirsin. Unutma TriviaMeet'in amacı senin için en doğru ilişkiyi sağlamaktır. 
+
+
+
+Gemini
+
+
+- Category Slection Step : Kendi Quiz'ini Oluştur! 🎯
+    TriviaMeet'te kontrol sende! Seninle eşleşmek isteyenlerin yanıtlayacağı 5 ilgi alanını seçerek başla.
+    Biz senin için "Genel" kategorisini ekledik. Burada "Sevgilin telefonunun şifresini istedi, ne yaparsın?" gibi tamamen sana özel durum soruları sorabilir, eşleşeceğin kişinin senin sınırlarına veya Red Flag'lerine nasıl tepki vereceğini ölçebilirsin. Unutma, buradaki sorular tamamen senin tarzını yansıtıyor ve özgürsün.
+    Şimdi ilgi alanlarını seç bakalım!
+
+- CategoryListStep : Seçtiğin kategorileri burada görebilirsin. Eşleşmeye başlayabilmek için her kategoriye en az 1 soru eklemen gerekiyor. 
+    Dilersen daha fazla soru ekleyerek testini daha eğlenceli hale getirebilirsin!
+
+- AddQuestionPage : Senin için örnek bir soru hazırladık, dilersen değiştirebilirsin. Sorunu ve 3 seçeneğini yazdıktan sonra, doğru olan şıkkın solundaki kutucuğu işaretlemeyi unutma.
+    Hazır olduğunda "Kaydet" diyerek diğer kategorilere geçebilirsin veya bu kategoriye yeni bir soru ekleyebilirsin. 
+
+- ThresholdReviewStep : Eşleşeceğin kişilerin testinden en az kaç doğru yapması gerektiğini buradan seçebilirsin. İster önerilen eşiği kullan, ister "Mükemmel uyumu arıyorum, hepsi doğru olmalı!" de.
+    "Quizini Yayınla" butonuna basarak aramıza katılabilir, çevrendeki insanların testlerini çözmeye başlayabilirsin!

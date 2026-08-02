@@ -1,3 +1,4 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/repositories/profile_repository.dart';
@@ -16,7 +17,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<ProfileBirthdayChanged>(_onBirthdayChanged);
     on<ProfileGenderChanged>(_onGenderChanged);
     on<ProfileExtendedInfoChanged>(_onExtendedInfoChanged);
-    on<ProfilePhotoPicked>(_onPhotoPicked);
+    on<ProfilePhotoPicked>(_onPhotoPicked,transformer: sequential());
     on<ProfilePhotoRemoved>(_onPhotoRemoved);
     on<ProfileSignOutRequested>(_onSignOutRequested);
     on<ProfileDeleteAccountRequested>(_onDeleteAccountRequested);

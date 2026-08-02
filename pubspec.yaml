@@ -55,6 +55,8 @@ dependencies:
 
   # Local device settings (theme/language override)
   shared_preferences: ^2.3.3
+  flutter_image_compress: ^2.5.1
+  bloc_concurrency: ^0.3.0
 
 dev_dependencies:
   flutter_test:

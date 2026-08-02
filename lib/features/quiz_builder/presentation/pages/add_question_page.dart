@@ -169,33 +169,13 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
                   if (state.isLoadingSeedSuggestions) const AppLoadingIndicator(),
                   TextField(
                     controller: _questionController,
-                    maxLines: 3,
+                    maxLines: null,
                     minLines: 1,
                     style: Theme.of(context).textTheme.titleMedium,
                     decoration: InputDecoration(hintText: l10n.questionTextLabel),
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: 6),
-                  // if (state.seedSuggestions.isNotEmpty)
-                  //   Align(
-                  //     alignment: Alignment.centerLeft,
-                  //     child: TextButton(
-                  //       onPressed: () => setState(() => _suggestAnother(state.seedSuggestions)),
-                  //       child: Text(
-                  //         l10n.suggestAnotherQuestion,
-                  //         style: TextStyle(color: Theme.of(context).colorScheme.secondary),
-                  //       ),
-                  //     ),
-                  //   )
-                  // else if (!state.isLoadingSeedSuggestions)
-                  //   Padding(
-                  //     padding: const EdgeInsets.symmetric(vertical: 6),
-                  //     child: Text(
-                  //       l10n.writeYourOwnQuestionHint,
-                  //       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
-                  //     ),
-                  //   ),
-                  // const SizedBox(height: 10),
                   Expanded(
                     child: ListView.separated(
                       itemCount: _optionControllers.length,
@@ -288,6 +268,7 @@ class _OptionEditor extends StatelessWidget {
           Expanded(
             child: TextField(
               controller: controller,
+              maxLines: null,
               decoration: const InputDecoration(border: InputBorder.none, isDense: true),
               onChanged: (_) => onChanged(),
             ),

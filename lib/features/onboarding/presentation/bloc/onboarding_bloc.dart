@@ -1,3 +1,4 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/repositories/onboarding_repository.dart';
@@ -8,7 +9,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
   OnboardingBloc(this._repository) : super(const OnboardingState()) {
     on<OnboardingBasicInfoChanged>(_onBasicInfoChanged);
     on<OnboardingPreferencesChanged>(_onPreferencesChanged);
-    on<OnboardingPhotoPicked>(_onPhotoPicked);
+    on<OnboardingPhotoPicked>(_onPhotoPicked,transformer: sequential());
     on<OnboardingPhotoCleared>(_onPhotoCleared);
     on<OnboardingPhotosReordered>(_onPhotosReordered);
     on<OnboardingExtendedInfoChanged>(_onExtendedInfoChanged);

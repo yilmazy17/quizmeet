@@ -28,6 +28,15 @@ class QuizBuilderCategoryToggled extends QuizBuilderEvent {
   List<Object?> get props => [categoryId];
 }
 
+
+class QuizBuilderCategoryRemoved extends QuizBuilderEvent {
+  const QuizBuilderCategoryRemoved(this.categoryId);
+  final String categoryId;
+  
+  @override
+  List<Object?> get props => [categoryId];
+}
+
 class QuizBuilderCategoryFocused extends QuizBuilderEvent {
   const QuizBuilderCategoryFocused(this.categoryId);
   final String categoryId;
@@ -43,6 +52,14 @@ class QuizBuilderSubcategoryChosen extends QuizBuilderEvent {
 
   @override
   List<Object?> get props => [categoryId, subcategoryId];
+}
+
+class QuizBuilderSubcategoryRemoved extends QuizBuilderEvent {
+  const QuizBuilderSubcategoryRemoved({required this.categoryId});
+  final String categoryId;  
+
+  @override
+  List<Object?> get props => [categoryId];
 }
 
 class QuizBuilderStepNextRequested extends QuizBuilderEvent {

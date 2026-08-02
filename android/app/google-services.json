@@ -32,10 +32,10 @@
               "client_type": 3
             },
             {
-              "client_id": "35793494495-bdn79sfkdc7b042k3408fs1i7gvt75d0.apps.googleusercontent.com",
+              "client_id": "35793494495-t9790jc0kg9od7m70lmjfkpusme9thbe.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.example.quizmeet"
+                "bundle_id": "com.softrick.quizmeet"
               }
             }
           ]
