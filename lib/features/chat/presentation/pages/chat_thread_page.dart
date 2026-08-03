@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -82,12 +84,30 @@ class _ChatThreadViewState extends State<_ChatThreadView>
       sourceScreen: ReportSource.chat,
       reportTypes: ReportType.values,
       chatId: widget.attemptId,
+      afterSubmit: () => _requestUnmatch(context),
     );
     if (submitted == true && context.mounted) {
-      context.read<ChatThreadBloc>().add(
-        ChatThreadUnmatchRequested(widget.attemptId),
-      );
+      _openChatList(context);
     }
+  }
+
+  Future<bool> _requestUnmatch(BuildContext context) async {
+    final completion = Completer<bool>();
+    context.read<ChatThreadBloc>().add(
+      ChatThreadUnmatchRequested(widget.attemptId, completion: completion),
+    );
+    return completion.future;
+  }
+
+  void _openChatList(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    router.go(AppRoutePaths.homeChat);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.chatUnmatchSuccessMessage)));
   }
 
   Future<void> _confirmUnmatch(BuildContext context) async {
@@ -113,9 +133,8 @@ class _ChatThreadViewState extends State<_ChatThreadView>
       ),
     );
     if (confirmed == true && context.mounted) {
-      context.read<ChatThreadBloc>().add(
-        ChatThreadUnmatchRequested(widget.attemptId),
-      );
+      final succeeded = await _requestUnmatch(context);
+      if (succeeded && context.mounted) _openChatList(context);
     }
   }
 
@@ -128,8 +147,7 @@ class _ChatThreadViewState extends State<_ChatThreadView>
       listenWhen: (previous, current) =>
           previous.messages.length != current.messages.length ||
           previous.pendingMessages.length != current.pendingMessages.length ||
-          previous.actionFailure != current.actionFailure ||
-          previous.isUnmatched != current.isUnmatched,
+          previous.actionFailure != current.actionFailure,
       listener: (context, state) {
         if (state.messages.isNotEmpty || state.pendingMessages.isNotEmpty) {
           _scrollToBottom();
@@ -138,15 +156,6 @@ class _ChatThreadViewState extends State<_ChatThreadView>
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
-        }
-        if (state.isUnmatched) {
-          final messenger = ScaffoldMessenger.of(context);
-          context.go(AppRoutePaths.homeChat);
-          messenger
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(content: Text(l10n.chatUnmatchSuccessMessage)),
-            );
         }
       },
       builder: (context, state) {

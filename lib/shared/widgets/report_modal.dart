@@ -13,12 +13,14 @@ class ReportModal extends StatefulWidget {
     required this.sourceScreen,
     required this.reportTypes,
     this.chatId,
+    this.afterSubmit,
   });
 
   final String targetUserId;
   final ReportSource sourceScreen;
   final List<ReportType> reportTypes;
   final String? chatId;
+  final Future<bool> Function()? afterSubmit;
 
   static Future<bool?> show(
     BuildContext context, {
@@ -26,13 +28,16 @@ class ReportModal extends StatefulWidget {
     required ReportSource sourceScreen,
     required List<ReportType> reportTypes,
     String? chatId,
+    Future<bool> Function()? afterSubmit,
   }) => showDialog<bool>(
     context: context,
+    barrierDismissible: false,
     builder: (_) => ReportModal(
       targetUserId: targetUserId,
       sourceScreen: sourceScreen,
       reportTypes: reportTypes,
       chatId: chatId,
+      afterSubmit: afterSubmit,
     ),
   );
 
@@ -45,6 +50,7 @@ class _ReportModalState extends State<ReportModal> {
   ReportType? _selectedType;
   bool _isSubmitting = false;
   bool _hasError = false;
+  bool _reportSubmitted = false;
 
   @override
   void dispose() {
@@ -67,88 +73,108 @@ class _ReportModalState extends State<ReportModal> {
       _isSubmitting = true;
       _hasError = false;
     });
-    final result = await sl<ModerationRepository>().createReport(
-      reportedUserId: widget.targetUserId,
-      type: type,
-      reason: reason,
-      sourceScreen: widget.sourceScreen,
-      chatId: widget.chatId,
-    );
-    if (!mounted) return;
-    result.when(
-      ok: (_) => Navigator.of(context).pop(true),
-      err: (_) => setState(() {
+    if (!_reportSubmitted) {
+      final result = await sl<ModerationRepository>().createReport(
+        reportedUserId: widget.targetUserId,
+        type: type,
+        reason: reason,
+        sourceScreen: widget.sourceScreen,
+        chatId: widget.chatId,
+      );
+      if (!mounted) return;
+      final succeeded = result.when(ok: (_) => true, err: (_) => false);
+      if (!succeeded) {
+        setState(() {
+          _isSubmitting = false;
+          _hasError = true;
+        });
+        return;
+      }
+      _reportSubmitted = true;
+    }
+
+    final afterSubmit = widget.afterSubmit;
+    if (afterSubmit != null && !await afterSubmit()) {
+      if (!mounted) return;
+      setState(() {
         _isSubmitting = false;
         _hasError = true;
-      }),
-    );
+      });
+      return;
+    }
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.reportModalTitle),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DropdownButtonFormField<ReportType>(
-              initialValue: _selectedType,
-              decoration: InputDecoration(labelText: l10n.reportReasonLabel),
-              items: [
-                for (final type in widget.reportTypes)
-                  DropdownMenuItem(
-                    value: type,
-                    child: Text(_labelForReportType(l10n, type)),
-                  ),
-              ],
-              onChanged: _isSubmitting
-                  ? null
-                  : (value) => setState(() {
-                      _selectedType = value;
-                      _hasError = false;
-                    }),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _explanationController,
-              enabled: !_isSubmitting,
-              minLines: 3,
-              maxLines: 6,
-              maxLength: 2000,
-              decoration: InputDecoration(
-                labelText: l10n.reportExplanationLabel,
-                alignLabelWithHint: true,
+    return PopScope(
+      canPop: !_isSubmitting,
+      child: AlertDialog(
+        title: Text(l10n.reportModalTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<ReportType>(
+                initialValue: _selectedType,
+                decoration: InputDecoration(labelText: l10n.reportReasonLabel),
+                items: [
+                  for (final type in widget.reportTypes)
+                    DropdownMenuItem(
+                      value: type,
+                      child: Text(_labelForReportType(l10n, type)),
+                    ),
+                ],
+                onChanged: _isSubmitting
+                    ? null
+                    : (value) => setState(() {
+                        _selectedType = value;
+                        _hasError = false;
+                      }),
               ),
-            ),
-            if (_hasError)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  l10n.genericErrorTitle,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _explanationController,
+                enabled: !_isSubmitting,
+                minLines: 3,
+                maxLines: 6,
+                maxLength: 2000,
+                decoration: InputDecoration(
+                  labelText: l10n.reportExplanationLabel,
+                  alignLabelWithHint: true,
                 ),
               ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _isSubmitting
-              ? null
-              : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancelAction),
-        ),
-        SizedBox(
-          width: 130,
-          child: AppPrimaryButton(
-            label: l10n.reportSubmitAction,
-            isLoading: _isSubmitting,
-            onPressed: _isSubmitting ? null : _submit,
+              if (_hasError)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    l10n.genericErrorTitle,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
-      ],
+        actions: [
+          TextButton(
+            onPressed: _isSubmitting
+                ? null
+                : () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancelAction),
+          ),
+          SizedBox(
+            width: 130,
+            child: AppPrimaryButton(
+              label: l10n.reportSubmitAction,
+              isLoading: _isSubmitting,
+              onPressed: _isSubmitting ? null : _submit,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

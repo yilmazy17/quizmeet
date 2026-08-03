@@ -163,11 +163,24 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     Emitter<ChatThreadState> emit,
   ) async {
     emit(state.copyWith(isUnmatching: true, clearActionFailure: true));
+    // The backend revokes RTDB access as part of unmatching. Stop listening
+    // before that happens so the expected access revocation does not race
+    // the successful callable response as a permission-denied stream error.
+    await _messagesSubscription?.cancel();
+    _messagesSubscription = null;
     final result = await _repository.unmatch(event.attemptId);
     result.when(
-      ok: (_) => emit(state.copyWith(isUnmatching: false, isUnmatched: true)),
-      err: (failure) =>
-          emit(state.copyWith(isUnmatching: false, actionFailure: failure)),
+      ok: (_) {
+        emit(state.copyWith(isUnmatching: false, isUnmatched: true));
+        if (!event.completion.isCompleted) event.completion.complete(true);
+      },
+      err: (failure) {
+        emit(state.copyWith(isUnmatching: false, actionFailure: failure));
+        if (!event.completion.isCompleted) event.completion.complete(false);
+        // The match is still active, so restore the listener that was
+        // paused optimistically above.
+        add(ChatThreadStarted(event.attemptId));
+      },
     );
   }
 

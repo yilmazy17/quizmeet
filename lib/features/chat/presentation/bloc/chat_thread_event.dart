@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/result.dart';
@@ -31,9 +33,10 @@ class ChatThreadSendRequested extends ChatThreadEvent {
 }
 
 class ChatThreadUnmatchRequested extends ChatThreadEvent {
-  const ChatThreadUnmatchRequested(this.attemptId);
+  const ChatThreadUnmatchRequested(this.attemptId, {required this.completion});
 
   final String attemptId;
+  final Completer<bool> completion;
 
   @override
   List<Object?> get props => [attemptId];
