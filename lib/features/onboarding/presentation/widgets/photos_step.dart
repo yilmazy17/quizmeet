@@ -23,9 +23,14 @@ class PhotosStep extends StatelessWidget {
     final isFilled = (photoUrls[slotIndex] ?? '').isNotEmpty;
 
     if (isFilled) {
-      final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+      );
       if (picked == null || !context.mounted) return;
-      bloc.add(OnboardingPhotoPicked(slotIndex: slotIndex, file: File(picked.path)));
+      bloc.add(
+        OnboardingPhotoPicked(slotIndex: slotIndex, file: File(picked.path)),
+      );
       return;
     }
 
@@ -35,16 +40,30 @@ class PhotosStep extends StatelessWidget {
     ];
     if (emptySlots.isEmpty) return;
 
-    final picked = await ImagePicker().pickMultiImage(imageQuality: 85, limit: emptySlots.length);
+    final picked = await ImagePicker().pickMultiImage(
+      imageQuality: 85,
+      limit: emptySlots.length,
+    );
     if (picked.isEmpty || !context.mounted) return;
 
     for (var i = 0; i < picked.length && i < emptySlots.length; i++) {
-      bloc.add(OnboardingPhotoPicked(slotIndex: emptySlots[i], file: File(picked[i].path)));
+      bloc.add(
+        OnboardingPhotoPicked(
+          slotIndex: emptySlots[i],
+          file: File(picked[i].path),
+        ),
+      );
     }
   }
 
-  void _reorder(BuildContext context, {required int fromIndex, required int toIndex}) {
-    context.read<OnboardingBloc>().add(OnboardingPhotosReordered(fromIndex: fromIndex, toIndex: toIndex));
+  void _reorder(
+    BuildContext context, {
+    required int fromIndex,
+    required int toIndex,
+  }) {
+    context.read<OnboardingBloc>().add(
+      OnboardingPhotosReordered(fromIndex: fromIndex, toIndex: toIndex),
+    );
   }
 
   @override
@@ -58,7 +77,12 @@ class PhotosStep extends StatelessWidget {
               flex: 2,
               child: AspectRatio(
                 aspectRatio: 1,
-                child: _ReorderablePhotoSlot(index: 0, isMain: true, onTap: _pick, onReorder: _reorder),
+                child: _ReorderablePhotoSlot(
+                  index: 0,
+                  isMain: true,
+                  onTap: _pick,
+                  onReorder: _reorder,
+                ),
               ),
             ),
             const SizedBox(width: 7),
@@ -67,12 +91,20 @@ class PhotosStep extends StatelessWidget {
                 children: [
                   AspectRatio(
                     aspectRatio: 1,
-                    child: _ReorderablePhotoSlot(index: 1, onTap: _pick, onReorder: _reorder),
+                    child: _ReorderablePhotoSlot(
+                      index: 1,
+                      onTap: _pick,
+                      onReorder: _reorder,
+                    ),
                   ),
                   const SizedBox(height: 7),
                   AspectRatio(
                     aspectRatio: 1,
-                    child: _ReorderablePhotoSlot(index: 2, onTap: _pick, onReorder: _reorder),
+                    child: _ReorderablePhotoSlot(
+                      index: 2,
+                      onTap: _pick,
+                      onReorder: _reorder,
+                    ),
                   ),
                 ],
               ),
@@ -85,14 +117,22 @@ class PhotosStep extends StatelessWidget {
             Expanded(
               child: AspectRatio(
                 aspectRatio: 1,
-                child: _ReorderablePhotoSlot(index: 3, onTap: _pick, onReorder: _reorder),
+                child: _ReorderablePhotoSlot(
+                  index: 3,
+                  onTap: _pick,
+                  onReorder: _reorder,
+                ),
               ),
             ),
             const SizedBox(width: 7),
             Expanded(
               child: AspectRatio(
                 aspectRatio: 1,
-                child: _ReorderablePhotoSlot(index: 4, onTap: _pick, onReorder: _reorder),
+                child: _ReorderablePhotoSlot(
+                  index: 4,
+                  onTap: _pick,
+                  onReorder: _reorder,
+                ),
               ),
             ),
             const SizedBox(width: 7),
@@ -117,7 +157,12 @@ class _ReorderablePhotoSlot extends StatelessWidget {
   final int index;
   final bool isMain;
   final void Function(BuildContext context, int slotIndex) onTap;
-  final void Function(BuildContext context, {required int fromIndex, required int toIndex}) onReorder;
+  final void Function(
+    BuildContext context, {
+    required int fromIndex,
+    required int toIndex,
+  })
+  onReorder;
 
   @override
   Widget build(BuildContext context) {
@@ -136,13 +181,17 @@ class _ReorderablePhotoSlot extends StatelessWidget {
 
     return DragTarget<int>(
       onWillAcceptWithDetails: (details) => details.data != index,
-      onAcceptWithDetails: (details) => onReorder(context, fromIndex: details.data, toIndex: index),
+      onAcceptWithDetails: (details) =>
+          onReorder(context, fromIndex: details.data, toIndex: index),
       builder: (context, candidateData, rejectedData) {
         final child = candidateData.isEmpty
             ? slot
             : DecoratedBox(
                 decoration: BoxDecoration(
-                  border: Border.all(color: Theme.of(context).colorScheme.primary, width: 2),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 2,
+                  ),
                   borderRadius: AppRadii.input,
                 ),
                 child: slot,
@@ -152,7 +201,11 @@ class _ReorderablePhotoSlot extends StatelessWidget {
           data: index,
           feedback: Opacity(
             opacity: 0.85,
-            child: SizedBox(width: 100, height: 100, child: Material(color: brand.elevatedSurface, child: slot)),
+            child: SizedBox(
+              width: 100,
+              height: 100,
+              child: Material(color: brand.elevatedSurface, child: slot),
+            ),
           ),
           childWhenDragging: Opacity(opacity: 0.3, child: slot),
           child: child,
@@ -197,7 +250,11 @@ class _PhotoSlot extends StatelessWidget {
             else
               DecoratedBox(
                 decoration: BoxDecoration(
-                  border: Border.all(color: brand.border, width: 1.5, style: BorderStyle.solid),
+                  border: Border.all(
+                    color: brand.border,
+                    width: 1.5,
+                    style: BorderStyle.solid,
+                  ),
                   borderRadius: AppRadii.input,
                 ),
                 child: Icon(Icons.add, color: brand.muted),
@@ -210,27 +267,53 @@ class _PhotoSlot extends StatelessWidget {
                 child: Text(
                   l10n.mainPhotoLabel,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelSmall
-                      ?.copyWith(color: brand.onGradient, fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: brand.onGradient,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            if (isUploading)
-              ColoredBox(
-              color: Colors.black.withValues(alpha: 0.35),
-              child: const Center(
-                child: RepaintBoundary(
-                  child: ExcludeSemantics(
-                    child: SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
+            if (filled && !isUploading)
+              Positioned(
+                top: 4,
+                right: 4,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => context.read<OnboardingBloc>().add(
+                    OnboardingPhotoCleared(index),
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.55),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      size: 14,
+                      color: Colors.white,
                     ),
                   ),
                 ),
               ),
-            ),
+            if (isUploading)
+              ColoredBox(
+                color: Colors.black.withValues(alpha: 0.35),
+                child: const Center(
+                  child: RepaintBoundary(
+                    child: ExcludeSemantics(
+                      child: SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
