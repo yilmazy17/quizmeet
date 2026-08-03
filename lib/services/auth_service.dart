@@ -18,6 +18,9 @@ class AuthService {
   final fb_auth.FirebaseAuth _firebaseAuth;
   bool _googleSignInInitialized = false;
 
+  static const _googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SIGN_IN_SERVER_CLIENT_ID',
+  );
 
   Stream<fb_auth.User?> authStateChanges() => _firebaseAuth.authStateChanges();
 
@@ -26,7 +29,7 @@ class AuthService {
   Future<void> _ensureGoogleSignInInitialized() async {
     if (_googleSignInInitialized) return;
     final serverClientId = defaultTargetPlatform == TargetPlatform.android
-        ? '35793494495-ioe5i3c9ip41jkcjhnq0uc0i10mkcph5.apps.googleusercontent.com'
+        ? _googleServerClientId
         : '';
     if (defaultTargetPlatform == TargetPlatform.android &&
         serverClientId.isEmpty) {
