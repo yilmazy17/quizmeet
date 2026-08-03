@@ -10,6 +10,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/error/friendly_error.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../services/auth_service.dart';
+import '../../../../services/cloud_functions_service.dart';
 import '../../../../services/firestore_paths.dart';
 import '../../../../services/purchases_service.dart';
 import '../../domain/entities/premium_status.dart';
@@ -51,7 +52,7 @@ class PremiumRepositoryImpl implements PremiumRepository {
   }) : _authService = authService,
        _purchasesService = purchasesService,
        _firestore = firestore ?? FirestorePaths.instance,
-       _functions = functions ?? FirebaseFunctions.instance;
+       _functions = functions ?? CloudFunctionsService.instance;
 
   final AuthService _authService;
   final PurchasesService _purchasesService;

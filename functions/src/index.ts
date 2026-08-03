@@ -3,10 +3,14 @@ import { getAuth } from "firebase-admin/auth";
 import { getDatabase, ServerValue } from "firebase-admin/database";
 import { FieldValue, getFirestore, Timestamp, Transaction } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
+import { getMessaging, MulticastMessage } from "firebase-admin/messaging";
 import { defineSecret } from "firebase-functions/params";
+import { setGlobalOptions } from "firebase-functions/v2";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
+import { onDocumentCreated, onDocumentUpdated } from "firebase-functions/v2/firestore";
 
 initializeApp();
+setGlobalOptions({ region: "europe-west1" });
 
 // The project uses a non-default, named Firestore database — see
 // lib/services/firestore_paths.dart on the client side, which reads/writes
@@ -28,6 +32,52 @@ const PENDING_REPLY_EXPIRY_MS = 15 * 24 * 60 * 60 * 1000; // 15 days
 const COOLDOWN_MS = 45 * 24 * 60 * 60 * 1000; // ~1.5 months
 const FREE_DAILY_SOLVE_LIMIT = 5;
 const DAILY_SOLVE_WINDOW_MS = 24 * 60 * 60 * 1000; // rolling 24h, not calendar-day
+
+const INVALID_TOKEN_CODES = new Set([
+  "messaging/invalid-registration-token",
+  "messaging/registration-token-not-registered",
+]);
+
+interface PushContent {
+  title: string;
+  body: string;
+  data: Record<string, string>;
+}
+
+/** Sends to every active installation of one user and removes tokens that
+ * FCM says can never become valid again. Notification + data payloads make
+ * Android/iOS display the push while backgrounded/terminated, while the
+ * Flutter foreground listener renders the same payload as a local push. */
+async function sendPushToUser(uid: string, content: PushContent): Promise<void> {
+  const devices = await db.collection("users").doc(uid).collection("devices").get();
+  const tokenDocs = devices.docs.filter((doc) => typeof doc.data().token === "string");
+  if (tokenDocs.length === 0) return;
+
+  for (let offset = 0; offset < tokenDocs.length; offset += 500) {
+    const chunk = tokenDocs.slice(offset, offset + 500);
+    const message: MulticastMessage = {
+      tokens: chunk.map((doc) => doc.data().token as string),
+      notification: { title: content.title, body: content.body },
+      data: content.data,
+      android: {
+        priority: "high",
+        notification: { channelId: "triviameet_notifications" },
+      },
+      apns: { payload: { aps: { sound: "default", badge: 1 } } },
+    };
+    const response = await getMessaging().sendEachForMulticast(message);
+    const invalidRefs = response.responses
+      .map((result, index) => (!result.success && INVALID_TOKEN_CODES.has(result.error?.code ?? "") ? chunk[index].ref : null))
+      .filter((ref): ref is FirebaseFirestore.DocumentReference => ref !== null);
+    await Promise.all(invalidRefs.map((ref) => ref.delete()));
+  }
+}
+
+async function displayName(uid: string): Promise<string> {
+  const snapshot = await db.collection("users").doc(uid).get();
+  const name = snapshot.data()?.name;
+  return typeof name === "string" && name.trim().length > 0 ? name.trim().split(/\s+/)[0] : "Biri";
+}
 
 // --- RevenueCat webhook config (see `revenueCatWebhook` below) ---
 
@@ -326,6 +376,17 @@ export const submitQuizAttempt = onCall<SubmitQuizAttemptRequest, Promise<Submit
       // rules require this node to exist and name the two participants
       // before either side can read/send anything for this attemptId.
       await rtdb.ref(`chatParticipants/${result.attemptId}`).set({ solverId, targetId });
+      try {
+        const solverName = await displayName(solverId);
+        await sendPushToUser(targetId, {
+          title: "Yeni bir eşleşme! 🎉",
+          body: `${solverName} quizini çözdü ve seninle eşleşti.`,
+          data: { type: "match", attemptId: result.attemptId, userId: solverId },
+        });
+      } catch (error) {
+        // A notification outage must never roll back a valid match.
+        console.error("match-notification-failed", error);
+      }
     }
 
     return result;
@@ -465,8 +526,82 @@ export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMe
   const messageRef = rtdb.ref(`chatMessages/${attemptId}`).push();
   await messageRef.set({ senderId: callerId, text: trimmed, createdAt: ServerValue.TIMESTAMP });
 
+  try {
+    const attempt = (await attemptRef.get()).data();
+    if (attempt) {
+      const recipientId = callerId === attempt.solverId ? attempt.targetId as string : attempt.solverId as string;
+      const senderName = await displayName(callerId);
+      await sendPushToUser(recipientId, {
+        title: senderName,
+        body: trimmed.length > 120 ? `${trimmed.substring(0, 117)}...` : trimmed,
+        data: { type: "message", attemptId, senderId: callerId, messageId: messageRef.key as string },
+      });
+    }
+  } catch (error) {
+    // Message delivery is authoritative; push is only its best-effort alert.
+    console.error("message-notification-failed", error);
+  }
+
   return { messageId: messageRef.key as string };
 });
+
+/** Admin changes reports to `closed` or `actioned`. The reporter cannot read
+ * report documents directly, so this push is their completion signal. */
+export const notifyReportResolution = onDocumentUpdated(
+  { document: "reports/{reportId}", database: "default" },
+  async (event) => {
+    const before = event.data?.before.data();
+    const after = event.data?.after.data();
+    if (!before || !after || before.status === after.status) return;
+    if (after.status !== "closed" && after.status !== "actioned") return;
+    const reporterUserId = after.reporterUserId;
+    if (typeof reporterUserId !== "string") return;
+    await sendPushToUser(reporterUserId, {
+      title: "Şikayetin sonuçlandı",
+      body: after.status === "actioned"
+        ? "Şikayetin incelendi ve gerekli işlem uygulandı."
+        : "Şikayetin incelendi ve kapatıldı.",
+      data: {
+        type: "report_result",
+        reportId: event.params.reportId,
+        status: String(after.status),
+        resolution: String(after.resolution ?? ""),
+      },
+    });
+  },
+);
+
+/** Admin panel creates one document per general announcement. Clients have
+ * no write access to this collection. Optional `targetUserId` supports a
+ * one-user announcement; without it the push goes to the all-users topic. */
+export const sendAnnouncement = onDocumentCreated(
+  { document: "announcements/{announcementId}", database: "default" },
+  async (event) => {
+    const announcement = event.data?.data();
+    if (!announcement) return;
+    const title = typeof announcement.title === "string" ? announcement.title.trim() : "";
+    const body = typeof announcement.body === "string" ? announcement.body.trim() : "";
+    if (!title || !body) {
+      console.error("announcement-invalid", event.params.announcementId);
+      return;
+    }
+    const data = {
+      type: "announcement",
+      announcementId: event.params.announcementId,
+    };
+    if (typeof announcement.targetUserId === "string" && announcement.targetUserId.length > 0) {
+      await sendPushToUser(announcement.targetUserId, { title, body, data });
+      return;
+    }
+    await getMessaging().send({
+      topic: "all_users",
+      notification: { title, body },
+      data,
+      android: { priority: "high", notification: { channelId: "triviameet_notifications" } },
+      apns: { payload: { aps: { sound: "default", badge: 1 } } },
+    });
+  },
+);
 
 interface ResetQuizCooldownsRequest {
   quizId: string;

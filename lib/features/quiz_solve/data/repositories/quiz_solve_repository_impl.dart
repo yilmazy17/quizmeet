@@ -7,6 +7,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/error/friendly_error.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../services/firestore_paths.dart';
+import '../../../../services/cloud_functions_service.dart';
 import '../../domain/entities/quiz_attempt_result.dart';
 import '../../domain/entities/quiz_question.dart';
 import '../../domain/entities/quiz_to_solve.dart';
@@ -14,18 +15,26 @@ import '../../domain/entities/submitted_answer.dart';
 import '../../domain/repositories/quiz_solve_repository.dart';
 
 class QuizSolveRepositoryImpl implements QuizSolveRepository {
-  QuizSolveRepositoryImpl({FirebaseFirestore? firestore, FirebaseFunctions? functions})
-      : _firestore = firestore ?? FirestorePaths.instance,
-        _functions = functions ?? FirebaseFunctions.instance;
+  QuizSolveRepositoryImpl({
+    FirebaseFirestore? firestore,
+    FirebaseFunctions? functions,
+  }) : _firestore = firestore ?? FirestorePaths.instance,
+       _functions = functions ?? CloudFunctionsService.instance;
 
   final FirebaseFirestore _firestore;
   final FirebaseFunctions _functions;
   final _random = Random();
 
   @override
-  Future<Result<QuizToSolve>> loadQuiz({required String targetId, required String targetDisplayName}) async {
+  Future<Result<QuizToSolve>> loadQuiz({
+    required String targetId,
+    required String targetDisplayName,
+  }) async {
     try {
-      final targetSnapshot = await FirestorePaths.userDoc(_firestore, targetId).get();
+      final targetSnapshot = await FirestorePaths.userDoc(
+        _firestore,
+        targetId,
+      ).get();
       final targetData = targetSnapshot.data();
       final activeQuizId = targetData?['activeQuizId'] as String?;
       if (activeQuizId == null || activeQuizId.isEmpty) {
@@ -36,7 +45,9 @@ class QuizSolveRepositoryImpl implements QuizSolveRepository {
           .where((s) => s.isNotEmpty)
           .toList();
 
-      final quizRef = _firestore.collection(FirestorePaths.quizzes).doc(activeQuizId);
+      final quizRef = _firestore
+          .collection(FirestorePaths.quizzes)
+          .doc(activeQuizId);
       final quizSnapshot = await quizRef.get();
       final quizData = quizSnapshot.data();
       if (quizData == null || quizData['isActive'] != true) {
@@ -57,22 +68,35 @@ class QuizSolveRepositoryImpl implements QuizSolveRepository {
           categoryId: data['categoryId'] as String? ?? '',
           subcategoryId: data['subcategoryId'] as String?,
           questionText: data['questionText'] as String? ?? '',
-          options: (data['options'] as List<dynamic>? ?? const []).map((o) => o.toString()).toList(),
+          options: (data['options'] as List<dynamic>? ?? const [])
+              .map((o) => o.toString())
+              .toList(),
         );
         byCategory.putIfAbsent(question.categoryId, () => []).add(question);
       }
-      final picked = byCategory.values.map((questions) => questions[_random.nextInt(questions.length)]).toList();
+      final picked = byCategory.values
+          .map((questions) => questions[_random.nextInt(questions.length)])
+          .toList();
 
-      return Ok(QuizToSolve(
-        quizId: activeQuizId,
-        targetId: targetId,
-        targetDisplayName: targetDisplayName,
-        threshold: threshold,
-        questions: picked,
-        targetMainPhotoUrl: targetPhotos.isEmpty ? null : targetPhotos.first,
-      ));
+      return Ok(
+        QuizToSolve(
+          quizId: activeQuizId,
+          targetId: targetId,
+          targetDisplayName: targetDisplayName,
+          threshold: threshold,
+          questions: picked,
+          targetMainPhotoUrl: targetPhotos.isEmpty ? null : targetPhotos.first,
+        ),
+      );
     } on FirebaseException catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'load-quiz', fallback: UnknownFailure(e.message ?? e.code)));
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'load-quiz',
+          fallback: UnknownFailure(e.message ?? e.code),
+        ),
+      );
     } catch (e, st) {
       return Err(FriendlyError.from(e, st, context: 'load-quiz-failed'));
     }
@@ -88,25 +112,41 @@ class QuizSolveRepositoryImpl implements QuizSolveRepository {
       final response = await callable.call<Map<String, dynamic>>({
         'targetId': targetId,
         'answers': answers
-            .map((a) => {'questionId': a.questionId, 'selectedOptionIndex': a.selectedOptionIndex})
+            .map(
+              (a) => {
+                'questionId': a.questionId,
+                'selectedOptionIndex': a.selectedOptionIndex,
+              },
+            )
             .toList(),
       });
       final data = response.data;
-      return Ok(QuizAttemptResult(
-        attemptId: data['attemptId'] as String,
-        passed: data['passed'] as bool,
-        score: (data['score'] as num).toInt(),
-        threshold: (data['threshold'] as num).toInt(),
-        questionCount: (data['questionCount'] as num).toInt(),
-      ));
+      return Ok(
+        QuizAttemptResult(
+          attemptId: data['attemptId'] as String,
+          passed: data['passed'] as bool,
+          score: (data['score'] as num).toInt(),
+          threshold: (data['threshold'] as num).toInt(),
+          questionCount: (data['questionCount'] as num).toInt(),
+        ),
+      );
     } on FirebaseFunctionsException catch (e, st) {
       // Business-rule rejections (attempt-pending, max-attempts-reached,
       // cooldown-active, quiz-not-active, ...) arrive as failed-precondition
       // with the specific code carried in `message`.
       final code = e.message ?? e.code;
-      return Err(FriendlyError.from(e, st, context: 'submit-quiz-attempt', fallback: BusinessRuleFailure(code)));
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'submit-quiz-attempt',
+          fallback: BusinessRuleFailure(code),
+        ),
+      );
     } catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'submit-quiz-attempt-failed'));
+      return Err(
+        FriendlyError.from(e, st, context: 'submit-quiz-attempt-failed'),
+      );
     }
   }
 }

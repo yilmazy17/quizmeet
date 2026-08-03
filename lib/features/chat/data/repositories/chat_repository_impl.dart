@@ -8,6 +8,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/error/friendly_error.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../services/auth_service.dart';
+import '../../../../services/cloud_functions_service.dart';
 import '../../../../services/firestore_paths.dart';
 import '../../../browse/data/browse_candidate_mapper.dart';
 import '../../domain/entities/chat_bucket.dart';
@@ -24,7 +25,7 @@ class ChatRepositoryImpl implements ChatRepository {
     FirebaseDatabase? database,
   }) : _authService = authService,
        _firestore = firestore ?? FirestorePaths.instance,
-       _functions = functions ?? FirebaseFunctions.instance,
+       _functions = functions ?? CloudFunctionsService.instance,
        _database = database ?? FirebaseDatabase.instance;
 
   final AuthService _authService;

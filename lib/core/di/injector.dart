@@ -15,6 +15,7 @@ import '../../services/auth_service.dart';
 import '../../services/purchases_service.dart';
 import '../../services/remote_config_service.dart';
 import '../../services/settings_service.dart';
+import '../../services/notification_service.dart';
 import '../../shared/data/moderation_repository_impl.dart';
 import '../../shared/domain/repositories/moderation_repository.dart';
 
@@ -28,6 +29,9 @@ Future<void> setupInjector() async {
   sl.registerLazySingleton<PurchasesService>(() => PurchasesService());
   final prefs = await SharedPreferences.getInstance();
   sl.registerLazySingleton<SettingsService>(() => SettingsService(prefs));
+  sl.registerLazySingleton<NotificationService>(
+    () => NotificationService(preferences: prefs),
+  );
   await setupAuthInjector();
   sl.registerLazySingleton<RemoteConfigService>(
     () => RemoteConfigService(authService: sl<AuthService>()),

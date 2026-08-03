@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -10,6 +11,7 @@ import 'core/di/injector.dart';
 import 'core/error/error_reporter.dart';
 import 'firebase_options.dart';
 import 'services/purchases_service.dart';
+import 'services/notification_service.dart';
 
 void main() {
   // Standard Crashlytics-shaped bootstrap (see ErrorReporter): Flutter
@@ -25,7 +27,9 @@ void main() {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
+      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
       await setupInjector();
+      await sl<NotificationService>().initialize();
       await sl<PurchasesService>().configure();
 
       FlutterError.onError = (details) {

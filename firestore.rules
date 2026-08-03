@@ -22,6 +22,11 @@ service cloud.firestore {
         !request.resource.data.diff(resource.data).affectedKeys()
           .hasAny(['isPremium', 'extraQuizCredits', 'extraRetryCredits', 'revenueCatAppUserId']);
       allow delete: if isSignedIn() && request.auth.uid == uid;
+
+      match /devices/{deviceId} {
+        allow read, create, update, delete: if isSignedIn()
+          && request.auth.uid == uid;
+      }
     }
 
     // Admin-seeded taxonomy — read-only from clients.
@@ -148,6 +153,12 @@ service cloud.firestore {
         && (!('platform' in request.resource.data)
           || request.resource.data.platform in ['ios', 'android']);
       allow read, update, delete: if false;
+    }
+
+    // Admin-created queue consumed by `sendAnnouncement`; mobile clients
+    // neither need to read nor write announcement jobs.
+    match /announcements/{announcementId} {
+      allow read, write: if false;
     }
 
     match /{document=**} {

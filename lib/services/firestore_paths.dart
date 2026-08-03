@@ -13,6 +13,7 @@ class FirestorePaths {
   static const chats = 'chats';
   static const reports = 'reports';
   static const feedbacks = 'feedbacks';
+  static const announcements = 'announcements';
 
   /// App-wide config/feature flags, one doc per logical area (e.g.
   /// `constants/quizSolve`) — read via [RemoteConfigService]. Admin/console

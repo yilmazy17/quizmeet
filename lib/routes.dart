@@ -7,6 +7,7 @@ import 'features/auth/presentation/pages/auth_flow_page.dart';
 import 'features/auth/presentation/pages/link_accounts_page.dart';
 import 'features/browse/presentation/pages/browse_page.dart';
 import 'features/chat/presentation/pages/chat_list_page.dart';
+import 'features/chat/presentation/pages/chat_thread_page.dart';
 import 'features/location/presentation/pages/location_picker_page.dart';
 import 'features/my_quizzes/presentation/pages/my_quizzes_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_page.dart';
@@ -34,6 +35,7 @@ class AppRoutePaths {
   static const homeChat = '/home/chat';
   static const homeQuizzes = '/home/quizzes';
   static const homeProfile = '/home/profile';
+  static const chatThreadBase = '/chat';
 }
 
 GoRouter createAppRouter(AppGateCubit appGateCubit) {
@@ -49,15 +51,24 @@ GoRouter createAppRouter(AppGateCubit appGateCubit) {
         case AppGateStatus.needsSignIn:
           return location == AppRoutePaths.signIn ? null : AppRoutePaths.signIn;
         case AppGateStatus.needsAccountLinkPrompt:
-          return location == AppRoutePaths.linkAccounts ? null : AppRoutePaths.linkAccounts;
+          return location == AppRoutePaths.linkAccounts
+              ? null
+              : AppRoutePaths.linkAccounts;
         case AppGateStatus.needsOnboarding:
-          return location == AppRoutePaths.onboarding ? null : AppRoutePaths.onboarding;
+          return location == AppRoutePaths.onboarding
+              ? null
+              : AppRoutePaths.onboarding;
         case AppGateStatus.needsLocationSetup:
-          return location == AppRoutePaths.locationSetup ? null : AppRoutePaths.locationSetup;
+          return location == AppRoutePaths.locationSetup
+              ? null
+              : AppRoutePaths.locationSetup;
         case AppGateStatus.needsQuizSetup:
-          return location == AppRoutePaths.quizSetup ? null : AppRoutePaths.quizSetup;
+          return location == AppRoutePaths.quizSetup
+              ? null
+              : AppRoutePaths.quizSetup;
         case AppGateStatus.ready:
-          final isPublicRoute = location == AppRoutePaths.splash ||
+          final isPublicRoute =
+              location == AppRoutePaths.splash ||
               location == AppRoutePaths.signIn ||
               location == AppRoutePaths.linkAccounts ||
               location == AppRoutePaths.onboarding ||
@@ -69,60 +80,101 @@ GoRouter createAppRouter(AppGateCubit appGateCubit) {
     routes: [
       GoRoute(
         path: AppRoutePaths.splash,
-        pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const SplashPage()),
+        pageBuilder: (context, state) =>
+            fadeTransitionPage(key: state.pageKey, child: const SplashPage()),
       ),
       GoRoute(
         path: AppRoutePaths.signIn,
-        pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const AuthFlowPage()),
+        pageBuilder: (context, state) =>
+            fadeTransitionPage(key: state.pageKey, child: const AuthFlowPage()),
       ),
       GoRoute(
         path: AppRoutePaths.linkAccounts,
-        pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const LinkAccountsPage()),
+        pageBuilder: (context, state) => fadeTransitionPage(
+          key: state.pageKey,
+          child: const LinkAccountsPage(),
+        ),
       ),
       GoRoute(
         path: AppRoutePaths.onboarding,
-        pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const OnboardingPage()),
+        pageBuilder: (context, state) => fadeTransitionPage(
+          key: state.pageKey,
+          child: const OnboardingPage(),
+        ),
       ),
       GoRoute(
         path: AppRoutePaths.locationSetup,
-        pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const LocationPickerPage()),
+        pageBuilder: (context, state) => fadeTransitionPage(
+          key: state.pageKey,
+          child: const LocationPickerPage(),
+        ),
       ),
       GoRoute(
         path: AppRoutePaths.quizSetup,
-        pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const QuizBuilderPage()),
+        pageBuilder: (context, state) => fadeTransitionPage(
+          key: state.pageKey,
+          child: const QuizBuilderPage(),
+        ),
+      ),
+      GoRoute(
+        path: '${AppRoutePaths.chatThreadBase}/:attemptId',
+        pageBuilder: (context, state) => fadeTransitionPage(
+          key: state.pageKey,
+          child: ChatThreadPage(attemptId: state.pathParameters['attemptId']!),
+        ),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => RootShellPage(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) =>
+            RootShellPage(navigationShell: navigationShell),
         // Branch order must match `RootShellPage`'s `AppBottomNavBar` items
         // order exactly — `goBranch(index)` is called with the tapped
         // item's position in that list, so a mismatch here silently sends
         // taps to the wrong tab.
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: AppRoutePaths.home,
-              pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const BrowsePage()),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: AppRoutePaths.homeQuizzes,
-              pageBuilder: (context, state) =>
-                  fadeTransitionPage(key: state.pageKey, child: const MyQuizzesPage()),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: AppRoutePaths.homeChat,
-              pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const ChatListPage()),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: AppRoutePaths.homeProfile,
-              pageBuilder: (context, state) => fadeTransitionPage(key: state.pageKey, child: const ProfilePage()),
-            ),
-          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutePaths.home,
+                pageBuilder: (context, state) => fadeTransitionPage(
+                  key: state.pageKey,
+                  child: const BrowsePage(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutePaths.homeQuizzes,
+                pageBuilder: (context, state) => fadeTransitionPage(
+                  key: state.pageKey,
+                  child: const MyQuizzesPage(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutePaths.homeChat,
+                pageBuilder: (context, state) => fadeTransitionPage(
+                  key: state.pageKey,
+                  child: const ChatListPage(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutePaths.homeProfile,
+                pageBuilder: (context, state) => fadeTransitionPage(
+                  key: state.pageKey,
+                  child: const ProfilePage(),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     ],

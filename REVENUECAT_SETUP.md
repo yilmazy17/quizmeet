@@ -208,9 +208,8 @@ isimle aranan offering bekliyor: `premium`, `quiz_credit`, `retry_credit`.
      Cloud Functions secret olarak kaydet:
      `firebase functions:secrets:set REVENUECAT_WEBHOOK_AUTH_HEADER`
      (komut senden değeri interaktif olarak isteyecek).
-   - Deploy sonrası Firebase Console → Functions'tan `revenueCatWebhook`
-     fonksiyonunun **Trigger URL**'sini kopyala (`https://.../revenueCatWebhook`
-     formatında).
+   - RevenueCat webhook URL'si:
+     `https://europe-west1-quizmeet-prod-21429.cloudfunctions.net/revenueCatWebhook`.
    - RevenueCat panelinde **Integrations → Webhooks** → "Add webhook":
      - **Webhook URL**: yukarıda kopyaladığın Trigger URL.
      - **Authorization header value**: `firebase functions:secrets:set`
