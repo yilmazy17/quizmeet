@@ -49,6 +49,7 @@ dependencies:
   geocoding: ^5.0.0
   http: ^1.6.0
   flutter_svg: ^2.2.1
+  url_launcher: ^6.3.2
 
   # Premium / in-app purchases (RevenueCat)
   purchases_flutter: ^9.6.0
@@ -82,5 +83,4 @@ flutter:
     - assets/my-quizzes/
     - assets/profile/
     - assets/paywall/
-
 

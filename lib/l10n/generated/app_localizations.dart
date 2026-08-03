@@ -140,11 +140,35 @@ abstract class AppLocalizations {
   /// **'Continue with Apple'**
   String get continueWithApple;
 
-  /// Fine print shown under the sign-in buttons.
+  /// Text before the Terms of Use link on the landing page.
   ///
   /// In en, this message translates to:
-  /// **'By continuing, you agree to our Terms of Use.'**
-  String get authTermsNote;
+  /// **'By signing in or creating an account, you agree to our '**
+  String get authLegalPrefix;
+
+  /// Clickable Terms of Use link label.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get authTermsOfUseLabel;
+
+  /// Text between the Terms of Use and Privacy Policy links.
+  ///
+  /// In en, this message translates to:
+  /// **' and acknowledge that you have read our '**
+  String get authLegalBetween;
+
+  /// Clickable Privacy Policy link label.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get authPrivacyPolicyLabel;
+
+  /// Text after the Privacy Policy link on the landing page.
+  ///
+  /// In en, this message translates to:
+  /// **'.'**
+  String get authLegalSuffix;
 
   /// No description provided for @landingCreateAccountAction.
   ///

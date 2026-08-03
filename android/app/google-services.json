@@ -15,6 +15,30 @@
       },
       "oauth_client": [
         {
+          "client_id": "35793494495-0l3e5tp2cjv14nilllhpe50tcminlnsq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.softrick.quizmeet",
+            "certificate_hash": "206252675d5c6a060995aa609afca4f234cc5f1a"
+          }
+        },
+        {
+          "client_id": "35793494495-k5gb96g5n1vb7aijlgp045rgp46ca2im.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.softrick.quizmeet",
+            "certificate_hash": "5d52b4341f705dc7b2e3e7296db010031f16d032"
+          }
+        },
+        {
+          "client_id": "35793494495-q3r0ghpj5696ihi6scpjvrvpomr9r99r.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.softrick.quizmeet",
+            "certificate_hash": "81d9d0fa3641bd924f6ce9f930a12a7c5b3babcf"
+          }
+        },
+        {
           "client_id": "35793494495-ioe5i3c9ip41jkcjhnq0uc0i10mkcph5.apps.googleusercontent.com",
           "client_type": 3
         }

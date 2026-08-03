@@ -30,7 +30,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithApple => 'Continue with Apple';
 
   @override
-  String get authTermsNote => 'By continuing, you agree to our Terms of Use.';
+  String get authLegalPrefix =>
+      'By signing in or creating an account, you agree to our ';
+
+  @override
+  String get authTermsOfUseLabel => 'Terms of Use';
+
+  @override
+  String get authLegalBetween => ' and acknowledge that you have read our ';
+
+  @override
+  String get authPrivacyPolicyLabel => 'Privacy Policy';
+
+  @override
+  String get authLegalSuffix => '.';
 
   @override
   String get landingCreateAccountAction => 'Create Account';

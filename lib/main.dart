@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'app.dart';
 import 'core/di/injector.dart';
@@ -18,7 +19,12 @@ void main() {
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
-      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+      await SystemChrome.setPreferredOrientations(const [
+        DeviceOrientation.portraitUp,
+      ]);
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
       await setupInjector();
       await sl<PurchasesService>().configure();
 
@@ -32,12 +38,22 @@ void main() {
         );
       };
       PlatformDispatcher.instance.onError = (error, stack) {
-        ErrorReporter.capture(error, stack, context: 'PlatformDispatcher', fatal: true);
+        ErrorReporter.capture(
+          error,
+          stack,
+          context: 'PlatformDispatcher',
+          fatal: true,
+        );
         return true;
       };
 
       runApp(const QuizmeetApp());
     },
-    (error, stack) => ErrorReporter.capture(error, stack, context: 'runZonedGuarded', fatal: true),
+    (error, stack) => ErrorReporter.capture(
+      error,
+      stack,
+      context: 'runZonedGuarded',
+      fatal: true,
+    ),
   );
 }

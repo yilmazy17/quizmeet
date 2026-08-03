@@ -30,8 +30,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get continueWithApple => 'Apple ile devam et';
 
   @override
-  String get authTermsNote =>
-      'Devam ederek Kullanım Şartları\'nı kabul etmiş olursun.';
+  String get authLegalPrefix => 'Giriş yaparak veya bir hesap oluşturarak ';
+
+  @override
+  String get authTermsOfUseLabel => 'Kullanım Koşullarımızı';
+
+  @override
+  String get authLegalBetween => ' kabul etmiş ve ';
+
+  @override
+  String get authPrivacyPolicyLabel => 'Gizlilik Politikamızı';
+
+  @override
+  String get authLegalSuffix => ' okuduğunuzu onaylamış olursunuz.';
 
   @override
   String get landingCreateAccountAction => 'Hesap Oluştur';
