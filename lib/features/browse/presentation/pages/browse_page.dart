@@ -415,6 +415,9 @@ class _CandidateList extends StatelessWidget {
               onTryNextPerson: () => context.read<BrowseBloc>().add(
                 const BrowseNextCandidateRequested(),
               ),
+              onSolveFinished: () => context.read<BrowseBloc>().add(
+                const BrowseRefreshRequested(),
+              ),
             ),
           );
         }

@@ -290,29 +290,29 @@
     "semantic_hash": "ea2fc7566de4bce883db9239977e7b8a"
   },
   "lib/features/browse/presentation/bloc/browse_bloc.dart": {
-    "mtime": 1785498441.246654,
-    "ast_hash": "116ea94ec646c8f1d24d5ff8fbbb2b71",
-    "semantic_hash": "116ea94ec646c8f1d24d5ff8fbbb2b71"
+    "mtime": 1785754242.7002335,
+    "ast_hash": "2e1a7275fac00d7ee033ba73f1466e13",
+    "semantic_hash": ""
   },
   "lib/features/browse/presentation/bloc/browse_event.dart": {
-    "mtime": 1785498416.9924428,
-    "ast_hash": "1db1d96ee14947fbb0b25ac6f98cd358",
-    "semantic_hash": "1db1d96ee14947fbb0b25ac6f98cd358"
+    "mtime": 1785754242.7008812,
+    "ast_hash": "290578762f1a2b0b3edb9f2407cc77b3",
+    "semantic_hash": ""
   },
   "lib/features/browse/presentation/bloc/browse_state.dart": {
-    "mtime": 1785498425.3436418,
-    "ast_hash": "365aa680c4c36c1dfeebdd4b371fa38f",
-    "semantic_hash": "365aa680c4c36c1dfeebdd4b371fa38f"
+    "mtime": 1785754242.7015183,
+    "ast_hash": "732b1013fb53849beed3620591e3d108",
+    "semantic_hash": ""
   },
   "lib/features/browse/presentation/pages/browse_page.dart": {
-    "mtime": 1785597435.8351977,
-    "ast_hash": "0b75f726594af6aac7e39db10ce77f96",
-    "semantic_hash": "0b75f726594af6aac7e39db10ce77f96"
+    "mtime": 1785754262.7611752,
+    "ast_hash": "62de46cb44a824b5171d08f6b9bd7b7b",
+    "semantic_hash": ""
   },
   "lib/features/browse/presentation/pages/candidate_profile_preview_page.dart": {
-    "mtime": 1785619873.8526788,
-    "ast_hash": "16cb833c098c08d6533564726a97ce54",
-    "semantic_hash": "16cb833c098c08d6533564726a97ce54"
+    "mtime": 1785754242.7145896,
+    "ast_hash": "94f2cae33432b55941e3c8ae95857e80",
+    "semantic_hash": ""
   },
   "lib/features/chat/chat_injector.dart": {
     "mtime": 1785567346.8459513,
@@ -830,18 +830,18 @@
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations.dart": {
-    "mtime": 1785753305.5951467,
-    "ast_hash": "b9ad5293c45c63728029655c2a65e53d",
+    "mtime": 1785754242.2050617,
+    "ast_hash": "ef09c90e6b8e8e9d82c4103bb86d3e57",
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations_en.dart": {
-    "mtime": 1785753305.5883749,
-    "ast_hash": "f46da5bf6dab281410bdc7feb1a9925b",
+    "mtime": 1785754242.1986027,
+    "ast_hash": "d73e774d5cf5cfb81ad1eeb3a2f2c743",
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations_tr.dart": {
-    "mtime": 1785753305.5917902,
-    "ast_hash": "f72108fbebde02d50dffd6743785a037",
+    "mtime": 1785754242.201919,
+    "ast_hash": "6784bbee614031f86713eb4f04ef6c7e",
     "semantic_hash": ""
   },
   "lib/main.dart": {

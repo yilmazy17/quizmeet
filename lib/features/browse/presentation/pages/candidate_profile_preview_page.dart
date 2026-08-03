@@ -88,12 +88,14 @@ class CandidateProfileBody extends StatefulWidget {
     this.alreadyMatched = false,
     this.onMatchCreated,
     this.onTryNextPerson,
+    this.onSolveFinished,
   });
 
   final BrowseCandidate candidate;
   final bool alreadyMatched;
   final VoidCallback? onMatchCreated;
   final VoidCallback? onTryNextPerson;
+  final VoidCallback? onSolveFinished;
 
   @override
   State<CandidateProfileBody> createState() => _CandidateProfileBodyState();
@@ -141,6 +143,7 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
   /// This is the proactive client-side check for good UX; `submitQuizAttempt`
   /// still enforces the same cap authoritatively server-side regardless.
   Future<void> _handleSolveQuizTap(BuildContext context) async {
+    final onSolveFinished = widget.onSolveFinished;
     final statusResult = await sl<PremiumRepository>().fetchStatus();
     if (!context.mounted) return;
 
@@ -174,6 +177,7 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
         ),
       ),
     );
+    onSolveFinished?.call();
   }
 
   @override
