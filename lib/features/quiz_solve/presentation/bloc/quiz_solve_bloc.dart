@@ -2,19 +2,21 @@ import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../services/remote_config_service.dart';
 import '../../domain/entities/submitted_answer.dart';
 import '../../domain/repositories/quiz_solve_repository.dart';
 import 'quiz_solve_event.dart';
 import 'quiz_solve_state.dart';
 
 class QuizSolveBloc extends Bloc<QuizSolveEvent, QuizSolveState> {
-  QuizSolveBloc(this._repository) : super(const QuizSolveState()) {
+  QuizSolveBloc(this._repository, this._remoteConfigService) : super(const QuizSolveState()) {
     on<QuizSolveStarted>(_onStarted);
     on<QuizSolveOptionSelected>(_onOptionSelected);
     on<QuizSolveNextRequested>(_onNextRequested);
   }
 
   final QuizSolveRepository _repository;
+  final RemoteConfigService _remoteConfigService;
   final _random = Random();
 
   /// Also how a "Retry" re-solves in place after the failed-result view
@@ -22,9 +24,19 @@ class QuizSolveBloc extends Bloc<QuizSolveEvent, QuizSolveState> {
   /// same bloc instance rather than pushing a fresh page, so this has to
   /// explicitly clear the previous attempt's `result`/`actionFailure`/
   /// selections, none of which `copyWith`'s normal "keep unless passed"
-  /// merge would otherwise touch.
+  /// merge would otherwise touch. `retryUsed` only ever flips false->true
+  /// (never reset) so a later non-retry `_onStarted` call can't un-set it.
   Future<void> _onStarted(QuizSolveStarted event, Emitter<QuizSolveState> emit) async {
-    emit(state.copyWith(isLoading: true, clearResult: true, clearActionFailure: true, clearLoadFailure: true));
+    final enforceAttemptLimits =
+        await _remoteConfigService.getBool('quizSolve', 'enforceAttemptLimits', defaultValue: true);
+    emit(state.copyWith(
+      isLoading: true,
+      clearResult: true,
+      clearActionFailure: true,
+      clearLoadFailure: true,
+      retryUsed: event.isRetry ? true : null,
+      enforceAttemptLimits: enforceAttemptLimits,
+    ));
     final result = await _repository.loadQuiz(targetId: event.targetId, targetDisplayName: event.targetDisplayName);
     result.when(
       ok: (quiz) {

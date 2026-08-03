@@ -15,6 +15,8 @@ class QuizSolveState extends Equatable {
     this.isSubmitting = false,
     this.result,
     this.actionFailure,
+    this.retryUsed = false,
+    this.enforceAttemptLimits = true,
   });
 
   final bool isLoading;
@@ -39,6 +41,19 @@ class QuizSolveState extends Equatable {
   /// already-pending attempt, or the quiz stopped being active mid-flow).
   final Failure? actionFailure;
 
+  /// True once a paid/premium retry has been used against this target in
+  /// this session (see `QuizSolveStarted.isRetry`) — caps the UI to a
+  /// single retry regardless of the server's higher attempt cap, so
+  /// `_ResultView` stops offering "Retry" after this and only shows the
+  /// failed message + Done, once [enforceAttemptLimits] is also true.
+  final bool retryUsed;
+
+  /// Mirrors `constants/quizSolve.enforceAttemptLimits` (see
+  /// `RemoteConfigService` and `submitQuizAttempt`'s server-side use of the
+  /// same flag) — defaults to `true` (enforced/safe) until the real value
+  /// loads, same default the Cloud Function falls back to.
+  final bool enforceAttemptLimits;
+
   bool get isLastQuestion => quiz != null && currentIndex == quiz!.questions.length - 1;
 
   bool get canProceed => selectedDisplayIndex.containsKey(currentIndex);
@@ -56,6 +71,8 @@ class QuizSolveState extends Equatable {
     bool clearResult = false,
     Failure? actionFailure,
     bool clearActionFailure = false,
+    bool? retryUsed,
+    bool? enforceAttemptLimits,
   }) {
     return QuizSolveState(
       isLoading: isLoading ?? this.isLoading,
@@ -67,6 +84,8 @@ class QuizSolveState extends Equatable {
       isSubmitting: isSubmitting ?? this.isSubmitting,
       result: clearResult ? null : (result ?? this.result),
       actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
+      retryUsed: retryUsed ?? this.retryUsed,
+      enforceAttemptLimits: enforceAttemptLimits ?? this.enforceAttemptLimits,
     );
   }
 
@@ -81,5 +100,7 @@ class QuizSolveState extends Equatable {
         isSubmitting,
         result,
         actionFailure,
+        retryUsed,
+        enforceAttemptLimits,
       ];
 }

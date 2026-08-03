@@ -6,16 +6,22 @@ import '../../../../core/error/friendly_error.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../services/auth_service.dart';
 import '../../../../services/firestore_paths.dart';
+import '../../../../services/remote_config_service.dart';
 import '../../domain/entities/browse_candidate.dart';
 import '../../domain/repositories/browse_repository.dart';
 import '../browse_candidate_mapper.dart';
 
 class BrowseRepositoryImpl implements BrowseRepository {
-  BrowseRepositoryImpl({required AuthService authService, FirebaseFirestore? firestore})
-      : _authService = authService,
+  BrowseRepositoryImpl({
+    required AuthService authService,
+    required RemoteConfigService remoteConfigService,
+    FirebaseFirestore? firestore,
+  })  : _authService = authService,
+        _remoteConfigService = remoteConfigService,
         _firestore = firestore ?? FirestorePaths.instance;
 
   final AuthService _authService;
+  final RemoteConfigService _remoteConfigService;
   final FirebaseFirestore _firestore;
 
   /// Server-side ranking/candidate-pool precomputation is spec'd (§11) as a
@@ -23,6 +29,12 @@ class BrowseRepositoryImpl implements BrowseRepository {
   /// single client read stays cheap while that lands.
   static const _candidatePoolLimit = 200;
   static const _maxResults = 10;
+
+  /// Mirrors `submitQuizAttempt`'s `MAX_ATTEMPTS_PER_PAIR` (functions/src/
+  /// index.ts) — once every attempt against a target's current quiz is
+  /// used up, solving it again is impossible, so surfacing them in Browse
+  /// is a dead end that just errors on tap.
+  static const _maxAttemptsPerPair = 3;
 
   @override
   Future<Result<List<BrowseCandidate>>> fetchCandidates({
@@ -65,6 +77,36 @@ class BrowseRepositoryImpl implements BrowseRepository {
         ...asTargetSnapshot.docs.map((d) => d.data()['solverId'] as String),
       };
 
+      // Mirrors `submitQuizAttempt`'s pending/cap/cooldown gate server-side
+      // (functions/src/index.ts) so Browse doesn't surface a candidate
+      // who'd immediately error out on tap — a fresh cap/cooldown per
+      // "targetId|quizId" pair, same scoping the server uses, so a target
+      // republishing a new quiz naturally resets it. Skipped entirely under
+      // the `enforceAttemptLimits: false` testing toggle, matching the
+      // server bypassing the same checks in that mode.
+      final enforceAttemptLimits =
+          await _remoteConfigService.getBool('quizSolve', 'enforceAttemptLimits', defaultValue: true);
+      final attemptCounts = <String, int>{};
+      final latestCooldownUntil = <String, Timestamp>{};
+      if (enforceAttemptLimits) {
+        final attemptsSnapshot =
+            await _firestore.collection(FirestorePaths.quizAttempts).where('solverId', isEqualTo: uid).get();
+        for (final attemptDoc in attemptsSnapshot.docs) {
+          final attemptData = attemptDoc.data();
+          final attemptTargetId = attemptData['targetId'] as String?;
+          final attemptQuizId = attemptData['quizId'] as String?;
+          if (attemptTargetId == null || attemptQuizId == null) continue;
+          final key = '$attemptTargetId|$attemptQuizId';
+          attemptCounts[key] = (attemptCounts[key] ?? 0) + 1;
+          final cooldownUntil = attemptData['cooldownUntil'] as Timestamp?;
+          if (cooldownUntil == null) continue;
+          final current = latestCooldownUntil[key];
+          if (current == null || cooldownUntil.compareTo(current) > 0) {
+            latestCooldownUntil[key] = cooldownUntil;
+          }
+        }
+      }
+
       var query = _firestore.collection(FirestorePaths.users).limit(_candidatePoolLimit);
       if (interestedInGender != null && interestedInGender != 'everyone') {
         query = query.where('gender', isEqualTo: interestedInGender);
@@ -79,6 +121,14 @@ class BrowseRepositoryImpl implements BrowseRepository {
 
         final activeQuizId = data['activeQuizId'] as String?;
         if (activeQuizId == null || activeQuizId.isEmpty) continue;
+
+        if (enforceAttemptLimits) {
+          final key = '${doc.id}|$activeQuizId';
+          final attemptCount = attemptCounts[key] ?? 0;
+          final cooldownUntil = latestCooldownUntil[key];
+          final cooldownActive = cooldownUntil != null && cooldownUntil.toDate().isAfter(DateTime.now());
+          if (attemptCount >= _maxAttemptsPerPair || cooldownActive) continue;
+        }
 
         final meetableByGender = data['meetableByGender'] as String? ?? 'everyone';
         if (meetableByGender != 'everyone' && meetableByGender != ownGender) continue;

@@ -8,13 +8,18 @@ sealed class QuizSolveEvent extends Equatable {
 }
 
 class QuizSolveStarted extends QuizSolveEvent {
-  const QuizSolveStarted({required this.targetId, required this.targetDisplayName});
+  const QuizSolveStarted({required this.targetId, required this.targetDisplayName, this.isRetry = false});
 
   final String targetId;
   final String targetDisplayName;
 
+  /// True when this (re-)dispatch is the failed-result "Retry" action
+  /// re-solving in place, rather than the initial load — see
+  /// `QuizSolveState.retryUsed`.
+  final bool isRetry;
+
   @override
-  List<Object?> get props => [targetId, targetDisplayName];
+  List<Object?> get props => [targetId, targetDisplayName, isRetry];
 }
 
 class QuizSolveOptionSelected extends QuizSolveEvent {

@@ -88,6 +88,8 @@ class _QuizSolveView extends StatelessWidget {
                 targetDisplayName: targetDisplayName,
                 l10n: l10n,
                 onMatchCreated: onMatchCreated,
+                retryUsed: state.retryUsed,
+                enforceAttemptLimits: state.enforceAttemptLimits,
               );
             }
 
@@ -190,6 +192,8 @@ class _ResultView extends StatelessWidget {
     required this.targetDisplayName,
     required this.l10n,
     this.onMatchCreated,
+    required this.retryUsed,
+    required this.enforceAttemptLimits,
   });
 
   final QuizAttemptResult result;
@@ -198,6 +202,12 @@ class _ResultView extends StatelessWidget {
   final String targetDisplayName;
   final AppLocalizations l10n;
   final VoidCallback? onMatchCreated;
+
+  /// See `QuizSolveState.retryUsed`/`.enforceAttemptLimits` — once both are
+  /// true, a paid retry has already been spent this session, so the failed
+  /// branch below stops offering another one.
+  final bool retryUsed;
+  final bool enforceAttemptLimits;
 
   @override
   Widget build(BuildContext context) {
@@ -271,6 +281,9 @@ class _ResultView extends StatelessWidget {
                   Navigator.of(context).popUntil((route) => route.isFirst);
                 },
               ),
+            ] else if (!result.passed && retryUsed && enforceAttemptLimits) ...[
+              const SizedBox(height: 24),
+              AppPrimaryButton(label: l10n.quizSolveDoneAction, onPressed: () => Navigator.of(context).pop()),
             ] else if (!result.passed) ...[
               const SizedBox(height: 24),
               _FailedResultActions(
@@ -374,7 +387,7 @@ class _FailedResultActionsState extends State<_FailedResultActions> {
       setState(() => _isProcessing = true);
     }
 
-    bloc.add(QuizSolveStarted(targetId: widget.targetId, targetDisplayName: widget.targetDisplayName));
+    bloc.add(QuizSolveStarted(targetId: widget.targetId, targetDisplayName: widget.targetDisplayName, isRetry: true));
     if (mounted) setState(() => _isProcessing = false);
   }
 
