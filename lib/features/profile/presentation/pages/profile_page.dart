@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/di/injector.dart';
+import '../../../../core/error/failure.dart';
 import '../../../../core/router/fade_page_route.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
@@ -18,6 +20,9 @@ import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/app_secondary_button.dart';
 import '../../../../shared/widgets/premium_app_bar.dart';
 import '../../../../shared/widgets/premium_status_builder.dart';
+import '../../../auth/domain/entities/app_user.dart';
+import '../../../auth/presentation/cubit/link_accounts_cubit.dart';
+import '../../../auth/presentation/cubit/link_accounts_state.dart';
 import '../../../location/presentation/pages/location_picker_page.dart';
 import '../../../onboarding/domain/entities/extended_info_options.dart';
 import '../../../onboarding/domain/entities/gender.dart';
@@ -38,8 +43,13 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<ProfileBloc>()..add(const ProfileStarted()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => sl<ProfileBloc>()..add(const ProfileStarted()),
+        ),
+        BlocProvider(create: (_) => sl<LinkAccountsCubit>()),
+      ],
       child: const _ProfileView(),
     );
   }
@@ -165,15 +175,11 @@ class _ProfileView extends StatelessWidget {
                   const SizedBox(height: 16),
                   _SectionLabel(l10n.smokingLabel),
                   const SizedBox(height: 8),
-                  _SmokingChips(
-                    selected: profile.extendedInfo.smoking,
-                  ),
+                  _SmokingChips(selected: profile.extendedInfo.smoking),
                   const SizedBox(height: 16),
                   _SectionLabel(l10n.drinkingLabel),
                   const SizedBox(height: 8),
-                  _DrinkingChips(
-                    selected: profile.extendedInfo.drinking,
-                  ),
+                  _DrinkingChips(selected: profile.extendedInfo.drinking),
                   const SizedBox(height: 16),
                   _SectionLabel(l10n.religionLabel),
                   _EditableTextRow(
@@ -200,6 +206,8 @@ class _ProfileView extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   _LocationRow(displayName: profile.locationDisplayName),
+                  const SizedBox(height: 28),
+                  const _AccountConnectionsSection(),
                   const SizedBox(height: 28),
                   _SectionLabel(l10n.profileThemeLabel),
                   const SizedBox(height: 8),
@@ -655,6 +663,96 @@ class _LocationRow extends StatelessWidget {
           child: Text(l10n.profileChangeLocationAction),
         ),
       ],
+    );
+  }
+}
+
+class _AccountConnectionsSection extends StatelessWidget {
+  const _AccountConnectionsSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final brand = context.quizmeetColors;
+
+    return BlocConsumer<LinkAccountsCubit, LinkAccountsState>(
+      listenWhen: (previous, current) =>
+          current.notice != null && current.notice != previous.notice,
+      listener: (context, state) {
+        final notice = state.notice;
+        final message =
+            notice is BusinessRuleFailure &&
+                notice.code == 'cannot-unlink-last-provider'
+            ? l10n.cannotUnlinkLastProviderMessage
+            : l10n.genericErrorTitle;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      },
+      builder: (context, state) {
+        final googleLinked = state.linkedProviders.contains(
+          AuthProviderType.google,
+        );
+        final appleLinked = state.linkedProviders.contains(
+          AuthProviderType.apple,
+        );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _SectionLabel(l10n.profileConnectedAccountsTitle),
+            const SizedBox(height: 8),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  SwitchListTile.adaptive(
+                    secondary: const Icon(Icons.g_mobiledata, size: 30),
+                    title: Text(l10n.profileGoogleAccountLabel),
+                    subtitle: Text(
+                      googleLinked
+                          ? l10n.profileAccountLinkedStatus
+                          : l10n.profileAccountNotLinkedStatus,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: brand.muted),
+                    ),
+                    value: googleLinked,
+                    onChanged: state.isLinkingGoogle
+                        ? null
+                        : (enabled) {
+                            final cubit = context.read<LinkAccountsCubit>();
+                            enabled ? cubit.linkGoogle() : cubit.unlinkGoogle();
+                          },
+                  ),
+                  if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    SwitchListTile.adaptive(
+                      secondary: const Icon(Icons.apple),
+                      title: Text(l10n.profileAppleAccountLabel),
+                      subtitle: Text(
+                        appleLinked
+                            ? l10n.profileAccountLinkedStatus
+                            : l10n.profileAccountNotLinkedStatus,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodySmall?.copyWith(color: brand.muted),
+                      ),
+                      value: appleLinked,
+                      onChanged: state.isLinkingApple
+                          ? null
+                          : (enabled) {
+                              final cubit = context.read<LinkAccountsCubit>();
+                              enabled ? cubit.linkApple() : cubit.unlinkApple();
+                            },
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -1237,19 +1335,22 @@ class _PhotoSlot extends StatelessWidget {
               ),
             if (isUploading)
               ColoredBox(
-              color: Colors.black.withValues(alpha: 0.35),
-              child: const Center(
-                child: RepaintBoundary(
-                  child: ExcludeSemantics(
-                    child: SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
+                color: Colors.black.withValues(alpha: 0.35),
+                child: const Center(
+                  child: RepaintBoundary(
+                    child: ExcludeSemantics(
+                      child: SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

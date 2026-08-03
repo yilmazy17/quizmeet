@@ -517,6 +517,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileChangeLocationAction => 'Change';
 
   @override
+  String get profileConnectedAccountsTitle => 'Connected accounts';
+
+  @override
+  String get profileGoogleAccountLabel => 'Google account';
+
+  @override
+  String get profileAppleAccountLabel => 'Apple account';
+
+  @override
+  String get profileAccountLinkedStatus => 'Linked';
+
+  @override
+  String get profileAccountNotLinkedStatus => 'Not linked';
+
+  @override
+  String get cannotUnlinkLastProviderMessage =>
+      'You cannot remove your only sign-in method, as you would lose access to your account.';
+
+  @override
   String get profileThemeLabel => 'Theme';
 
   @override

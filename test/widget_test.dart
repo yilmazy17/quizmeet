@@ -39,25 +39,40 @@ class _FakeUnauthenticatedRepository implements AuthRepository {
   AppUser? get currentUser => null;
 
   @override
-  Future<Result<AppUser>> signInWithGoogle() async => throw UnimplementedError();
+  Future<Result<AppUser>> signInWithGoogle() async =>
+      throw UnimplementedError();
 
   @override
   Future<Result<AppUser>> signInWithApple() async => throw UnimplementedError();
 
   @override
-  Future<Result<AppUser>> linkGoogleToCurrentUser() async => throw UnimplementedError();
+  Future<Result<AppUser>> linkGoogleToCurrentUser() async =>
+      throw UnimplementedError();
 
   @override
-  Future<Result<AppUser>> linkAppleToCurrentUser() async => throw UnimplementedError();
+  Future<Result<AppUser>> linkAppleToCurrentUser() async =>
+      throw UnimplementedError();
 
   @override
-  Future<Result<void>> sendPhoneCode(String phoneNumber) async => throw UnimplementedError();
+  Future<Result<AppUser>> unlinkGoogleFromCurrentUser() async =>
+      throw UnimplementedError();
 
   @override
-  Future<Result<PhoneVerificationOutcome>> verifyPhoneCode(String smsCode) async => throw UnimplementedError();
+  Future<Result<AppUser>> unlinkAppleFromCurrentUser() async =>
+      throw UnimplementedError();
 
   @override
-  Future<Result<PhoneVerificationOutcome>> retryHeldPhoneCredential() async => throw UnimplementedError();
+  Future<Result<void>> sendPhoneCode(String phoneNumber) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Result<PhoneVerificationOutcome>> verifyPhoneCode(
+    String smsCode,
+  ) async => throw UnimplementedError();
+
+  @override
+  Future<Result<PhoneVerificationOutcome>> retryHeldPhoneCredential() async =>
+      throw UnimplementedError();
 
   @override
   void discardHeldPhoneCredential() {}
@@ -82,25 +97,40 @@ class _FakeAuthenticatedRepository implements AuthRepository {
   AppUser? get currentUser => _fakeUser;
 
   @override
-  Future<Result<AppUser>> signInWithGoogle() async => throw UnimplementedError();
+  Future<Result<AppUser>> signInWithGoogle() async =>
+      throw UnimplementedError();
 
   @override
   Future<Result<AppUser>> signInWithApple() async => throw UnimplementedError();
 
   @override
-  Future<Result<AppUser>> linkGoogleToCurrentUser() async => throw UnimplementedError();
+  Future<Result<AppUser>> linkGoogleToCurrentUser() async =>
+      throw UnimplementedError();
 
   @override
-  Future<Result<AppUser>> linkAppleToCurrentUser() async => throw UnimplementedError();
+  Future<Result<AppUser>> linkAppleToCurrentUser() async =>
+      throw UnimplementedError();
 
   @override
-  Future<Result<void>> sendPhoneCode(String phoneNumber) async => throw UnimplementedError();
+  Future<Result<AppUser>> unlinkGoogleFromCurrentUser() async =>
+      throw UnimplementedError();
 
   @override
-  Future<Result<PhoneVerificationOutcome>> verifyPhoneCode(String smsCode) async => throw UnimplementedError();
+  Future<Result<AppUser>> unlinkAppleFromCurrentUser() async =>
+      throw UnimplementedError();
 
   @override
-  Future<Result<PhoneVerificationOutcome>> retryHeldPhoneCredential() async => throw UnimplementedError();
+  Future<Result<void>> sendPhoneCode(String phoneNumber) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Result<PhoneVerificationOutcome>> verifyPhoneCode(
+    String smsCode,
+  ) async => throw UnimplementedError();
+
+  @override
+  Future<Result<PhoneVerificationOutcome>> retryHeldPhoneCredential() async =>
+      throw UnimplementedError();
 
   @override
   void discardHeldPhoneCredential() {}
@@ -120,14 +150,18 @@ class _FakeOnboardingRepository implements OnboardingRepository {
   const _FakeOnboardingRepository({this.complete = false});
 
   @override
-  Future<Result<bool>> checkOnboardingComplete(String uid) async => Ok(complete);
+  Future<Result<bool>> checkOnboardingComplete(String uid) async =>
+      Ok(complete);
 
   @override
-  Future<Result<void>> submitOnboarding(OnboardingDraft draft) async => const Ok(null);
+  Future<Result<void>> submitOnboarding(OnboardingDraft draft) async =>
+      const Ok(null);
 
   @override
-  Future<Result<String>> uploadPhoto({required File file, required int slotIndex}) async =>
-      throw UnimplementedError();
+  Future<Result<String>> uploadPhoto({
+    required File file,
+    required int slotIndex,
+  }) async => throw UnimplementedError();
 }
 
 class _FakeLocationRepository implements LocationRepository {
@@ -138,20 +172,26 @@ class _FakeLocationRepository implements LocationRepository {
   Future<Result<bool>> hasSavedLocation(String uid) async => Ok(hasLocation);
 
   @override
-  Future<Result<PickedLocation>> getCurrentDeviceLocation() async => throw UnimplementedError();
-
-  @override
-  Future<Result<String>> reverseGeocode({required double latitude, required double longitude}) async =>
+  Future<Result<PickedLocation>> getCurrentDeviceLocation() async =>
       throw UnimplementedError();
 
   @override
-  Future<Result<List<PlaceSuggestion>>> searchPlaces(String query) async => throw UnimplementedError();
+  Future<Result<String>> reverseGeocode({
+    required double latitude,
+    required double longitude,
+  }) async => throw UnimplementedError();
 
   @override
-  Future<Result<PickedLocation>> resolvePlace(String placeId) async => throw UnimplementedError();
+  Future<Result<List<PlaceSuggestion>>> searchPlaces(String query) async =>
+      throw UnimplementedError();
 
   @override
-  Future<Result<void>> saveLocation(PickedLocation location) async => throw UnimplementedError();
+  Future<Result<PickedLocation>> resolvePlace(String placeId) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Result<void>> saveLocation(PickedLocation location) async =>
+      throw UnimplementedError();
 }
 
 class _FakeQuizBuilderRepository implements QuizBuilderRepository {
@@ -162,49 +202,60 @@ class _FakeQuizBuilderRepository implements QuizBuilderRepository {
   Future<Result<List<Category>>> fetchCategories() async => const Ok([]);
 
   @override
-  Future<Result<List<Subcategory>>> fetchSubcategories(String categoryId) async => const Ok([]);
+  Future<Result<List<Subcategory>>> fetchSubcategories(
+    String categoryId,
+  ) async => const Ok([]);
 
   @override
   Future<Result<List<SeedQuestionSuggestion>>> fetchSeedSuggestions({
     required String categoryId,
     String? subcategoryId,
     required String languageCode,
-  }) async =>
-      const Ok([]);
+  }) async => const Ok([]);
 
   @override
-  Future<Result<String>> publishQuiz(QuizDraft draft) async => const Ok('quiz-id');
+  Future<Result<String>> publishQuiz(QuizDraft draft) async =>
+      const Ok('quiz-id');
 
   @override
-  Future<Result<QuizDraft>> loadQuizForEdit(String quizId) async => const Ok(QuizDraft());
+  Future<Result<QuizDraft>> loadQuizForEdit(String quizId) async =>
+      const Ok(QuizDraft());
 }
 
 class _FakeProfileRepository implements ProfileRepository {
   @override
-  Future<Result<Profile>> fetchProfile() async => const Ok(Profile(
-        name: '',
-        birthday: null,
-        gender: null,
-        photos: [null, null, null, null, null],
-        extendedInfo: ExtendedInfoDraft(),
-        locationDisplayName: null,
-      ));
+  Future<Result<Profile>> fetchProfile() async => const Ok(
+    Profile(
+      name: '',
+      birthday: null,
+      gender: null,
+      photos: [null, null, null, null, null],
+      extendedInfo: ExtendedInfoDraft(),
+      locationDisplayName: null,
+    ),
+  );
 
   @override
-  Future<Result<void>> updateBirthday(DateTime birthday) async => throw UnimplementedError();
-
-  @override
-  Future<Result<void>> updateGender(Gender gender) async => throw UnimplementedError();
-
-  @override
-  Future<Result<void>> updateExtendedInfo(ExtendedInfoDraft info) async => throw UnimplementedError();
-
-  @override
-  Future<Result<String>> uploadPhoto({required File file, required int slotIndex}) async =>
+  Future<Result<void>> updateBirthday(DateTime birthday) async =>
       throw UnimplementedError();
 
   @override
-  Future<Result<void>> updatePhotos(List<String?> photos) async => throw UnimplementedError();
+  Future<Result<void>> updateGender(Gender gender) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Result<void>> updateExtendedInfo(ExtendedInfoDraft info) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Result<String>> uploadPhoto({
+    required File file,
+    required int slotIndex,
+  }) async => throw UnimplementedError();
+
+  @override
+  Future<Result<void>> updatePhotos(List<String?> photos) async =>
+      throw UnimplementedError();
 
   @override
   Future<Result<void>> signOut() async => throw UnimplementedError();
@@ -219,18 +270,34 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     sl.registerLazySingleton<SettingsService>(() => SettingsService(prefs));
     sl.registerLazySingleton<ProfileRepository>(() => _FakeProfileRepository());
-    sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeUnauthenticatedRepository(), PurchasesService()));
-    sl.registerFactory<AuthFlowBloc>(() => AuthFlowBloc(_FakeUnauthenticatedRepository()));
-    sl.registerLazySingleton<OnboardingRepository>(() => const _FakeOnboardingRepository());
-    sl.registerFactory<OnboardingBloc>(() => OnboardingBloc(sl<OnboardingRepository>()));
-    sl.registerLazySingleton<LocationRepository>(() => const _FakeLocationRepository());
-    sl.registerLazySingleton<QuizBuilderRepository>(() => _FakeQuizBuilderRepository());
-    sl.registerFactory<QuizBuilderBloc>(() => QuizBuilderBloc(sl<QuizBuilderRepository>()));
+    sl.registerFactory<AuthBloc>(
+      () => AuthBloc(_FakeUnauthenticatedRepository(), PurchasesService()),
+    );
+    sl.registerFactory<AuthFlowBloc>(
+      () => AuthFlowBloc(_FakeUnauthenticatedRepository()),
+    );
+    sl.registerLazySingleton<OnboardingRepository>(
+      () => const _FakeOnboardingRepository(),
+    );
+    sl.registerFactory<OnboardingBloc>(
+      () => OnboardingBloc(sl<OnboardingRepository>()),
+    );
+    sl.registerLazySingleton<LocationRepository>(
+      () => const _FakeLocationRepository(),
+    );
+    sl.registerLazySingleton<QuizBuilderRepository>(
+      () => _FakeQuizBuilderRepository(),
+    );
+    sl.registerFactory<QuizBuilderBloc>(
+      () => QuizBuilderBloc(sl<QuizBuilderRepository>()),
+    );
   });
 
   tearDown(() => sl.reset());
 
-  testWidgets('Unauthenticated boot lands on the sign-in screen', (WidgetTester tester) async {
+  testWidgets('Unauthenticated boot lands on the sign-in screen', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const QuizmeetApp());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
@@ -239,9 +306,13 @@ void main() {
     expect(find.byType(AuthFlowPage), findsOneWidget);
   });
 
-  testWidgets('Authenticated but incomplete profile lands on onboarding', (WidgetTester tester) async {
+  testWidgets('Authenticated but incomplete profile lands on onboarding', (
+    WidgetTester tester,
+  ) async {
     sl.unregister<AuthBloc>();
-    sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeAuthenticatedRepository(), PurchasesService()));
+    sl.registerFactory<AuthBloc>(
+      () => AuthBloc(_FakeAuthenticatedRepository(), PurchasesService()),
+    );
 
     await tester.pumpWidget(const QuizmeetApp());
     await tester.pump();
@@ -251,11 +322,17 @@ void main() {
     expect(find.byType(OnboardingPage), findsOneWidget);
   });
 
-  testWidgets('Onboarded but no active quiz lands on quiz builder', (WidgetTester tester) async {
+  testWidgets('Onboarded but no active quiz lands on quiz builder', (
+    WidgetTester tester,
+  ) async {
     sl.unregister<AuthBloc>();
-    sl.registerFactory<AuthBloc>(() => AuthBloc(_FakeAuthenticatedRepository(), PurchasesService()));
+    sl.registerFactory<AuthBloc>(
+      () => AuthBloc(_FakeAuthenticatedRepository(), PurchasesService()),
+    );
     sl.unregister<OnboardingRepository>();
-    sl.registerLazySingleton<OnboardingRepository>(() => const _FakeOnboardingRepository(complete: true));
+    sl.registerLazySingleton<OnboardingRepository>(
+      () => const _FakeOnboardingRepository(complete: true),
+    );
 
     await tester.pumpWidget(const QuizmeetApp());
     await tester.pump();

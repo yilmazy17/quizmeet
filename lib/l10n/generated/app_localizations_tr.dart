@@ -515,6 +515,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileChangeLocationAction => 'Değiştir';
 
   @override
+  String get profileConnectedAccountsTitle => 'Bağlı hesaplar';
+
+  @override
+  String get profileGoogleAccountLabel => 'Google hesabı';
+
+  @override
+  String get profileAppleAccountLabel => 'Apple hesabı';
+
+  @override
+  String get profileAccountLinkedStatus => 'Bağlı';
+
+  @override
+  String get profileAccountNotLinkedStatus => 'Bağlı değil';
+
+  @override
+  String get cannotUnlinkLastProviderMessage =>
+      'Hesabınıza erişimi kaybetmemek için tek giriş yönteminizi kaldıramazsınız.';
+
+  @override
   String get profileThemeLabel => 'Tema';
 
   @override

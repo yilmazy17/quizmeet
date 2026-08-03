@@ -1022,6 +1022,42 @@ abstract class AppLocalizations {
   /// **'Change'**
   String get profileChangeLocationAction;
 
+  /// No description provided for @profileConnectedAccountsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected accounts'**
+  String get profileConnectedAccountsTitle;
+
+  /// No description provided for @profileGoogleAccountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Google account'**
+  String get profileGoogleAccountLabel;
+
+  /// No description provided for @profileAppleAccountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple account'**
+  String get profileAppleAccountLabel;
+
+  /// No description provided for @profileAccountLinkedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get profileAccountLinkedStatus;
+
+  /// No description provided for @profileAccountNotLinkedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked'**
+  String get profileAccountNotLinkedStatus;
+
+  /// No description provided for @cannotUnlinkLastProviderMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot remove your only sign-in method, as you would lose access to your account.'**
+  String get cannotUnlinkLastProviderMessage;
+
   /// No description provided for @profileThemeLabel.
   ///
   /// In en, this message translates to:

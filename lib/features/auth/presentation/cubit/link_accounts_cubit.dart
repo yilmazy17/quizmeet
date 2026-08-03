@@ -10,7 +10,11 @@ import 'link_accounts_state.dart';
 /// existing redirect logic takes it from there.
 class LinkAccountsCubit extends Cubit<LinkAccountsState> {
   LinkAccountsCubit(this._repository)
-      : super(LinkAccountsState(linkedProviders: _repository.currentUser?.linkedProviders ?? const []));
+    : super(
+        LinkAccountsState(
+          linkedProviders: _repository.currentUser?.linkedProviders ?? const [],
+        ),
+      );
 
   final AuthRepository _repository;
 
@@ -18,8 +22,14 @@ class LinkAccountsCubit extends Cubit<LinkAccountsState> {
     emit(state.copyWith(isLinkingGoogle: true, clearNotice: true));
     final result = await _repository.linkGoogleToCurrentUser();
     result.when(
-      ok: (user) => emit(state.copyWith(isLinkingGoogle: false, linkedProviders: user.linkedProviders)),
-      err: (failure) => emit(state.copyWith(isLinkingGoogle: false, notice: failure)),
+      ok: (user) => emit(
+        state.copyWith(
+          isLinkingGoogle: false,
+          linkedProviders: user.linkedProviders,
+        ),
+      ),
+      err: (failure) =>
+          emit(state.copyWith(isLinkingGoogle: false, notice: failure)),
     );
   }
 
@@ -27,8 +37,44 @@ class LinkAccountsCubit extends Cubit<LinkAccountsState> {
     emit(state.copyWith(isLinkingApple: true, clearNotice: true));
     final result = await _repository.linkAppleToCurrentUser();
     result.when(
-      ok: (user) => emit(state.copyWith(isLinkingApple: false, linkedProviders: user.linkedProviders)),
-      err: (failure) => emit(state.copyWith(isLinkingApple: false, notice: failure)),
+      ok: (user) => emit(
+        state.copyWith(
+          isLinkingApple: false,
+          linkedProviders: user.linkedProviders,
+        ),
+      ),
+      err: (failure) =>
+          emit(state.copyWith(isLinkingApple: false, notice: failure)),
+    );
+  }
+
+  Future<void> unlinkGoogle() async {
+    emit(state.copyWith(isLinkingGoogle: true, clearNotice: true));
+    final result = await _repository.unlinkGoogleFromCurrentUser();
+    result.when(
+      ok: (user) => emit(
+        state.copyWith(
+          isLinkingGoogle: false,
+          linkedProviders: user.linkedProviders,
+        ),
+      ),
+      err: (failure) =>
+          emit(state.copyWith(isLinkingGoogle: false, notice: failure)),
+    );
+  }
+
+  Future<void> unlinkApple() async {
+    emit(state.copyWith(isLinkingApple: true, clearNotice: true));
+    final result = await _repository.unlinkAppleFromCurrentUser();
+    result.when(
+      ok: (user) => emit(
+        state.copyWith(
+          isLinkingApple: false,
+          linkedProviders: user.linkedProviders,
+        ),
+      ),
+      err: (failure) =>
+          emit(state.copyWith(isLinkingApple: false, notice: failure)),
     );
   }
 }
