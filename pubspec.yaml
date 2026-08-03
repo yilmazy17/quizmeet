@@ -2,7 +2,7 @@ name: triviameet
 description: "TriviaMeet - quiz-based matching, not swiping."
 publish_to: 'none'
 
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.11.5
@@ -50,6 +50,7 @@ dependencies:
   http: ^1.6.0
   flutter_svg: ^2.2.1
   url_launcher: ^6.3.2
+  package_info_plus: ^10.2.1
 
   # Premium / in-app purchases (RevenueCat)
   purchases_flutter: ^9.6.0
@@ -83,4 +84,3 @@ flutter:
     - assets/my-quizzes/
     - assets/profile/
     - assets/paywall/
-

@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/quizmeet_colors.dart';
@@ -46,8 +47,40 @@ class LandingStep extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         const _LegalNotice(),
-        const SizedBox(height: 24),
+        const SizedBox(height: 8),
+        const _AppVersionLabel(),
+        const SizedBox(height: 16),
       ],
+    );
+  }
+}
+
+class _AppVersionLabel extends StatefulWidget {
+  const _AppVersionLabel();
+
+  @override
+  State<_AppVersionLabel> createState() => _AppVersionLabelState();
+}
+
+class _AppVersionLabelState extends State<_AppVersionLabel> {
+  late final Future<PackageInfo> _packageInfo = PackageInfo.fromPlatform();
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.quizmeetColors;
+    return FutureBuilder<PackageInfo>(
+      future: _packageInfo,
+      builder: (context, snapshot) {
+        final info = snapshot.data;
+        if (info == null) return const SizedBox.shrink();
+        return Text(
+          'v${info.version} (${info.buildNumber})',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: brand.muted.withValues(alpha: 0.55),
+          ),
+        );
+      },
     );
   }
 }
