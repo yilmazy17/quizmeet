@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/result.dart';
-import '../../domain/entities/chat_message.dart';
+import '../../domain/entities/chat_message_page.dart';
 import '../../domain/entities/chat_thread_detail.dart';
 
 sealed class ChatThreadEvent extends Equatable {
@@ -59,8 +59,12 @@ class ChatThreadDetailReceived extends ChatThreadEvent {
 class ChatThreadMessagesReceived extends ChatThreadEvent {
   const ChatThreadMessagesReceived(this.result);
 
-  final Result<List<ChatMessage>> result;
+  final Result<ChatMessagePage> result;
 
   @override
   List<Object?> get props => [result];
+}
+
+class ChatThreadOlderMessagesRequested extends ChatThreadEvent {
+  const ChatThreadOlderMessagesRequested();
 }

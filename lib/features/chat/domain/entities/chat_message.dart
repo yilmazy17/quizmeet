@@ -1,7 +1,12 @@
 import 'package:equatable/equatable.dart';
 
 class ChatMessage extends Equatable {
-  const ChatMessage({required this.id, required this.senderId, required this.text, required this.createdAt});
+  const ChatMessage({
+    required this.id,
+    required this.senderId,
+    required this.text,
+    required this.createdAt,
+  });
 
   final String id;
   final String senderId;

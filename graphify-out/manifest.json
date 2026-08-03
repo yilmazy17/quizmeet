@@ -30,9 +30,9 @@
     "semantic_hash": "4e073185f40ba36b49668415ca404e5c"
   },
   "database.rules.json": {
-    "mtime": 1785500600.0047858,
-    "ast_hash": "44136be181a97061796da5247fa426ad",
-    "semantic_hash": "44136be181a97061796da5247fa426ad"
+    "mtime": 1785785097.7401233,
+    "ast_hash": "c6381e85f330b26d37f57e38ec2c5194",
+    "semantic_hash": ""
   },
   "env.example.json": {
     "mtime": 1785767883.7132325,
@@ -95,8 +95,8 @@
     "semantic_hash": "a225a382d14d7b16b6f602a5c1d49331"
   },
   "lib/app.dart": {
-    "mtime": 1785770171.699759,
-    "ast_hash": "4b6c3b3619a01088a07a646df31ec431",
+    "mtime": 1785783746.3751056,
+    "ast_hash": "5ab21049cd287e91263498b09fd2cc02",
     "semantic_hash": ""
   },
   "lib/app_gate_cubit.dart": {
@@ -315,13 +315,13 @@
     "semantic_hash": ""
   },
   "lib/features/chat/chat_injector.dart": {
-    "mtime": 1785567346.8459513,
-    "ast_hash": "4f596987cb53aaebe4ff3972e8fa9d10",
-    "semantic_hash": "4f596987cb53aaebe4ff3972e8fa9d10"
+    "mtime": 1785785154.3364618,
+    "ast_hash": "9c3bd9b8037af77723cd9891f5e7b296",
+    "semantic_hash": ""
   },
   "lib/features/chat/data/repositories/chat_repository_impl.dart": {
-    "mtime": 1785779973.7418082,
-    "ast_hash": "79b6a88f24a9b168eda4bc3770b2fe94",
+    "mtime": 1785785097.4728034,
+    "ast_hash": "20f56a79de01a130ace20da567378377",
     "semantic_hash": ""
   },
   "lib/features/chat/domain/entities/chat_bucket.dart": {
@@ -330,9 +330,9 @@
     "semantic_hash": "a1151d7bf14de7728bee78256509d627"
   },
   "lib/features/chat/domain/entities/chat_message.dart": {
-    "mtime": 1785496632.4798057,
-    "ast_hash": "1fd8cc6dc4532c79863301c09d5c8b33",
-    "semantic_hash": "1fd8cc6dc4532c79863301c09d5c8b33"
+    "mtime": 1785785154.3443177,
+    "ast_hash": "b4e4588702b55b7db951b14ec6a668a3",
+    "semantic_hash": ""
   },
   "lib/features/chat/domain/entities/chat_thread_detail.dart": {
     "mtime": 1785590715.9244587,
@@ -340,19 +340,19 @@
     "semantic_hash": "afecf312b3809ef9b4d4196b40749da7"
   },
   "lib/features/chat/domain/entities/chat_thread_summary.dart": {
-    "mtime": 1785499494.6561577,
-    "ast_hash": "60d996b2d75e7a79f8a74e1a1da6bbac",
-    "semantic_hash": "60d996b2d75e7a79f8a74e1a1da6bbac"
+    "mtime": 1785785154.3451855,
+    "ast_hash": "f14aac1efe5602d4a5b1c5f875867baf",
+    "semantic_hash": ""
   },
   "lib/features/chat/domain/repositories/chat_repository.dart": {
-    "mtime": 1785757170.1290882,
-    "ast_hash": "84d530c8bb8625cb0691179fcefa88b4",
+    "mtime": 1785785097.3939893,
+    "ast_hash": "ee4b335613c02f2f537b7ad25de93a09",
     "semantic_hash": ""
   },
   "lib/features/chat/presentation/bloc/chat_list_bloc.dart": {
-    "mtime": 1785499563.0718317,
-    "ast_hash": "66fb13c20dc785ac9d7831d7c034558b",
-    "semantic_hash": "66fb13c20dc785ac9d7831d7c034558b"
+    "mtime": 1785785154.3489463,
+    "ast_hash": "b406cc9c0bb22524fe1ef786072e440d",
+    "semantic_hash": ""
   },
   "lib/features/chat/presentation/bloc/chat_list_event.dart": {
     "mtime": 1785496839.3017836,
@@ -360,23 +360,23 @@
     "semantic_hash": "76279a2202783c4fb5273d633a4c70c7"
   },
   "lib/features/chat/presentation/bloc/chat_list_state.dart": {
-    "mtime": 1785590761.5858078,
-    "ast_hash": "985f4323673fdeb38027a79736b13525",
-    "semantic_hash": "985f4323673fdeb38027a79736b13525"
+    "mtime": 1785785154.3498476,
+    "ast_hash": "4b43e128e48094335f75485c5be93342",
+    "semantic_hash": ""
   },
   "lib/features/chat/presentation/bloc/chat_thread_bloc.dart": {
-    "mtime": 1785760091.0018766,
-    "ast_hash": "fb0ecc107eb19fb02b7372a5a73e1383",
+    "mtime": 1785785154.3533757,
+    "ast_hash": "063993257c791603754ea95bfd3a0788",
     "semantic_hash": ""
   },
   "lib/features/chat/presentation/bloc/chat_thread_event.dart": {
-    "mtime": 1785760115.5108225,
-    "ast_hash": "dde53e133ecba030004b5df299df1204",
+    "mtime": 1785785163.606118,
+    "ast_hash": "674e2d3fe4396da31440fc5f24d6b27d",
     "semantic_hash": ""
   },
   "lib/features/chat/presentation/bloc/chat_thread_state.dart": {
-    "mtime": 1785757170.1376152,
-    "ast_hash": "a99377fe791ce92c33a79418d988edff",
+    "mtime": 1785785097.6550207,
+    "ast_hash": "e566124cbc8ebfe612acefa6cb15db73",
     "semantic_hash": ""
   },
   "lib/features/chat/presentation/bloc/pending_chat_message.dart": {
@@ -385,13 +385,13 @@
     "semantic_hash": "f204646f2b285fc66ea702f55eafa37c"
   },
   "lib/features/chat/presentation/pages/chat_list_page.dart": {
-    "mtime": 1785595131.0007608,
-    "ast_hash": "eadb6f40190a58f9ff773d69d752cdc3",
-    "semantic_hash": "eadb6f40190a58f9ff773d69d752cdc3"
+    "mtime": 1785784537.4409974,
+    "ast_hash": "9dba8d65fab27c5de0712484762bb86a",
+    "semantic_hash": ""
   },
   "lib/features/chat/presentation/pages/chat_thread_page.dart": {
-    "mtime": 1785761066.2766695,
-    "ast_hash": "fb34dd90e58fbba4e37210811bea2385",
+    "mtime": 1785785143.3968582,
+    "ast_hash": "400f41912524911ba2426f0337b9d42d",
     "semantic_hash": ""
   },
   "lib/features/location/data/repositories/location_repository_impl.dart": {
@@ -830,28 +830,28 @@
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations.dart": {
-    "mtime": 1785770682.3662903,
+    "mtime": 1785784569.4815068,
     "ast_hash": "45bd17f6f606afb3be8ef79a20e40e81",
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations_en.dart": {
-    "mtime": 1785770682.3595712,
+    "mtime": 1785784569.4743288,
     "ast_hash": "78c64a86c28f17a23c947757371c460b",
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations_tr.dart": {
-    "mtime": 1785770682.3630812,
+    "mtime": 1785784569.4780495,
     "ast_hash": "88eba20a643ffe7a697abd9602acc3a8",
     "semantic_hash": ""
   },
   "lib/main.dart": {
-    "mtime": 1785770041.2107966,
+    "mtime": 1785780557.3676023,
     "ast_hash": "149e47591b6cb3faed42fa074eef82c0",
     "semantic_hash": ""
   },
   "lib/routes.dart": {
-    "mtime": 1785770118.2373407,
-    "ast_hash": "eeb1916a53b020bcc966a00856586536",
+    "mtime": 1785784522.5136082,
+    "ast_hash": "fb8d75f84466f5555a5851d4f57a8721",
     "semantic_hash": ""
   },
   "lib/services/auth_service.dart": {
@@ -1275,8 +1275,8 @@
     "semantic_hash": ""
   },
   "lib/services/notification_service.dart": {
-    "mtime": 1785770118.2230213,
-    "ast_hash": "59b1fea38eca254b1584c32183dc7d58",
+    "mtime": 1785784522.5945303,
+    "ast_hash": "83a062d69e4af6afb02913e639cf114d",
     "semantic_hash": ""
   },
   "PUSH_NOTIFICATION_SPEC.md": {
@@ -1287,6 +1287,11 @@
   "lib/services/cloud_functions_service.dart": {
     "mtime": 1785779973.3749042,
     "ast_hash": "a62f235a349a73cc6fd2d20d04037993",
+    "semantic_hash": ""
+  },
+  "lib/features/chat/domain/entities/chat_message_page.dart": {
+    "mtime": 1785785097.3173745,
+    "ast_hash": "b119a221b6611799b445c019d5b7361a",
     "semantic_hash": ""
   }
 }

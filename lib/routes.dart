@@ -35,7 +35,6 @@ class AppRoutePaths {
   static const homeChat = '/home/chat';
   static const homeQuizzes = '/home/quizzes';
   static const homeProfile = '/home/profile';
-  static const chatThreadBase = '/chat';
 }
 
 GoRouter createAppRouter(AppGateCubit appGateCubit) {
@@ -116,13 +115,6 @@ GoRouter createAppRouter(AppGateCubit appGateCubit) {
           child: const QuizBuilderPage(),
         ),
       ),
-      GoRoute(
-        path: '${AppRoutePaths.chatThreadBase}/:attemptId',
-        pageBuilder: (context, state) => fadeTransitionPage(
-          key: state.pageKey,
-          child: ChatThreadPage(attemptId: state.pathParameters['attemptId']!),
-        ),
-      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             RootShellPage(navigationShell: navigationShell),
@@ -161,6 +153,17 @@ GoRouter createAppRouter(AppGateCubit appGateCubit) {
                   key: state.pageKey,
                   child: const ChatListPage(),
                 ),
+                routes: [
+                  GoRoute(
+                    path: ':attemptId',
+                    pageBuilder: (context, state) => fadeTransitionPage(
+                      key: state.pageKey,
+                      child: ChatThreadPage(
+                        attemptId: state.pathParameters['attemptId']!,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

@@ -6,7 +6,11 @@ import 'presentation/bloc/chat_list_bloc.dart';
 import 'presentation/bloc/chat_thread_bloc.dart';
 
 Future<void> setupChatInjector() async {
-  sl.registerLazySingleton<ChatRepository>(() => ChatRepositoryImpl(authService: sl<AuthService>()));
+  sl.registerLazySingleton<ChatRepository>(
+    () => ChatRepositoryImpl(authService: sl<AuthService>()),
+  );
   sl.registerFactory<ChatListBloc>(() => ChatListBloc(sl<ChatRepository>()));
-  sl.registerFactory<ChatThreadBloc>(() => ChatThreadBloc(sl<ChatRepository>(), sl<AuthService>()));
+  sl.registerFactory<ChatThreadBloc>(
+    () => ChatThreadBloc(sl<ChatRepository>(), sl<AuthService>()),
+  );
 }

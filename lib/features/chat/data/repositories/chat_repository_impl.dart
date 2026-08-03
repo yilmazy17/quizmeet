@@ -13,11 +13,13 @@ import '../../../../services/firestore_paths.dart';
 import '../../../browse/data/browse_candidate_mapper.dart';
 import '../../domain/entities/chat_bucket.dart';
 import '../../domain/entities/chat_message.dart';
+import '../../domain/entities/chat_message_page.dart';
 import '../../domain/entities/chat_thread_detail.dart';
 import '../../domain/entities/chat_thread_summary.dart';
 import '../../domain/repositories/chat_repository.dart';
 
 class ChatRepositoryImpl implements ChatRepository {
+  static const _messagePageSize = 30;
   ChatRepositoryImpl({
     required AuthService authService,
     FirebaseFirestore? firestore,
@@ -303,42 +305,30 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  Stream<Result<List<ChatMessage>>> watchMessages(String attemptId) {
+  Stream<Result<ChatMessagePage>> watchMessages(String attemptId) {
     // Message content lives in Realtime Database, not Firestore — see the
     // note on `rtdb` in `functions/src/index.ts`. `chatMessages/{attemptId}`
     // only exists once `chatParticipants/{attemptId}` has been written
     // (by `submitQuizAttempt` on a pass), which is also what the RTDB rules
     // check to authorize this read.
-    final controller = StreamController<Result<List<ChatMessage>>>();
+    final controller = StreamController<Result<ChatMessagePage>>();
     final subscription = _database
         .ref('chatMessages/$attemptId')
+        .orderByChild('createdAt')
+        .limitToLast(_messagePageSize + 1)
         .onValue
         .listen(
           (event) {
-            final raw = event.snapshot.value;
-            final messages = <ChatMessage>[];
-            if (raw is Map) {
-              for (final entry in raw.entries) {
-                final value = entry.value;
-                if (value is! Map) continue;
-                final createdAtMs = (value['createdAt'] as num?)?.toInt();
-                messages.add(
-                  ChatMessage(
-                    id: entry.key as String,
-                    senderId: value['senderId'] as String,
-                    text: value['text'] as String,
-                    createdAt: createdAtMs == null
-                        ? null
-                        : DateTime.fromMillisecondsSinceEpoch(createdAtMs),
-                  ),
-                );
-              }
+            final messages = _messagesFromSnapshot(event.snapshot);
+            final hasMore = messages.length > _messagePageSize;
+            final visible = hasMore
+                ? messages.sublist(messages.length - _messagePageSize)
+                : messages;
+            if (!controller.isClosed) {
+              controller.add(
+                Ok(ChatMessagePage(messages: visible, hasMore: hasMore)),
+              );
             }
-            messages.sort((a, b) {
-              if (a.createdAt == null || b.createdAt == null) return 0;
-              return a.createdAt!.compareTo(b.createdAt!);
-            });
-            if (!controller.isClosed) controller.add(Ok(messages));
           },
           onError: (Object e, StackTrace st) {
             if (!controller.isClosed)
@@ -349,6 +339,63 @@ class ChatRepositoryImpl implements ChatRepository {
         );
     controller.onCancel = subscription.cancel;
     return controller.stream;
+  }
+
+  @override
+  Future<Result<ChatMessagePage>> loadOlderMessages({
+    required String attemptId,
+    required ChatMessage before,
+  }) async {
+    try {
+      final beforeMs = before.createdAt?.millisecondsSinceEpoch;
+      if (beforeMs == null) {
+        return const Ok(ChatMessagePage(messages: [], hasMore: false));
+      }
+      final snapshot = await _database
+          .ref('chatMessages/$attemptId')
+          .orderByChild('createdAt')
+          .endBefore(beforeMs, key: before.id)
+          .limitToLast(_messagePageSize + 1)
+          .get();
+      final messages = _messagesFromSnapshot(snapshot);
+      final hasMore = messages.length > _messagePageSize;
+      return Ok(
+        ChatMessagePage(
+          messages: hasMore
+              ? messages.sublist(messages.length - _messagePageSize)
+              : messages,
+          hasMore: hasMore,
+        ),
+      );
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'load-older-messages'));
+    }
+  }
+
+  List<ChatMessage> _messagesFromSnapshot(DataSnapshot snapshot) {
+    final messages = <ChatMessage>[];
+    for (final child in snapshot.children) {
+      final value = child.value;
+      if (value is! Map) continue;
+      final createdAtMs = (value['createdAt'] as num?)?.toInt();
+      messages.add(
+        ChatMessage(
+          id: child.key!,
+          senderId: value['senderId'] as String,
+          text: value['text'] as String,
+          createdAt: createdAtMs == null
+              ? null
+              : DateTime.fromMillisecondsSinceEpoch(createdAtMs),
+        ),
+      );
+    }
+    messages.sort((a, b) {
+      final timeComparison = (a.createdAt ?? DateTime(0)).compareTo(
+        b.createdAt ?? DateTime(0),
+      );
+      return timeComparison != 0 ? timeComparison : a.id.compareTo(b.id);
+    });
+    return messages;
   }
 
   @override

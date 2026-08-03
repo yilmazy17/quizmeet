@@ -1,9 +1,7 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-
 import 'app_gate_cubit.dart';
 import 'core/di/injector.dart';
 import 'core/theme/app_theme.dart';
@@ -20,7 +18,6 @@ import 'settings_cubit.dart';
 
 class QuizmeetApp extends StatefulWidget {
   const QuizmeetApp({super.key});
-
   @override
   State<QuizmeetApp> createState() => _QuizmeetAppState();
 }
@@ -32,6 +29,7 @@ class _QuizmeetAppState extends State<QuizmeetApp> {
   late final GoRouter _router;
   NotificationService? _notificationService;
   StreamSubscription? _notificationAuthSubscription;
+  StreamSubscription<AppGateState>? _notificationGateSubscription;
 
   @override
   void initState() {
@@ -50,12 +48,19 @@ class _QuizmeetAppState extends State<QuizmeetApp> {
       _notificationAuthSubscription = _authBloc.stream.listen((state) {
         _notificationService?.syncUser(state.user?.uid);
       });
+      _notificationGateSubscription = _appGateCubit.stream.listen((state) {
+        _notificationService?.setAppReady(state.status == AppGateStatus.ready);
+      });
+      _notificationService?.setAppReady(
+        _appGateCubit.state.status == AppGateStatus.ready,
+      );
     }
   }
 
   @override
   void dispose() {
     _notificationAuthSubscription?.cancel();
+    _notificationGateSubscription?.cancel();
     _notificationService?.dispose();
     _appGateCubit.close();
     _authBloc.close();

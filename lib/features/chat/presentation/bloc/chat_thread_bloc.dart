@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../services/auth_service.dart';
+import '../../domain/entities/chat_message.dart';
 import '../../domain/repositories/chat_repository.dart';
 import 'chat_thread_event.dart';
 import 'chat_thread_state.dart';
@@ -15,6 +16,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     on<ChatThreadSendRequested>(_onSendRequested);
     on<ChatThreadDetailReceived>(_onDetailReceived);
     on<ChatThreadMessagesReceived>(_onMessagesReceived);
+    on<ChatThreadOlderMessagesRequested>(_onOlderMessagesRequested);
     on<ChatThreadUnmatchRequested>(_onUnmatchRequested);
   }
 
@@ -66,7 +68,13 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     Emitter<ChatThreadState> emit,
   ) {
     event.result.when(
-      ok: (messages) {
+      ok: (page) {
+        final wasEmpty = state.messages.isEmpty;
+        final messagesById = {
+          for (final message in state.messages) message.id: message,
+          for (final message in page.messages) message.id: message,
+        };
+        final messages = messagesById.values.toList()..sort(_compareMessages);
         // Drop any pending (optimistic) message that this now shows as
         // having actually arrived — matched on text from this user,
         // created no earlier than the pending copy (with a little slack
@@ -87,7 +95,11 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
         }).toList();
 
         emit(
-          state.copyWith(messages: messages, pendingMessages: remainingPending),
+          state.copyWith(
+            messages: messages,
+            pendingMessages: remainingPending,
+            hasMoreMessages: wasEmpty ? page.hasMore : state.hasMoreMessages,
+          ),
         );
         // A message can arrive live while this thread is already open — the
         // read receipt from `_onStarted` only covers what existed at open
@@ -98,6 +110,51 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
       },
       err: (failure) => emit(state.copyWith(loadFailure: failure)),
     );
+  }
+
+  Future<void> _onOlderMessagesRequested(
+    ChatThreadOlderMessagesRequested event,
+    Emitter<ChatThreadState> emit,
+  ) async {
+    final attemptId = _attemptId;
+    if (attemptId == null ||
+        state.messages.isEmpty ||
+        state.isLoadingOlderMessages ||
+        !state.hasMoreMessages) {
+      return;
+    }
+
+    emit(state.copyWith(isLoadingOlderMessages: true));
+    final result = await _repository.loadOlderMessages(
+      attemptId: attemptId,
+      before: state.messages.first,
+    );
+    result.when(
+      ok: (page) {
+        final messagesById = {
+          for (final message in state.messages) message.id: message,
+          for (final message in page.messages) message.id: message,
+        };
+        final messages = messagesById.values.toList()..sort(_compareMessages);
+        emit(
+          state.copyWith(
+            messages: messages,
+            isLoadingOlderMessages: false,
+            hasMoreMessages: page.hasMore,
+          ),
+        );
+      },
+      err: (failure) => emit(
+        state.copyWith(isLoadingOlderMessages: false, loadFailure: failure),
+      ),
+    );
+  }
+
+  static int _compareMessages(ChatMessage a, ChatMessage b) {
+    final timeComparison = (a.createdAt ?? DateTime(0)).compareTo(
+      b.createdAt ?? DateTime(0),
+    );
+    return timeComparison != 0 ? timeComparison : a.id.compareTo(b.id);
   }
 
   Future<void> _onSendRequested(

@@ -39,6 +39,7 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   GoRouter? _router;
+  bool _appIsReady = false;
   String? _registeredUid;
   String? _pendingPayload;
   StreamSubscription<String>? _tokenSubscription;
@@ -88,14 +89,24 @@ class NotificationService {
 
   void attachRouter(GoRouter router) {
     _router = router;
+    _openPendingNotificationIfPossible();
+  }
+
+  /// Notification taps received during a cold start must wait until auth,
+  /// onboarding and quiz gates finish. Navigating while the gate is still
+  /// bootstrapping makes GoRouter redirect to Splash and later to Discover,
+  /// discarding the intended notification destination.
+  void setAppReady(bool ready) {
+    _appIsReady = ready;
+    _openPendingNotificationIfPossible();
+  }
+
+  void _openPendingNotificationIfPossible() {
+    if (!_appIsReady || _router == null) return;
     final payload = _pendingPayload;
+    if (payload == null) return;
     _pendingPayload = null;
-    if (payload != null) {
-      Future<void>.delayed(
-        const Duration(milliseconds: 500),
-        () => _handlePayload(payload),
-      );
-    }
+    _handlePayload(payload);
   }
 
   Future<void> syncUser(String? uid) async {
@@ -205,14 +216,14 @@ class NotificationService {
 
   void _handleData(Map<String, dynamic> data) {
     final router = _router;
-    if (router == null) {
+    if (router == null || !_appIsReady) {
       _pendingPayload = jsonEncode(data);
       return;
     }
     final type = data['type']?.toString();
     final attemptId = data['attemptId']?.toString();
     if (type == 'message' && attemptId != null && attemptId.isNotEmpty) {
-      router.go('${AppRoutePaths.chatThreadBase}/$attemptId');
+      router.go('${AppRoutePaths.homeChat}/$attemptId');
     } else if (type == 'match') {
       router.go(AppRoutePaths.homeChat);
     } else {

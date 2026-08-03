@@ -1,5 +1,6 @@
 import '../../../../core/utils/result.dart';
 import '../entities/chat_message.dart';
+import '../entities/chat_message_page.dart';
 import '../entities/chat_thread_detail.dart';
 import '../entities/chat_thread_summary.dart';
 
@@ -20,8 +21,14 @@ abstract class ChatRepository {
   /// without the viewer needing to leave and reopen the thread.
   Stream<Result<ChatThreadDetail>> watchThreadDetail(String attemptId);
 
-  /// Live-updating message history, oldest first.
-  Stream<Result<List<ChatMessage>>> watchMessages(String attemptId);
+  /// Live-updating latest message page, oldest first.
+  Stream<Result<ChatMessagePage>> watchMessages(String attemptId);
+
+  /// Loads the next older page immediately before [before].
+  Future<Result<ChatMessagePage>> loadOlderMessages({
+    required String attemptId,
+    required ChatMessage before,
+  });
 
   /// Goes through the `sendChatMessage` Cloud Function, which enforces the
   /// first-touch/wait-for-reply rule server-side — never a direct Firestore

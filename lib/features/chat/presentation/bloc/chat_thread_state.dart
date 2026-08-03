@@ -12,6 +12,8 @@ class ChatThreadState extends Equatable {
     this.messages = const [],
     this.pendingMessages = const [],
     this.isSending = false,
+    this.isLoadingOlderMessages = false,
+    this.hasMoreMessages = true,
     this.isUnmatching = false,
     this.isUnmatched = false,
     this.loadFailure,
@@ -29,6 +31,8 @@ class ChatThreadState extends Equatable {
   final List<PendingChatMessage> pendingMessages;
 
   final bool isSending;
+  final bool isLoadingOlderMessages;
+  final bool hasMoreMessages;
   final bool isUnmatching;
   final bool isUnmatched;
   final Failure? loadFailure;
@@ -40,6 +44,8 @@ class ChatThreadState extends Equatable {
     List<ChatMessage>? messages,
     List<PendingChatMessage>? pendingMessages,
     bool? isSending,
+    bool? isLoadingOlderMessages,
+    bool? hasMoreMessages,
     bool? isUnmatching,
     bool? isUnmatched,
     Failure? loadFailure,
@@ -52,6 +58,9 @@ class ChatThreadState extends Equatable {
       messages: messages ?? this.messages,
       pendingMessages: pendingMessages ?? this.pendingMessages,
       isSending: isSending ?? this.isSending,
+      isLoadingOlderMessages:
+          isLoadingOlderMessages ?? this.isLoadingOlderMessages,
+      hasMoreMessages: hasMoreMessages ?? this.hasMoreMessages,
       isUnmatching: isUnmatching ?? this.isUnmatching,
       isUnmatched: isUnmatched ?? this.isUnmatched,
       loadFailure: loadFailure ?? this.loadFailure,
@@ -68,6 +77,8 @@ class ChatThreadState extends Equatable {
     messages,
     pendingMessages,
     isSending,
+    isLoadingOlderMessages,
+    hasMoreMessages,
     isUnmatching,
     isUnmatched,
     loadFailure,

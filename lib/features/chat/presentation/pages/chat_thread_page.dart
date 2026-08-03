@@ -50,8 +50,25 @@ class _ChatThreadViewState extends State<_ChatThreadView>
   late final _tabController = TabController(length: 2, vsync: this);
 
   @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_loadOlderMessagesNearTop);
+  }
+
+  void _loadOlderMessagesNearTop() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 240) {
+      context.read<ChatThreadBloc>().add(
+        const ChatThreadOlderMessagesRequested(),
+      );
+    }
+  }
+
+  @override
   void dispose() {
     _textController.dispose();
+    _scrollController.removeListener(_loadOlderMessagesNearTop);
     _scrollController.dispose();
     _tabController.dispose();
     super.dispose();
@@ -70,7 +87,7 @@ class _ChatThreadViewState extends State<_ChatThreadView>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
       _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
+        _scrollController.position.minScrollExtent,
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOut,
       );
@@ -145,7 +162,8 @@ class _ChatThreadViewState extends State<_ChatThreadView>
 
     return BlocConsumer<ChatThreadBloc, ChatThreadState>(
       listenWhen: (previous, current) =>
-          previous.messages.length != current.messages.length ||
+          (previous.messages.isEmpty ? null : previous.messages.last.id) !=
+              (current.messages.isEmpty ? null : current.messages.last.id) ||
           previous.pendingMessages.length != current.pendingMessages.length ||
           previous.actionFailure != current.actionFailure,
       listener: (context, state) {
@@ -230,13 +248,21 @@ class _ChatThreadViewState extends State<_ChatThreadView>
                                   )
                                 : ListView.builder(
                                     controller: _scrollController,
+                                    reverse: true,
                                     padding: const EdgeInsets.all(20),
                                     itemCount:
                                         state.messages.length +
                                         state.pendingMessages.length,
                                     itemBuilder: (context, index) {
-                                      if (index < state.messages.length) {
-                                        final message = state.messages[index];
+                                      final itemCount =
+                                          state.messages.length +
+                                          state.pendingMessages.length;
+                                      final chronologicalIndex =
+                                          itemCount - 1 - index;
+                                      if (chronologicalIndex <
+                                          state.messages.length) {
+                                        final message =
+                                            state.messages[chronologicalIndex];
                                         return _MessageBubble(
                                           text: message.text,
                                           isMine:
@@ -244,7 +270,8 @@ class _ChatThreadViewState extends State<_ChatThreadView>
                                         );
                                       }
                                       final pending =
-                                          state.pendingMessages[index -
+                                          state
+                                              .pendingMessages[chronologicalIndex -
                                               state.messages.length];
                                       return _MessageBubble(
                                         text: pending.text,
