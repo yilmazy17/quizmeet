@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart' hide Result;
-import 'package:flutter/material.dart';
-import 'package:purchases_flutter/purchases_flutter.dart' show Offerings, Package;
+import 'package:purchases_flutter/purchases_flutter.dart'
+    show Offerings, Package;
 
 import '../../../../core/error/error_reporter.dart';
 import '../../../../core/error/failure.dart';
@@ -46,10 +48,10 @@ class PremiumRepositoryImpl implements PremiumRepository {
     required PurchasesService purchasesService,
     FirebaseFirestore? firestore,
     FirebaseFunctions? functions,
-  })  : _authService = authService,
-        _purchasesService = purchasesService,
-        _firestore = firestore ?? FirestorePaths.instance,
-        _functions = functions ?? FirebaseFunctions.instance;
+  }) : _authService = authService,
+       _purchasesService = purchasesService,
+       _firestore = firestore ?? FirestorePaths.instance,
+       _functions = functions ?? FirebaseFunctions.instance;
 
   final AuthService _authService;
   final PurchasesService _purchasesService;
@@ -87,26 +89,57 @@ class PremiumRepositoryImpl implements PremiumRepository {
       return Ok(_toStatus(snapshot.data()));
     } on FirebaseException catch (e, st) {
       return Err(
-        FriendlyError.from(e, st, context: 'fetch-premium-status', fallback: UnknownFailure(e.message ?? e.code)),
+        FriendlyError.from(
+          e,
+          st,
+          context: 'fetch-premium-status',
+          fallback: UnknownFailure(e.message ?? e.code),
+        ),
       );
     } catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'fetch-premium-status-failed'));
+      return Err(
+        FriendlyError.from(e, st, context: 'fetch-premium-status-failed'),
+      );
     }
   }
 
   @override
   Stream<PremiumStatus> watchStatus() {
-    // Unlike every other repository stream (chat, etc.), this one is
-    // consumed via raw `.listen()` at several call sites rather than a
-    // `Result`-aware `StreamBuilder`, so an error here must never reach
-    // those subscribers — most commonly `permission-denied` for the brief
-    // window between sign-out clearing the session and this widget actually
-    // unmounting. Swallowed (just reported) rather than surfaced: there's no
-    // sensible `PremiumStatus` to emit for a doc that just became
-    // unreadable, and subscribers already tolerate a stale last-known value.
-    return FirestorePaths.userDoc(_firestore, _uid).snapshots().map((snapshot) => _toStatus(snapshot.data())).handleError(
-          (Object e, StackTrace st) => ErrorReporter.capture(e, st, context: 'watch-premium-status'),
-        );
+    // The shell has several simultaneous premium listeners. During sign-out
+    // Firebase Auth becomes null just before Flutter disposes that shell, so
+    // Firestore can deliver one final permission-denied event to each one.
+    // Own the subscription here so that expected event closes quietly and
+    // never escapes into raw `.listen()` consumers or the global zone.
+    late final StreamController<PremiumStatus> controller;
+    StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? subscription;
+
+    controller = StreamController<PremiumStatus>(
+      onListen: () {
+        subscription = FirestorePaths.userDoc(_firestore, _uid)
+            .snapshots()
+            .listen(
+              (snapshot) => controller.add(_toStatus(snapshot.data())),
+              onError: (Object error, StackTrace stackTrace) {
+                final signedOutPermissionError =
+                    _authService.currentUser == null &&
+                    error is FirebaseException &&
+                    error.code == 'permission-denied';
+                if (!signedOutPermissionError) {
+                  ErrorReporter.capture(
+                    error,
+                    stackTrace,
+                    context: 'watch-premium-status',
+                  );
+                }
+                if (!controller.isClosed) {
+                  controller.close();
+                }
+              },
+            );
+      },
+      onCancel: () => subscription?.cancel(),
+    );
+    return controller.stream;
   }
 
   PremiumStatus _toStatus(Map<String, dynamic>? data) {
@@ -123,50 +156,70 @@ class PremiumRepositoryImpl implements PremiumRepository {
   @override
   Future<Result<List<PurchasablePlan>>> fetchSubscriptionPlans() async {
     try {
-      final offering = (await _purchasesService.getOfferings()).getOffering(_premiumOfferingId);
+      final offering = (await _purchasesService.getOfferings()).getOffering(
+        _premiumOfferingId,
+      );
       if (offering == null) return const Ok([]);
       final plans = <PurchasablePlan>[];
-      if (offering.monthly != null) plans.add(_toPlan(offering.monthly!, PlanPeriod.monthly));
-      if (offering.sixMonth != null) plans.add(_toPlan(offering.sixMonth!, PlanPeriod.semiAnnual));
-      if (offering.annual != null) plans.add(_toPlan(offering.annual!, PlanPeriod.annual));
+      if (offering.monthly != null)
+        plans.add(_toPlan(offering.monthly!, PlanPeriod.monthly));
+      if (offering.sixMonth != null)
+        plans.add(_toPlan(offering.sixMonth!, PlanPeriod.semiAnnual));
+      if (offering.annual != null)
+        plans.add(_toPlan(offering.annual!, PlanPeriod.annual));
       return Ok(plans);
     } catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'fetch-subscription-plans-failed'));
+      return Err(
+        FriendlyError.from(e, st, context: 'fetch-subscription-plans-failed'),
+      );
     }
   }
 
   @override
   Future<Result<List<PurchasablePlan>>> fetchRetryCreditPlans() async {
     try {
-      final offering = (await _purchasesService.getOfferings()).getOffering(_retryCreditOfferingId);
+      final offering = (await _purchasesService.getOfferings()).getOffering(
+        _retryCreditOfferingId,
+      );
       if (offering == null) return const Ok([]);
       final plans = <PurchasablePlan>[];
       for (final entry in _retryCreditPackageQuantities.entries) {
-        
         final package = _findPackage(offering.availablePackages, entry.key);
-        
+
         if (package != null) {
-          plans.add(_toPlan(package, PlanPeriod.oneTime, quantity: entry.value));}
+          plans.add(
+            _toPlan(package, PlanPeriod.oneTime, quantity: entry.value),
+          );
+        }
       }
       return Ok(plans);
     } catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'fetch-retry-credit-plans-failed'));
+      return Err(
+        FriendlyError.from(e, st, context: 'fetch-retry-credit-plans-failed'),
+      );
     }
   }
 
   @override
   Future<Result<List<PurchasablePlan>>> fetchQuizCreditPlans() async {
     try {
-      final offering = (await _purchasesService.getOfferings()).getOffering(_quizCreditOfferingId);
+      final offering = (await _purchasesService.getOfferings()).getOffering(
+        _quizCreditOfferingId,
+      );
       if (offering == null) return const Ok([]);
       final plans = <PurchasablePlan>[];
       for (final entry in _quizCreditPackageQuantities.entries) {
         final package = _findPackage(offering.availablePackages, entry.key);
-        if (package != null) plans.add(_toPlan(package, PlanPeriod.oneTime, quantity: entry.value));
+        if (package != null)
+          plans.add(
+            _toPlan(package, PlanPeriod.oneTime, quantity: entry.value),
+          );
       }
       return Ok(plans);
     } catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'fetch-quiz-credit-plans-failed'));
+      return Err(
+        FriendlyError.from(e, st, context: 'fetch-quiz-credit-plans-failed'),
+      );
     }
   }
 
@@ -199,11 +252,20 @@ class PremiumRepositoryImpl implements PremiumRepository {
   @override
   Future<Result<void>> useRetryCredit(String targetId) async {
     try {
-      await _functions.httpsCallable('useRetryCredit').call<Map<String, dynamic>>({'targetId': targetId});
+      await _functions
+          .httpsCallable('useRetryCredit')
+          .call<Map<String, dynamic>>({'targetId': targetId});
       return const Ok(null);
     } on FirebaseFunctionsException catch (e, st) {
       final code = e.message ?? e.code;
-      return Err(FriendlyError.from(e, st, context: 'use-retry-credit', fallback: BusinessRuleFailure(code)));
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'use-retry-credit',
+          fallback: BusinessRuleFailure(code),
+        ),
+      );
     } catch (e, st) {
       return Err(FriendlyError.from(e, st, context: 'use-retry-credit-failed'));
     }
@@ -215,7 +277,9 @@ class PremiumRepositoryImpl implements PremiumRepository {
       await _purchasesService.restorePurchases();
       return const Ok(null);
     } catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'restore-purchases-failed'));
+      return Err(
+        FriendlyError.from(e, st, context: 'restore-purchases-failed'),
+      );
     }
   }
 
@@ -234,7 +298,11 @@ class PremiumRepositoryImpl implements PremiumRepository {
     return null;
   }
 
-  PurchasablePlan _toPlan(Package package, PlanPeriod period, {int quantity = 1}) {
+  PurchasablePlan _toPlan(
+    Package package,
+    PlanPeriod period, {
+    int quantity = 1,
+  }) {
     return PurchasablePlan(
       identifier: package.identifier,
       priceString: package.storeProduct.priceString,

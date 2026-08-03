@@ -105,9 +105,9 @@
     "semantic_hash": "f4ce39a2f371d7e61905955deb3981e4"
   },
   "lib/core/di/injector.dart": {
-    "mtime": 1785596596.0534928,
-    "ast_hash": "4dd7daee4c13ab56f88f066d3a961e05",
-    "semantic_hash": "4dd7daee4c13ab56f88f066d3a961e05"
+    "mtime": 1785752066.5387785,
+    "ast_hash": "23472f78f9b97fc89049284b6ab48551",
+    "semantic_hash": ""
   },
   "lib/core/error/error_reporter.dart": {
     "mtime": 1785409035.3984654,
@@ -320,9 +320,9 @@
     "semantic_hash": "4f596987cb53aaebe4ff3972e8fa9d10"
   },
   "lib/features/chat/data/repositories/chat_repository_impl.dart": {
-    "mtime": 1785590742.1778505,
-    "ast_hash": "ffef585c2acce0fcf1a537a8e55f5526",
-    "semantic_hash": "ffef585c2acce0fcf1a537a8e55f5526"
+    "mtime": 1785751888.9475007,
+    "ast_hash": "ca828020737755690af0de10a3bdf6f7",
+    "semantic_hash": ""
   },
   "lib/features/chat/domain/entities/chat_bucket.dart": {
     "mtime": 1785590709.3411224,
@@ -555,9 +555,9 @@
     "semantic_hash": "e46f857927b3672a2190a7a2be03dbde"
   },
   "lib/features/premium/data/repositories/premium_repository_impl.dart": {
-    "mtime": 1785616465.6206248,
-    "ast_hash": "76ec506c8befc1b0128b335ba8754c70",
-    "semantic_hash": "76ec506c8befc1b0128b335ba8754c70"
+    "mtime": 1785751889.0315669,
+    "ast_hash": "15d28af5149c57f6384439a2087adb04",
+    "semantic_hash": ""
   },
   "lib/features/premium/domain/entities/premium_status.dart": {
     "mtime": 1785514099.4707992,
@@ -830,17 +830,17 @@
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations.dart": {
-    "mtime": 1785751399.1541162,
+    "mtime": 1785751645.5092802,
     "ast_hash": "b9ad5293c45c63728029655c2a65e53d",
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations_en.dart": {
-    "mtime": 1785751399.1477518,
+    "mtime": 1785751645.502892,
     "ast_hash": "f46da5bf6dab281410bdc7feb1a9925b",
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations_tr.dart": {
-    "mtime": 1785751399.1510968,
+    "mtime": 1785751645.5067532,
     "ast_hash": "f72108fbebde02d50dffd6743785a037",
     "semantic_hash": ""
   },
@@ -875,9 +875,9 @@
     "semantic_hash": "e2d494fdce10599ba9b58d91d62fd187"
   },
   "lib/services/remote_config_service.dart": {
-    "mtime": 1785493967.9742298,
-    "ast_hash": "9f40a4db56c923b650010db046060dd2",
-    "semantic_hash": "9f40a4db56c923b650010db046060dd2"
+    "mtime": 1785752066.5367396,
+    "ast_hash": "b87feaee031d9f7d5e96f814bbfaa21f",
+    "semantic_hash": ""
   },
   "lib/services/settings_service.dart": {
     "mtime": 1785596557.8053067,

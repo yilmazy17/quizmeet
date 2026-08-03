@@ -11,6 +11,7 @@ import '../../features/premium/premium_injector.dart';
 import '../../features/profile/profile_injector.dart';
 import '../../features/quiz_builder/quiz_builder_injector.dart';
 import '../../features/quiz_solve/quiz_solve_injector.dart';
+import '../../services/auth_service.dart';
 import '../../services/purchases_service.dart';
 import '../../services/remote_config_service.dart';
 import '../../services/settings_service.dart';
@@ -22,11 +23,13 @@ import '../../services/settings_service.dart';
 final GetIt sl = GetIt.instance;
 
 Future<void> setupInjector() async {
-  sl.registerLazySingleton<RemoteConfigService>(() => RemoteConfigService());
   sl.registerLazySingleton<PurchasesService>(() => PurchasesService());
   final prefs = await SharedPreferences.getInstance();
   sl.registerLazySingleton<SettingsService>(() => SettingsService(prefs));
   await setupAuthInjector();
+  sl.registerLazySingleton<RemoteConfigService>(
+    () => RemoteConfigService(authService: sl<AuthService>()),
+  );
   await setupBrowseInjector();
   await setupChatInjector();
   await setupLocationInjector();
