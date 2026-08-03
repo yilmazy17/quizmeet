@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
@@ -17,13 +18,25 @@ class AuthService {
   final fb_auth.FirebaseAuth _firebaseAuth;
   bool _googleSignInInitialized = false;
 
+
   Stream<fb_auth.User?> authStateChanges() => _firebaseAuth.authStateChanges();
 
   fb_auth.User? get currentUser => _firebaseAuth.currentUser;
 
   Future<void> _ensureGoogleSignInInitialized() async {
     if (_googleSignInInitialized) return;
-    await GoogleSignIn.instance.initialize();
+    final serverClientId = defaultTargetPlatform == TargetPlatform.android
+        ? '35793494495-ioe5i3c9ip41jkcjhnq0uc0i10mkcph5.apps.googleusercontent.com'
+        : '';
+    if (defaultTargetPlatform == TargetPlatform.android &&
+        serverClientId.isEmpty) {
+      throw StateError(
+        'GOOGLE_SIGN_IN_SERVER_CLIENT_ID is required on Android.',
+      );
+    }
+    await GoogleSignIn.instance.initialize(
+      serverClientId: serverClientId.isEmpty ? null : serverClientId,
+    );
     _googleSignInInitialized = true;
   }
 

@@ -5,13 +5,13 @@
     "semantic_hash": "ad17afb9621cefed17aa46fd3b38cdfa"
   },
   "android/app/build.gradle.kts": {
-    "mtime": 1785747955.4451532,
+    "mtime": 1785766426.593618,
     "ast_hash": "a0fae143fafea604070ef2285a480071",
     "semantic_hash": ""
   },
   "android/app/google-services.json": {
-    "mtime": 1785746620.5405674,
-    "ast_hash": "941f1303fc5c533e1e2a01e722f7e2dd",
+    "mtime": 1785766427.9545171,
+    "ast_hash": "50f61945b456a3fa2c538a1a78629c39",
     "semantic_hash": ""
   },
   "android/app/src/main/kotlin/com/example/quizmeet/MainActivity.kt": {
@@ -20,12 +20,12 @@
     "semantic_hash": "339122b1196b3e3bb9d4b69cb62a64ef"
   },
   "android/build.gradle.kts": {
-    "mtime": 1785746619.012735,
+    "mtime": 1785766426.5930378,
     "ast_hash": "f11f360aed44d4f6871b398346af14f0",
     "semantic_hash": "f11f360aed44d4f6871b398346af14f0"
   },
   "android/settings.gradle.kts": {
-    "mtime": 1785746619.0123312,
+    "mtime": 1785766426.5926676,
     "ast_hash": "4e073185f40ba36b49668415ca404e5c",
     "semantic_hash": "4e073185f40ba36b49668415ca404e5c"
   },
@@ -35,9 +35,9 @@
     "semantic_hash": "44136be181a97061796da5247fa426ad"
   },
   "env.example.json": {
-    "mtime": 1785513206.127311,
-    "ast_hash": "f35d6ba0d70c6c283d955940ba57a6e6",
-    "semantic_hash": "f35d6ba0d70c6c283d955940ba57a6e6"
+    "mtime": 1785766551.4252024,
+    "ast_hash": "21f5875de3c4611a4d6c48d15f0601e7",
+    "semantic_hash": ""
   },
   "firebase.json": {
     "mtime": 1785583984.7216103,
@@ -825,22 +825,22 @@
     "semantic_hash": ""
   },
   "lib/firebase_options.dart": {
-    "mtime": 1785746624.1437576,
+    "mtime": 1785766431.2733786,
     "ast_hash": "5b4f6d8e2292fa86af4d6bb5baffbf50",
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations.dart": {
-    "mtime": 1785758500.4316304,
+    "mtime": 1785765407.6737936,
     "ast_hash": "45bd17f6f606afb3be8ef79a20e40e81",
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations_en.dart": {
-    "mtime": 1785758500.4253254,
+    "mtime": 1785765407.6669025,
     "ast_hash": "78c64a86c28f17a23c947757371c460b",
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations_tr.dart": {
-    "mtime": 1785758500.428646,
+    "mtime": 1785765407.6705384,
     "ast_hash": "88eba20a643ffe7a697abd9602acc3a8",
     "semantic_hash": ""
   },
@@ -855,8 +855,8 @@
     "semantic_hash": "7ef326d38e82ea972ad72925b636486b"
   },
   "lib/services/auth_service.dart": {
-    "mtime": 1785751399.6063645,
-    "ast_hash": "628daeebbaf0855e2416517967dfe9cc",
+    "mtime": 1785766559.6865227,
+    "ast_hash": "b30424be6147b24c0970035b597f35ac",
     "semantic_hash": ""
   },
   "lib/services/firestore_paths.dart": {
@@ -870,9 +870,9 @@
     "semantic_hash": "8fd627528613e7b383a31757ed7bf6fe"
   },
   "lib/services/purchases_service.dart": {
-    "mtime": 1785614867.0225475,
-    "ast_hash": "e2d494fdce10599ba9b58d91d62fd187",
-    "semantic_hash": "e2d494fdce10599ba9b58d91d62fd187"
+    "mtime": 1785765363.6419673,
+    "ast_hash": "62f219dbfa0bf926d8cbe9dc003cb271",
+    "semantic_hash": ""
   },
   "lib/services/remote_config_service.dart": {
     "mtime": 1785752066.5367396,
@@ -975,9 +975,9 @@
     "semantic_hash": "ec8c43b5ff0bd44f4de2897b7fc5b17d"
   },
   "REVENUECAT_SETUP.md": {
-    "mtime": 1785584764.7088096,
-    "ast_hash": "4f76d5782c2a0d9d2f5b92bbffdc3d3c",
-    "semantic_hash": "4f76d5782c2a0d9d2f5b92bbffdc3d3c"
+    "mtime": 1785764718.8612623,
+    "ast_hash": "0a2ccb1859c6f4f45b48c79c269c2d64",
+    "semantic_hash": ""
   },
   "StepNotes.txt": {
     "mtime": 1785676547.3560724,
@@ -1005,8 +1005,8 @@
     "semantic_hash": "cd24975d74a5ea06e30248a82b93df50"
   },
   "pubspec.yaml": {
-    "mtime": 1785747490.6718435,
-    "ast_hash": "776e873d44dfd73dc21e111feeecdc93",
+    "mtime": 1785765376.6830566,
+    "ast_hash": "b7d0fed3546addfd5175c4a4ead2df2c",
     "semantic_hash": ""
   },
   "assets/browse/tab-browse.svg": {

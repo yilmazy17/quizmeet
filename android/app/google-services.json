@@ -39,6 +39,14 @@
           }
         },
         {
+          "client_id": "35793494495-qr6rf8et8cuiujdn3dq6fobi54armkcm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.softrick.quizmeet",
+            "certificate_hash": "dc6e997c70e272b2bbe70c684abd6e1a546b1695"
+          }
+        },
+        {
           "client_id": "35793494495-ioe5i3c9ip41jkcjhnq0uc0i10mkcph5.apps.googleusercontent.com",
           "client_type": 3
         }

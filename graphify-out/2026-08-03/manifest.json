@@ -35,9 +35,9 @@
     "semantic_hash": "44136be181a97061796da5247fa426ad"
   },
   "env.example.json": {
-    "mtime": 1785513206.127311,
-    "ast_hash": "f35d6ba0d70c6c283d955940ba57a6e6",
-    "semantic_hash": "f35d6ba0d70c6c283d955940ba57a6e6"
+    "mtime": 1785764718.7644522,
+    "ast_hash": "645624006c3a695e890f3513a39247c3",
+    "semantic_hash": ""
   },
   "firebase.json": {
     "mtime": 1785583984.7216103,
@@ -390,8 +390,8 @@
     "semantic_hash": "eadb6f40190a58f9ff773d69d752cdc3"
   },
   "lib/features/chat/presentation/pages/chat_thread_page.dart": {
-    "mtime": 1785760101.8151598,
-    "ast_hash": "0e1566420131f44f14d7110f7f82c7ac",
+    "mtime": 1785761066.2766695,
+    "ast_hash": "fb34dd90e58fbba4e37210811bea2385",
     "semantic_hash": ""
   },
   "lib/features/location/data/repositories/location_repository_impl.dart": {
@@ -870,9 +870,9 @@
     "semantic_hash": "8fd627528613e7b383a31757ed7bf6fe"
   },
   "lib/services/purchases_service.dart": {
-    "mtime": 1785614867.0225475,
-    "ast_hash": "e2d494fdce10599ba9b58d91d62fd187",
-    "semantic_hash": "e2d494fdce10599ba9b58d91d62fd187"
+    "mtime": 1785764735.3507388,
+    "ast_hash": "62f219dbfa0bf926d8cbe9dc003cb271",
+    "semantic_hash": ""
   },
   "lib/services/remote_config_service.dart": {
     "mtime": 1785752066.5367396,
@@ -975,9 +975,9 @@
     "semantic_hash": "ec8c43b5ff0bd44f4de2897b7fc5b17d"
   },
   "REVENUECAT_SETUP.md": {
-    "mtime": 1785584764.7088096,
-    "ast_hash": "4f76d5782c2a0d9d2f5b92bbffdc3d3c",
-    "semantic_hash": "4f76d5782c2a0d9d2f5b92bbffdc3d3c"
+    "mtime": 1785764718.8612623,
+    "ast_hash": "0a2ccb1859c6f4f45b48c79c269c2d64",
+    "semantic_hash": ""
   },
   "StepNotes.txt": {
     "mtime": 1785676547.3560724,
@@ -1270,8 +1270,8 @@
     "semantic_hash": ""
   },
   "lib/shared/widgets/report_modal.dart": {
-    "mtime": 1785757170.1248415,
-    "ast_hash": "5791363f7f11d6449bdf6117acb40a9a",
+    "mtime": 1785761094.5306203,
+    "ast_hash": "0ed6e561cd74b530c87a677f017b7308",
     "semantic_hash": ""
   }
 }
