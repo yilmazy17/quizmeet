@@ -10,13 +10,17 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
   BrowseBloc(this._repository) : super(const BrowseState()) {
     on<BrowseStarted>(_onStarted);
     on<BrowseRefreshRequested>(_onRefresh);
+    on<BrowseNextCandidateRequested>(_onNextCandidate);
     on<BrowseDistanceRangeChanged>(_onDistanceRangeChanged);
     on<BrowseAgeRangeChanged>(_onAgeRangeChanged);
   }
 
   final BrowseRepository _repository;
 
-  Future<void> _onStarted(BrowseStarted event, Emitter<BrowseState> emit) async {
+  Future<void> _onStarted(
+    BrowseStarted event,
+    Emitter<BrowseState> emit,
+  ) async {
     emit(state.copyWith(isLoading: true, clearFailure: true));
     var minDistanceKm = state.minDistanceKm;
     var maxDistanceKm = state.maxDistanceKm;
@@ -47,26 +51,34 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
       maxAgeYears: maxAgeYears,
     );
     result.when(
-      ok: (candidates) => emit(state.copyWith(
-        candidates: candidates,
-        isLoading: false,
-        minDistanceKm: minDistanceKm,
-        maxDistanceKm: maxDistanceKm,
-        minAgeYears: minAgeYears,
-        maxAgeYears: maxAgeYears,
-      )),
-      err: (failure) => emit(state.copyWith(
-        isLoading: false,
-        failure: failure,
-        minDistanceKm: minDistanceKm,
-        maxDistanceKm: maxDistanceKm,
-        minAgeYears: minAgeYears,
-        maxAgeYears: maxAgeYears,
-      )),
+      ok: (candidates) => emit(
+        state.copyWith(
+          candidates: candidates,
+          currentCandidateIndex: 0,
+          isLoading: false,
+          minDistanceKm: minDistanceKm,
+          maxDistanceKm: maxDistanceKm,
+          minAgeYears: minAgeYears,
+          maxAgeYears: maxAgeYears,
+        ),
+      ),
+      err: (failure) => emit(
+        state.copyWith(
+          isLoading: false,
+          failure: failure,
+          minDistanceKm: minDistanceKm,
+          maxDistanceKm: maxDistanceKm,
+          minAgeYears: minAgeYears,
+          maxAgeYears: maxAgeYears,
+        ),
+      ),
     );
   }
 
-  Future<void> _onRefresh(BrowseRefreshRequested event, Emitter<BrowseState> emit) async {
+  Future<void> _onRefresh(
+    BrowseRefreshRequested event,
+    Emitter<BrowseState> emit,
+  ) async {
     emit(state.copyWith(isLoading: true, clearFailure: true));
     final result = await _repository.fetchCandidates(
       minDistanceKm: state.minDistanceKm,
@@ -75,19 +87,36 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
       maxAgeYears: state.maxAgeYears,
     );
     result.when(
-      ok: (candidates) => emit(state.copyWith(candidates: candidates, isLoading: false)),
-      err: (failure) => emit(state.copyWith(isLoading: false, failure: failure)),
+      ok: (candidates) => emit(
+        state.copyWith(
+          candidates: candidates,
+          currentCandidateIndex: 0,
+          isLoading: false,
+        ),
+      ),
+      err: (failure) =>
+          emit(state.copyWith(isLoading: false, failure: failure)),
     );
   }
 
-  Future<void> _onDistanceRangeChanged(BrowseDistanceRangeChanged event, Emitter<BrowseState> emit) async {
-    emit(state.copyWith(
-      minDistanceKm: event.minDistanceKm,
-      maxDistanceKm: event.maxDistanceKm,
-      isLoading: true,
-      clearFailure: true,
-    ));
-    unawaited(_repository.saveDistanceRange(minDistanceKm: event.minDistanceKm, maxDistanceKm: event.maxDistanceKm));
+  Future<void> _onDistanceRangeChanged(
+    BrowseDistanceRangeChanged event,
+    Emitter<BrowseState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        minDistanceKm: event.minDistanceKm,
+        maxDistanceKm: event.maxDistanceKm,
+        isLoading: true,
+        clearFailure: true,
+      ),
+    );
+    unawaited(
+      _repository.saveDistanceRange(
+        minDistanceKm: event.minDistanceKm,
+        maxDistanceKm: event.maxDistanceKm,
+      ),
+    );
     final result = await _repository.fetchCandidates(
       minDistanceKm: event.minDistanceKm,
       maxDistanceKm: event.maxDistanceKm,
@@ -95,19 +124,36 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
       maxAgeYears: state.maxAgeYears,
     );
     result.when(
-      ok: (candidates) => emit(state.copyWith(candidates: candidates, isLoading: false)),
-      err: (failure) => emit(state.copyWith(isLoading: false, failure: failure)),
+      ok: (candidates) => emit(
+        state.copyWith(
+          candidates: candidates,
+          currentCandidateIndex: 0,
+          isLoading: false,
+        ),
+      ),
+      err: (failure) =>
+          emit(state.copyWith(isLoading: false, failure: failure)),
     );
   }
 
-  Future<void> _onAgeRangeChanged(BrowseAgeRangeChanged event, Emitter<BrowseState> emit) async {
-    emit(state.copyWith(
-      minAgeYears: event.minAgeYears,
-      maxAgeYears: event.maxAgeYears,
-      isLoading: true,
-      clearFailure: true,
-    ));
-    unawaited(_repository.saveAgeRange(minAgeYears: event.minAgeYears, maxAgeYears: event.maxAgeYears));
+  Future<void> _onAgeRangeChanged(
+    BrowseAgeRangeChanged event,
+    Emitter<BrowseState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        minAgeYears: event.minAgeYears,
+        maxAgeYears: event.maxAgeYears,
+        isLoading: true,
+        clearFailure: true,
+      ),
+    );
+    unawaited(
+      _repository.saveAgeRange(
+        minAgeYears: event.minAgeYears,
+        maxAgeYears: event.maxAgeYears,
+      ),
+    );
     final result = await _repository.fetchCandidates(
       minDistanceKm: state.minDistanceKm,
       maxDistanceKm: state.maxDistanceKm,
@@ -115,8 +161,28 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
       maxAgeYears: event.maxAgeYears,
     );
     result.when(
-      ok: (candidates) => emit(state.copyWith(candidates: candidates, isLoading: false)),
-      err: (failure) => emit(state.copyWith(isLoading: false, failure: failure)),
+      ok: (candidates) => emit(
+        state.copyWith(
+          candidates: candidates,
+          currentCandidateIndex: 0,
+          isLoading: false,
+        ),
+      ),
+      err: (failure) =>
+          emit(state.copyWith(isLoading: false, failure: failure)),
+    );
+  }
+
+  void _onNextCandidate(
+    BrowseNextCandidateRequested event,
+    Emitter<BrowseState> emit,
+  ) {
+    if (state.candidates.isEmpty) return;
+    emit(
+      state.copyWith(
+        currentCandidateIndex:
+            (state.currentCandidateIndex + 1) % state.candidates.length,
+      ),
     );
   }
 }

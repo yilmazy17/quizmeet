@@ -1232,6 +1232,12 @@ abstract class AppLocalizations {
   /// **'Solve {name}\'s quiz'**
   String browseSolveQuizAction(String name);
 
+  /// No description provided for @browseTryNextPersonAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Try next person'**
+  String get browseTryNextPersonAction;
+
   /// No description provided for @browseDistanceAwayLabel.
   ///
   /// In en, this message translates to:

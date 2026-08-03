@@ -12,6 +12,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
+import '../../../../shared/widgets/app_secondary_button.dart';
 import '../../../../shared/widgets/step_progress_bar.dart';
 import '../../../onboarding/presentation/extended_info_labels.dart';
 import '../../../premium/domain/entities/premium_status.dart';
@@ -66,7 +67,11 @@ class CandidateProfilePreviewPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(candidate.displayName)),
       body: SafeArea(
-        child: CandidateProfileBody(candidate: candidate, alreadyMatched: alreadyMatched, onMatchCreated: onMatchCreated),
+        child: CandidateProfileBody(
+          candidate: candidate,
+          alreadyMatched: alreadyMatched,
+          onMatchCreated: onMatchCreated,
+        ),
       ),
     );
   }
@@ -77,11 +82,18 @@ class CandidateProfilePreviewPage extends StatelessWidget {
 /// Self-contained (brings its own padding) so it can be dropped into any
 /// body: [CandidateProfilePreviewPage]'s `Scaffold`, or a `TabBarView` page.
 class CandidateProfileBody extends StatefulWidget {
-  const CandidateProfileBody({super.key, required this.candidate, this.alreadyMatched = false, this.onMatchCreated});
+  const CandidateProfileBody({
+    super.key,
+    required this.candidate,
+    this.alreadyMatched = false,
+    this.onMatchCreated,
+    this.onTryNextPerson,
+  });
 
   final BrowseCandidate candidate;
   final bool alreadyMatched;
   final VoidCallback? onMatchCreated;
+  final VoidCallback? onTryNextPerson;
 
   @override
   State<CandidateProfileBody> createState() => _CandidateProfileBodyState();
@@ -102,7 +114,9 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
     // should lift the instant `isPremium` actually changes (a purchase's
     // webhook landing, or an expiration), not only after this page is
     // reopened.
-    _premiumSubscription = sl<PremiumRepository>().watchStatus().listen((status) {
+    _premiumSubscription = sl<PremiumRepository>().watchStatus().listen((
+      status,
+    ) {
       if (mounted) setState(() => _isPremium = status.isPremium);
     });
   }
@@ -116,7 +130,9 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
   Future<void> _openPhotoPaywall(BuildContext context) async {
     await showPaywallSheet<bool>(
       context,
-      (_) => PhotoUnlockPaywallPage(candidateDisplayName: widget.candidate.displayName),
+      (_) => PhotoUnlockPaywallPage(
+        candidateDisplayName: widget.candidate.displayName,
+      ),
     );
   }
 
@@ -131,7 +147,10 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
     // `isBlockedFromSolving` already accounts for purchased `extraQuizCredits`
     // — if the user has one banked, this is false and the attempt proceeds
     // straight through (the server spends the credit automatically).
-    final blocked = statusResult.when(ok: (status) => status.isBlockedFromSolving, err: (_) => false);
+    final blocked = statusResult.when(
+      ok: (status) => status.isBlockedFromSolving,
+      err: (_) => false,
+    );
     if (blocked) {
       // Which paywall to show is randomized each time — subscription vs.
       // one-time quiz credits — per product decision, rather than always
@@ -139,7 +158,9 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
       final showCreditsPaywall = Random().nextBool();
       await showPaywallSheet<bool>(
         context,
-        (_) => showCreditsPaywall ? const QuizCreditsPaywallPage() : const DailyLimitPaywallPage(),
+        (_) => showCreditsPaywall
+            ? const QuizCreditsPaywallPage()
+            : const DailyLimitPaywallPage(),
       );
       return;
     }
@@ -180,28 +201,39 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
                       height: 320,
                       child: candidate.mainPhotoUrl == null
                           ? ColoredBox(color: brand.elevatedSurface)
-                          : ((widget.alreadyMatched || _isPremium) && candidate.photoUrls.length > 1)
-                              ? _PhotoGallery(photoUrls: candidate.photoUrls)
-                              : _buildMaybeBlurredPhoto(context, brand),
+                          : ((widget.alreadyMatched || _isPremium) &&
+                                candidate.photoUrls.length > 1)
+                          ? _PhotoGallery(photoUrls: candidate.photoUrls)
+                          : _buildMaybeBlurredPhoto(context, brand),
                     ),
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    candidate.age == null ? candidate.displayName : '${candidate.displayName}, ${candidate.age}',
+                    candidate.age == null
+                        ? candidate.displayName
+                        : '${candidate.displayName}, ${candidate.age}',
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   if (candidate.locationDisplayName != null) ...[
                     const SizedBox(height: 4),
-                    _InfoRow(icon: Icons.location_on_outlined, text: candidate.locationDisplayName!),
+                    _InfoRow(
+                      icon: Icons.location_on_outlined,
+                      text: candidate.locationDisplayName!,
+                    ),
                   ],
                   const SizedBox(height: 4),
                   Text(
                     l10n.commonInterestsCount(candidate.commonCategoryCount),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: brand.muted),
                   ),
                   ..._extendedInfoRows(context, l10n, candidate),
                   const SizedBox(height: 16),
-                  Text(l10n.browseInterestsLabel, style: Theme.of(context).textTheme.labelMedium),
+                  Text(
+                    l10n.browseInterestsLabel,
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
                   const SizedBox(height: 9),
                   if (categories == null)
                     const AppLoadingIndicator()
@@ -211,7 +243,10 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
                       runSpacing: 8,
                       children: [
                         for (final categoryId in candidate.categoryIds)
-                          AppChip(label: _nameFor(categories, categoryId, locale), selected: false),
+                          AppChip(
+                            label: _nameFor(categories, categoryId, locale),
+                            selected: false,
+                          ),
                       ],
                     ),
                 ],
@@ -224,6 +259,13 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
               label: l10n.browseSolveQuizAction(candidate.displayName),
               onPressed: () => _handleSolveQuizTap(context),
             ),
+            if (widget.onTryNextPerson != null) ...[
+              const SizedBox(height: 8),
+              AppSecondaryButton(
+                label: l10n.browseTryNextPersonAction,
+                onPressed: widget.onTryNextPerson,
+              ),
+            ],
           ],
         ],
       ),
@@ -242,7 +284,10 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
       // then fade the photo in.
       loadingBuilder: (context, child, progress) => progress == null
           ? child
-          : ColoredBox(color: brand.elevatedSurface, child: const AppLoadingIndicator()),
+          : ColoredBox(
+              color: brand.elevatedSurface,
+              child: const AppLoadingIndicator(),
+            ),
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
         if (wasSynchronouslyLoaded) return child;
         return AnimatedOpacity(
@@ -259,7 +304,11 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
       fit: StackFit.expand,
       children: [
         ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 30, sigmaY: 30, tileMode: TileMode.decal),
+          imageFilter: ImageFilter.blur(
+            sigmaX: 30,
+            sigmaY: 30,
+            tileMode: TileMode.decal,
+          ),
           child: photo,
         ),
         Positioned.fill(
@@ -277,23 +326,33 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
                         width: 52,
                         height: 52,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(gradient: brand.gradient, borderRadius: AppRadii.avatar),
-                        child: Icon(Icons.lock_outline, color: brand.onGradient, size: 22),
+                        decoration: BoxDecoration(
+                          gradient: brand.gradient,
+                          borderRadius: AppRadii.avatar,
+                        ),
+                        child: Icon(
+                          Icons.lock_outline,
+                          color: brand.onGradient,
+                          size: 22,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       Text(
                         l10n.photoPaywallTapToUnlock,
                         textAlign: TextAlign.center,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         l10n.photoPaywallTitle(widget.candidate.displayName),
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white70),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodySmall?.copyWith(color: Colors.white70),
                       ),
                     ],
                   ),
@@ -306,20 +365,46 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
     );
   }
 
-  List<Widget> _extendedInfoRows(BuildContext context, AppLocalizations l10n, BrowseCandidate candidate) {
+  List<Widget> _extendedInfoRows(
+    BuildContext context,
+    AppLocalizations l10n,
+    BrowseCandidate candidate,
+  ) {
     final rows = <Widget>[
-      if (candidate.job != null) _InfoRow(icon: Icons.work_outline, text: candidate.job!),
-      if (candidate.school != null) _InfoRow(icon: Icons.school_outlined, text: candidate.school!),
-      if (candidate.height != null) _InfoRow(icon: Icons.height, text: l10n.browseHeightValue(candidate.height!)),
+      if (candidate.job != null)
+        _InfoRow(icon: Icons.work_outline, text: candidate.job!),
+      if (candidate.school != null)
+        _InfoRow(icon: Icons.school_outlined, text: candidate.school!),
+      if (candidate.height != null)
+        _InfoRow(
+          icon: Icons.height,
+          text: l10n.browseHeightValue(candidate.height!),
+        ),
       if (candidate.relationshipGoal != null)
-        _InfoRow(icon: Icons.favorite_border, text: relationshipGoalLabel(l10n, candidate.relationshipGoal!)),
+        _InfoRow(
+          icon: Icons.favorite_border,
+          text: relationshipGoalLabel(l10n, candidate.relationshipGoal!),
+        ),
       if (candidate.smoking != null)
-        _InfoRow(icon: Icons.local_bar_outlined, text: smokingLabel(l10n, candidate.smoking!)),
+        _InfoRow(
+          icon: Icons.local_bar_outlined,
+          text: smokingLabel(l10n, candidate.smoking!),
+        ),
       if (candidate.drinking != null)
-        _InfoRow(icon: Icons.local_bar_outlined, text: drinkingLabel(l10n, candidate.drinking!)),
-      if (candidate.religion != null) _InfoRow(icon: Icons.self_improvement_outlined, text: candidate.religion!),
+        _InfoRow(
+          icon: Icons.local_bar_outlined,
+          text: drinkingLabel(l10n, candidate.drinking!),
+        ),
+      if (candidate.religion != null)
+        _InfoRow(
+          icon: Icons.self_improvement_outlined,
+          text: candidate.religion!,
+        ),
       if (candidate.zodiacSign != null)
-        _InfoRow(icon: Icons.star_border, text: zodiacSignLabel(l10n, candidate.zodiacSign!)),
+        _InfoRow(
+          icon: Icons.star_border,
+          text: zodiacSignLabel(l10n, candidate.zodiacSign!),
+        ),
     ];
     return rows.isEmpty ? const [] : [const SizedBox(height: 14), ...rows];
   }
@@ -400,7 +485,10 @@ class _PhotoGalleryState extends State<_PhotoGallery> {
               // it's actually decoded.
               loadingBuilder: (context, child, progress) => progress == null
                   ? child
-                  : ColoredBox(color: brand.elevatedSurface, child: const AppLoadingIndicator()),
+                  : ColoredBox(
+                      color: brand.elevatedSurface,
+                      child: const AppLoadingIndicator(),
+                    ),
               frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
                 if (wasSynchronouslyLoaded) return child;
                 return AnimatedOpacity(
@@ -416,7 +504,10 @@ class _PhotoGalleryState extends State<_PhotoGallery> {
           top: 10,
           left: 10,
           right: 10,
-          child: StepProgressBar(current: _index + 1, total: widget.photoUrls.length),
+          child: StepProgressBar(
+            current: _index + 1,
+            total: widget.photoUrls.length,
+          ),
         ),
       ],
     );
@@ -435,7 +526,8 @@ class _KeepAlivePage extends StatefulWidget {
   State<_KeepAlivePage> createState() => _KeepAlivePageState();
 }
 
-class _KeepAlivePageState extends State<_KeepAlivePage> with AutomaticKeepAliveClientMixin<_KeepAlivePage> {
+class _KeepAlivePageState extends State<_KeepAlivePage>
+    with AutomaticKeepAliveClientMixin<_KeepAlivePage> {
   @override
   bool get wantKeepAlive => true;
 
@@ -461,7 +553,9 @@ class _InfoRow extends StatelessWidget {
         children: [
           Icon(icon, size: 18, color: brand.muted),
           const SizedBox(width: 8),
-          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          ),
         ],
       ),
     );

@@ -15,8 +15,15 @@ class BrowseRefreshRequested extends BrowseEvent {
   const BrowseRefreshRequested();
 }
 
+class BrowseNextCandidateRequested extends BrowseEvent {
+  const BrowseNextCandidateRequested();
+}
+
 class BrowseDistanceRangeChanged extends BrowseEvent {
-  const BrowseDistanceRangeChanged({required this.minDistanceKm, required this.maxDistanceKm});
+  const BrowseDistanceRangeChanged({
+    required this.minDistanceKm,
+    required this.maxDistanceKm,
+  });
 
   final int minDistanceKm;
   final int maxDistanceKm;
@@ -26,7 +33,10 @@ class BrowseDistanceRangeChanged extends BrowseEvent {
 }
 
 class BrowseAgeRangeChanged extends BrowseEvent {
-  const BrowseAgeRangeChanged({required this.minAgeYears, required this.maxAgeYears});
+  const BrowseAgeRangeChanged({
+    required this.minAgeYears,
+    required this.maxAgeYears,
+  });
 
   final int minAgeYears;
   final int maxAgeYears;

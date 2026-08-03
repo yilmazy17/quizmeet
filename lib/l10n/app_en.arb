@@ -301,6 +301,7 @@
   "@browseSolveQuizAction": {
     "placeholders": {"name": {"type": "String"}}
   },
+  "browseTryNextPersonAction": "Try next person",
   "browseDistanceAwayLabel": "{km} km away",
   "@browseDistanceAwayLabel": {
     "placeholders": {"km": {"type": "int"}}

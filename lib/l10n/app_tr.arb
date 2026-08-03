@@ -200,6 +200,7 @@
   "browseInterestsLabel": "İlgi alanları",
   "browseHeightValue": "{height} cm",
   "browseSolveQuizAction": "{name} adlı kişinin quizini çöz",
+  "browseTryNextPersonAction": "Sıradaki kişiyi dene",
 
   "quizSolvePageTitle": "{name} adlı kişinin quizi",
   "quizSolveQuestionCounter": "{total} sorudan {current}.",

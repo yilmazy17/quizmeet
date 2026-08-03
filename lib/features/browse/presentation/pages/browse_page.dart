@@ -1,22 +1,14 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injector.dart';
-import '../../../../core/router/fade_page_route.dart';
-import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../../../shared/widgets/app_avatar.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/premium_app_bar.dart';
 import '../../../../shared/widgets/premium_status_builder.dart';
-import '../../../premium/domain/entities/premium_status.dart';
-import '../../../premium/domain/repositories/premium_repository.dart';
 import '../../domain/entities/browse_candidate.dart';
 import '../bloc/browse_bloc.dart';
 import '../bloc/browse_event.dart';
@@ -326,35 +318,8 @@ class _AgeFilterSheetState extends State<_AgeFilterSheet> {
   }
 }
 
-class _CandidateList extends StatefulWidget {
+class _CandidateList extends StatelessWidget {
   const _CandidateList();
-
-  @override
-  State<_CandidateList> createState() => _CandidateListState();
-}
-
-class _CandidateListState extends State<_CandidateList> {
-  bool _isPremium = false;
-  StreamSubscription<PremiumStatus>? _premiumSubscription;
-
-  @override
-  void initState() {
-    super.initState();
-    // Live listener so a change in `isPremium` (purchase, expiration, or a
-    // manual Firestore edit) shows/hides every row's photo instantly
-    // instead of only after the list is rebuilt some other way.
-    _premiumSubscription = sl<PremiumRepository>().watchStatus().listen((
-      status,
-    ) {
-      if (mounted) setState(() => _isPremium = status.isPremium);
-    });
-  }
-
-  @override
-  void dispose() {
-    _premiumSubscription?.cancel();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -365,11 +330,8 @@ class _CandidateListState extends State<_CandidateList> {
       listenWhen: (previous, current) =>
           previous.candidates != current.candidates,
       listener: (context, state) {
-        // Warm the image cache for each candidate's (still-blurred) main
-        // photo as soon as the list loads, so CandidateProfilePreviewPage
-        // doesn't show a blank loading gap when opened — the blur itself is
-        // applied at render time (ImageFiltered), so a precached decode is
-        // all that's needed for it to paint instantly.
+        // Warm candidate photos before they become the active profile so
+        // moving to the next person feels immediate.
         for (final candidate in state.candidates) {
           final url = candidate.mainPhotoUrl;
           if (url != null) {
@@ -427,19 +389,33 @@ class _CandidateListState extends State<_CandidateList> {
             ),
           );
         } else {
-          content = ListView.separated(
-            padding: const EdgeInsets.all(20),
-            itemCount: state.candidates.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 9),
-            itemBuilder: (context, index) => _CandidateCard(
-              candidate: state.candidates[index],
-              isPremium: _isPremium,
-            ),
+          final index = state.currentCandidateIndex.clamp(
+            0,
+            state.candidates.length - 1,
           );
-          return RefreshIndicator(
-            onRefresh: () async =>
-                context.read<BrowseBloc>().add(const BrowseRefreshRequested()),
-            child: content,
+          final candidate = state.candidates[index];
+          return AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0.06, 0),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            ),
+            child: CandidateProfileBody(
+              key: ValueKey(candidate.uid),
+              candidate: candidate,
+              onMatchCreated: () => context.read<BrowseBloc>().add(
+                const BrowseRefreshRequested(),
+              ),
+              onTryNextPerson: () => context.read<BrowseBloc>().add(
+                const BrowseNextCandidateRequested(),
+              ),
+            ),
           );
         }
 
@@ -460,106 +436,6 @@ class _CandidateListState extends State<_CandidateList> {
           ),
         );
       },
-    );
-  }
-}
-
-class _CandidateCard extends StatelessWidget {
-  const _CandidateCard({required this.candidate, required this.isPremium});
-
-  final BrowseCandidate candidate;
-
-  /// Premium unlocks photos everywhere, not just the preview page — a
-  /// premium browser sees the candidate's actual (unblurred) main photo
-  /// here instead of the initial-letter placeholder.
-  final bool isPremium;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final brand = context.quizmeetColors;
-    final distanceKm = candidate.distanceKm;
-
-    return AppCard(
-      borderRadius: AppRadii.listRow,
-      onTap: () {
-        // Captured as a plain Dart reference, not read again later — a page
-        // pushed via `Navigator.push` from here sits in the same Navigator
-        // but outside this widget's `Provider` scope, so `context.read` from
-        // deep inside the solve flow can't reach this `BrowseBloc` on its
-        // own once a match is created several pages down.
-        final browseBloc = context.read<BrowseBloc>();
-        Navigator.of(context).push(
-          FadePageRoute(
-            builder: (_) => CandidateProfilePreviewPage(
-              candidate: candidate,
-              onMatchCreated: () =>
-                  browseBloc.add(const BrowseRefreshRequested()),
-            ),
-          ),
-        );
-      },
-      child: Row(
-        children: [
-          AppAvatar(
-            label: candidate.displayName.isEmpty
-                ? '?'
-                : candidate.displayName.substring(0, 1).toUpperCase(),
-            size: 44,
-            child: (isPremium && candidate.mainPhotoUrl != null)
-                ? Image.network(
-                    candidate.mainPhotoUrl!,
-                    fit: BoxFit.cover,
-                    width: 44,
-                    height: 44,
-                    // Already warmed by this list's own `precacheImage` pass
-                    // above, so this is a cache hit in the common case —
-                    // same tinted-placeholder/fade-in fallback used
-                    // elsewhere for the rare miss.
-                    loadingBuilder: (context, child, progress) =>
-                        progress == null
-                        ? child
-                        : ColoredBox(color: brand.elevatedSurface),
-                    frameBuilder:
-                        (context, child, frame, wasSynchronouslyLoaded) {
-                          if (wasSynchronouslyLoaded) return child;
-                          return AnimatedOpacity(
-                            opacity: frame == null ? 0 : 1,
-                            duration: const Duration(milliseconds: 200),
-                            child: child,
-                          );
-                        },
-                  )
-                : null,
-          ),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  candidate.displayName,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  distanceKm == null
-                      ? l10n.commonInterestsCount(candidate.commonCategoryCount)
-                      : '${l10n.commonInterestsCount(candidate.commonCategoryCount)} · '
-                            '${l10n.browseDistanceAwayLabel(distanceKm.round())}',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: brand.muted),
-                ),
-              ],
-            ),
-          ),
-          Icon(
-            Icons.chevron_right,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-        ],
-      ),
     );
   }
 }

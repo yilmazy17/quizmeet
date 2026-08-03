@@ -638,6 +638,9 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get browseTryNextPersonAction => 'Sıradaki kişiyi dene';
+
+  @override
   String browseDistanceAwayLabel(int km) {
     return '$km km uzaklıkta';
   }

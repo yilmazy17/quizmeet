@@ -1282,8 +1282,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "features_location_domain_repositories_location_repository_dart",
-      "community": 50,
-      "community_name": "app.dart",
+      "community": 60,
+      "community_name": "app_gate_cubit.dart",
       "norm_label": "features/location/domain/repositories/location_repository.dart"
     },
     {
@@ -1381,8 +1381,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_app_gate_cubit_appgatestate",
-      "community": 60,
-      "community_name": "app_gate_cubit.dart",
+      "community": 13,
+      "community_name": "location_picker_page.dart",
       "norm_label": "appgatestate"
     },
     {
@@ -1403,8 +1403,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_app_gate_cubit_appgatecubit",
-      "community": 60,
-      "community_name": "app_gate_cubit.dart",
+      "community": 13,
+      "community_name": "location_picker_page.dart",
       "norm_label": "appgatecubit"
     },
     {
@@ -1524,8 +1524,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "streamsubscription",
-      "community": 61,
-      "community_name": "category_cache_service.dart",
+      "community": 170,
+      "community_name": "dart:async",
       "norm_label": "streamsubscription"
     },
     {
@@ -1590,8 +1590,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "dart_async",
-      "community": 61,
-      "community_name": "category_cache_service.dart",
+      "community": 170,
+      "community_name": "dart:async",
       "norm_label": "dart:async"
     },
     {
@@ -1942,8 +1942,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "services_purchases_service_dart",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "services/purchases_service.dart"
     },
     {
@@ -1953,8 +1953,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "services_remote_config_service_dart",
-      "community": 96,
-      "community_name": "quiz_solve_bloc.dart",
+      "community": 41,
+      "community_name": "../../../core/utils/result.dart",
       "norm_label": "../../services/remote_config_service.dart"
     },
     {
@@ -2228,8 +2228,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_core_router_go_router_refresh_stream",
-      "community": 61,
-      "community_name": "category_cache_service.dart",
+      "community": 170,
+      "community_name": "dart:async",
       "norm_label": "go_router_refresh_stream.dart"
     },
     {
@@ -2239,8 +2239,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_core_router_go_router_refresh_stream_gorouterrefreshstream",
-      "community": 61,
-      "community_name": "category_cache_service.dart",
+      "community": 170,
+      "community_name": "dart:async",
       "norm_label": "gorouterrefreshstream"
     },
     {
@@ -2250,8 +2250,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "changenotifier",
-      "community": 61,
-      "community_name": "category_cache_service.dart",
+      "community": 170,
+      "community_name": "dart:async",
       "norm_label": "changenotifier"
     },
     {
@@ -2261,8 +2261,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_core_router_go_router_refresh_stream_subscription",
-      "community": 61,
-      "community_name": "category_cache_service.dart",
+      "community": 170,
+      "community_name": "dart:async",
       "norm_label": "_subscription"
     },
     {
@@ -2272,8 +2272,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_core_router_go_router_refresh_stream_dispose",
-      "community": 61,
-      "community_name": "category_cache_service.dart",
+      "community": 170,
+      "community_name": "dart:async",
       "norm_label": "dispose"
     },
     {
@@ -2327,8 +2327,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "static_const",
-      "community": 84,
-      "community_name": "_",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "static const"
     },
     {
@@ -2360,8 +2360,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "color",
-      "community": 12,
-      "community_name": "auth_flow_page.dart",
+      "community": 102,
+      "community_name": "otp_entry_step.dart",
       "norm_label": "color"
     },
     {
@@ -2679,8 +2679,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_core_theme_app_theme",
-      "community": 108,
-      "community_name": "_",
+      "community": 15,
+      "community_name": "quizmeet_colors.dart",
       "norm_label": "_"
     },
     {
@@ -2690,8 +2690,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_core_theme_app_theme_apptheme",
-      "community": 108,
-      "community_name": "_",
+      "community": 15,
+      "community_name": "quizmeet_colors.dart",
       "norm_label": "apptheme"
     },
     {
@@ -2701,8 +2701,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_core_theme_app_theme_light",
-      "community": 108,
-      "community_name": "_",
+      "community": 15,
+      "community_name": "quizmeet_colors.dart",
       "norm_label": "light"
     },
     {
@@ -2712,8 +2712,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "static_themedata_get",
-      "community": 108,
-      "community_name": "_",
+      "community": 15,
+      "community_name": "quizmeet_colors.dart",
       "norm_label": "static themedata get"
     },
     {
@@ -2723,8 +2723,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_core_theme_app_theme_dark",
-      "community": 108,
-      "community_name": "_",
+      "community": 15,
+      "community_name": "quizmeet_colors.dart",
       "norm_label": "dark"
     },
     {
@@ -2734,8 +2734,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_core_theme_app_theme_build",
-      "community": 108,
-      "community_name": "_",
+      "community": 15,
+      "community_name": "quizmeet_colors.dart",
       "norm_label": "_build"
     },
     {
@@ -2745,8 +2745,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "package_google_fonts_google_fonts_dart",
-      "community": 108,
-      "community_name": "_",
+      "community": 15,
+      "community_name": "quizmeet_colors.dart",
       "norm_label": "package:google_fonts/google_fonts.dart"
     },
     {
@@ -2756,8 +2756,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "app_colors_dart",
-      "community": 108,
-      "community_name": "_",
+      "community": 15,
+      "community_name": "quizmeet_colors.dart",
       "norm_label": "app_colors.dart"
     },
     {
@@ -2767,8 +2767,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "app_radii_dart",
-      "community": 108,
-      "community_name": "_",
+      "community": 15,
+      "community_name": "quizmeet_colors.dart",
       "norm_label": "app_radii.dart"
     },
     {
@@ -2778,8 +2778,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "quizmeet_colors_dart",
-      "community": 108,
-      "community_name": "_",
+      "community": 15,
+      "community_name": "quizmeet_colors.dart",
       "norm_label": "quizmeet_colors.dart"
     },
     {
@@ -2800,8 +2800,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_core_theme_quizmeet_colors_quizmeetcolors",
-      "community": 169,
-      "community_name": "QuizmeetColors",
+      "community": 15,
+      "community_name": "quizmeet_colors.dart",
       "norm_label": "quizmeetcolors"
     },
     {
@@ -2811,8 +2811,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "themeextension",
-      "community": 169,
-      "community_name": "QuizmeetColors",
+      "community": 15,
+      "community_name": "quizmeet_colors.dart",
       "norm_label": "themeextension"
     },
     {
@@ -2822,8 +2822,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "annotation_immutable",
-      "community": 169,
-      "community_name": "QuizmeetColors",
+      "community": 15,
+      "community_name": "quizmeet_colors.dart",
       "norm_label": "@immutable"
     },
     {
@@ -3185,8 +3185,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_auth_injector",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 59,
+      "community_name": "auth_injector.dart",
       "norm_label": "auth_injector.dart"
     },
     {
@@ -3196,8 +3196,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_auth_injector_setupauthinjector",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 59,
+      "community_name": "auth_injector.dart",
       "norm_label": "setupauthinjector"
     },
     {
@@ -3207,8 +3207,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "services_phone_otp_service_dart",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 59,
+      "community_name": "auth_injector.dart",
       "norm_label": "../../../../services/phone_otp_service.dart"
     },
     {
@@ -3218,8 +3218,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "data_repositories_auth_repository_impl_dart",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 59,
+      "community_name": "auth_injector.dart",
       "norm_label": "data/repositories/auth_repository_impl.dart"
     },
     {
@@ -3230,7 +3230,7 @@
       "_origin": "ast",
       "id": "domain_repositories_auth_repository_dart",
       "community": 59,
-      "community_name": "link_accounts_cubit.dart",
+      "community_name": "auth_injector.dart",
       "norm_label": "../../domain/repositories/auth_repository.dart"
     },
     {
@@ -3240,8 +3240,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "presentation_bloc_auth_bloc_dart",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 59,
+      "community_name": "auth_injector.dart",
       "norm_label": "presentation/bloc/auth_bloc.dart"
     },
     {
@@ -3251,8 +3251,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "presentation_bloc_auth_flow_bloc_dart",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 59,
+      "community_name": "auth_injector.dart",
       "norm_label": "presentation/bloc/auth_flow_bloc.dart"
     },
     {
@@ -3262,8 +3262,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "presentation_cubit_link_accounts_cubit_dart",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 59,
+      "community_name": "auth_injector.dart",
       "norm_label": "presentation/cubit/link_accounts_cubit.dart"
     },
     {
@@ -3285,7 +3285,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_data_repositories_auth_repository_impl_authrepositoryimpl",
       "community": 59,
-      "community_name": "link_accounts_cubit.dart",
+      "community_name": "auth_injector.dart",
       "norm_label": "authrepositoryimpl"
     },
     {
@@ -3703,7 +3703,7 @@
       "_origin": "ast",
       "id": "core_error_friendly_error_dart",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "../../../../core/error/friendly_error.dart"
     },
     {
@@ -3934,7 +3934,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_domain_repositories_auth_repository_authrepository",
       "community": 59,
-      "community_name": "link_accounts_cubit.dart",
+      "community_name": "auth_injector.dart",
       "norm_label": "authrepository"
     },
     {
@@ -4351,7 +4351,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_bloc_authflowbloc",
-      "community": 8,
+      "community": 107,
       "community_name": "AuthFlowBloc",
       "norm_label": "authflowbloc"
     },
@@ -4550,7 +4550,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "auth_flow_event.dart"
     },
     {
@@ -4561,7 +4561,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_authflowevent",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "authflowevent"
     },
     {
@@ -4572,7 +4572,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_authflowcreateaccounttapped",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "authflowcreateaccounttapped"
     },
     {
@@ -4583,7 +4583,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_authflowsignintapped",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "authflowsignintapped"
     },
     {
@@ -4593,8 +4593,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_authflowbackrequested",
-      "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community": 12,
+      "community_name": "auth_flow_page.dart",
       "norm_label": "authflowbackrequested"
     },
     {
@@ -4605,7 +4605,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_authflowphonesignintapped",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "authflowphonesignintapped"
     },
     {
@@ -4615,7 +4615,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_authflowphonenumberchanged",
-      "community": 8,
+      "community": 107,
       "community_name": "AuthFlowBloc",
       "norm_label": "authflowphonenumberchanged"
     },
@@ -4627,7 +4627,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_authflowsendcoderequested",
       "community": 107,
-      "community_name": "phone_entry_step.dart",
+      "community_name": "AuthFlowBloc",
       "norm_label": "authflowsendcoderequested"
     },
     {
@@ -4637,8 +4637,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_authflowotpcodechanged",
-      "community": 102,
-      "community_name": "otp_entry_step.dart",
+      "community": 107,
+      "community_name": "AuthFlowBloc",
       "norm_label": "authflowotpcodechanged"
     },
     {
@@ -4648,8 +4648,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_authflowverifycoderequested",
-      "community": 102,
-      "community_name": "otp_entry_step.dart",
+      "community": 107,
+      "community_name": "AuthFlowBloc",
       "norm_label": "authflowverifycoderequested"
     },
     {
@@ -4660,7 +4660,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_authflowgooglesigninrequested",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "authflowgooglesigninrequested"
     },
     {
@@ -4671,7 +4671,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_authflowapplesigninrequested",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "authflowapplesigninrequested"
     },
     {
@@ -4682,7 +4682,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_authflowaccountcreationconfirmed",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "authflowaccountcreationconfirmed"
     },
     {
@@ -4693,7 +4693,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_authflowaccountcreationdeclined",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "authflowaccountcreationdeclined"
     },
     {
@@ -4704,7 +4704,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_props",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "props"
     },
     {
@@ -4715,7 +4715,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_phonenumber",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "phonenumber"
     },
     {
@@ -4726,7 +4726,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_bloc_auth_flow_event_otpcode",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "otpcode"
     },
     {
@@ -5034,7 +5034,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_cubit_link_accounts_cubit",
       "community": 59,
-      "community_name": "link_accounts_cubit.dart",
+      "community_name": "auth_injector.dart",
       "norm_label": "link_accounts_cubit.dart"
     },
     {
@@ -5056,7 +5056,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_cubit_link_accounts_cubit_repository",
       "community": 59,
-      "community_name": "link_accounts_cubit.dart",
+      "community_name": "auth_injector.dart",
       "norm_label": "_repository"
     },
     {
@@ -5067,7 +5067,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_cubit_link_accounts_cubit_linkgoogle",
       "community": 59,
-      "community_name": "link_accounts_cubit.dart",
+      "community_name": "auth_injector.dart",
       "norm_label": "linkgoogle"
     },
     {
@@ -5078,7 +5078,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_cubit_link_accounts_cubit_linkapple",
       "community": 59,
-      "community_name": "link_accounts_cubit.dart",
+      "community_name": "auth_injector.dart",
       "norm_label": "linkapple"
     },
     {
@@ -5089,7 +5089,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_cubit_link_accounts_cubit_unlinkgoogle",
       "community": 59,
-      "community_name": "link_accounts_cubit.dart",
+      "community_name": "auth_injector.dart",
       "norm_label": "unlinkgoogle"
     },
     {
@@ -5100,7 +5100,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_cubit_link_accounts_cubit_unlinkapple",
       "community": 59,
-      "community_name": "link_accounts_cubit.dart",
+      "community_name": "auth_injector.dart",
       "norm_label": "unlinkapple"
     },
     {
@@ -5111,7 +5111,7 @@
       "_origin": "ast",
       "id": "link_accounts_state_dart",
       "community": 59,
-      "community_name": "link_accounts_cubit.dart",
+      "community_name": "auth_injector.dart",
       "norm_label": "link_accounts_state.dart"
     },
     {
@@ -5242,8 +5242,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_pages_auth_flow_page_authflowview",
-      "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community": 12,
+      "community_name": "auth_flow_page.dart",
       "norm_label": "_authflowview"
     },
     {
@@ -5253,8 +5253,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_pages_auth_flow_page_build",
-      "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community": 12,
+      "community_name": "auth_flow_page.dart",
       "norm_label": "build"
     },
     {
@@ -5275,8 +5275,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "bloc_auth_flow_bloc_dart",
-      "community": 12,
-      "community_name": "auth_flow_page.dart",
+      "community": 102,
+      "community_name": "otp_entry_step.dart",
       "norm_label": "../bloc/auth_flow_bloc.dart"
     },
     {
@@ -5385,8 +5385,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_pages_link_accounts_page_build",
-      "community": 60,
-      "community_name": "app_gate_cubit.dart",
+      "community": 13,
+      "community_name": "location_picker_page.dart",
       "norm_label": "build"
     },
     {
@@ -5429,8 +5429,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "shared_widgets_app_secondary_button_dart",
-      "community": 12,
-      "community_name": "auth_flow_page.dart",
+      "community": 102,
+      "community_name": "otp_entry_step.dart",
       "norm_label": "../../../../shared/widgets/app_secondary_button.dart"
     },
     {
@@ -5474,7 +5474,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_landing_step_landingstep",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "landingstep"
     },
     {
@@ -5540,7 +5540,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_landing_step_build",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "build"
     },
     {
@@ -5649,8 +5649,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_otp_entry_step_otpentrystepstate",
-      "community": 102,
-      "community_name": "otp_entry_step.dart",
+      "community": 107,
+      "community_name": "AuthFlowBloc",
       "norm_label": "_otpentrystepstate"
     },
     {
@@ -5715,8 +5715,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_otp_entry_step_build",
-      "community": 102,
-      "community_name": "otp_entry_step.dart",
+      "community": 107,
+      "community_name": "AuthFlowBloc",
       "norm_label": "build"
     },
     {
@@ -5738,7 +5738,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_phone_entry_step",
       "community": 107,
-      "community_name": "phone_entry_step.dart",
+      "community_name": "AuthFlowBloc",
       "norm_label": "phone_entry_step.dart"
     },
     {
@@ -5749,7 +5749,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_phone_entry_step_phoneentrystep",
       "community": 107,
-      "community_name": "phone_entry_step.dart",
+      "community_name": "AuthFlowBloc",
       "norm_label": "phoneentrystep"
     },
     {
@@ -5760,7 +5760,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_phone_entry_step_phoneentrystepstate",
       "community": 107,
-      "community_name": "phone_entry_step.dart",
+      "community_name": "AuthFlowBloc",
       "norm_label": "_phoneentrystepstate"
     },
     {
@@ -5771,7 +5771,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_phone_entry_step_phonecontroller",
       "community": 107,
-      "community_name": "phone_entry_step.dart",
+      "community_name": "AuthFlowBloc",
       "norm_label": "_phonecontroller"
     },
     {
@@ -5782,7 +5782,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_phone_entry_step_selectedcountrycode",
       "community": 107,
-      "community_name": "phone_entry_step.dart",
+      "community_name": "AuthFlowBloc",
       "norm_label": "_selectedcountrycode"
     },
     {
@@ -5793,7 +5793,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_phone_entry_step_createstate",
       "community": 107,
-      "community_name": "phone_entry_step.dart",
+      "community_name": "AuthFlowBloc",
       "norm_label": "createstate"
     },
     {
@@ -5804,7 +5804,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_phone_entry_step_initstate",
       "community": 107,
-      "community_name": "phone_entry_step.dart",
+      "community_name": "AuthFlowBloc",
       "norm_label": "initstate"
     },
     {
@@ -5815,7 +5815,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_phone_entry_step_dispose",
       "community": 107,
-      "community_name": "phone_entry_step.dart",
+      "community_name": "AuthFlowBloc",
       "norm_label": "dispose"
     },
     {
@@ -5825,7 +5825,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_phone_entry_step_notifyphonenumberchanged",
-      "community": 8,
+      "community": 107,
       "community_name": "AuthFlowBloc",
       "norm_label": "_notifyphonenumberchanged"
     },
@@ -5837,7 +5837,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_phone_entry_step_build",
       "community": 107,
-      "community_name": "phone_entry_step.dart",
+      "community_name": "AuthFlowBloc",
       "norm_label": "build"
     },
     {
@@ -5848,7 +5848,7 @@
       "_origin": "ast",
       "id": "package_country_code_picker_country_code_picker_dart",
       "community": 107,
-      "community_name": "phone_entry_step.dart",
+      "community_name": "AuthFlowBloc",
       "norm_label": "package:country_code_picker/country_code_picker.dart"
     },
     {
@@ -5858,8 +5858,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_sign_in_choice_step",
-      "community": 12,
-      "community_name": "auth_flow_page.dart",
+      "community": 102,
+      "community_name": "otp_entry_step.dart",
       "norm_label": "sign_in_choice_step.dart"
     },
     {
@@ -5870,7 +5870,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_sign_in_choice_step_signinchoicestep",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "signinchoicestep"
     },
     {
@@ -5880,8 +5880,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_sign_in_choice_step_providerdot",
-      "community": 12,
-      "community_name": "auth_flow_page.dart",
+      "community": 102,
+      "community_name": "otp_entry_step.dart",
       "norm_label": "_providerdot"
     },
     {
@@ -5891,8 +5891,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_sign_in_choice_step_color",
-      "community": 12,
-      "community_name": "auth_flow_page.dart",
+      "community": 102,
+      "community_name": "otp_entry_step.dart",
       "norm_label": "color"
     },
     {
@@ -5903,7 +5903,7 @@
       "_origin": "ast",
       "id": "lib_features_auth_presentation_widgets_sign_in_choice_step_build",
       "community": 8,
-      "community_name": "AuthFlowBloc",
+      "community_name": "auth_flow_event.dart",
       "norm_label": "build"
     },
     {
@@ -5913,8 +5913,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_browse_browse_injector",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 41,
+      "community_name": "../../../core/utils/result.dart",
       "norm_label": "browse_injector.dart"
     },
     {
@@ -5924,8 +5924,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_browse_browse_injector_setupbrowseinjector",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 41,
+      "community_name": "../../../core/utils/result.dart",
       "norm_label": "setupbrowseinjector"
     },
     {
@@ -5935,8 +5935,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "data_repositories_browse_repository_impl_dart",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 41,
+      "community_name": "../../../core/utils/result.dart",
       "norm_label": "data/repositories/browse_repository_impl.dart"
     },
     {
@@ -5957,8 +5957,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "presentation_bloc_browse_bloc_dart",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 41,
+      "community_name": "../../../core/utils/result.dart",
       "norm_label": "presentation/bloc/browse_bloc.dart"
     },
     {
@@ -6200,7 +6200,7 @@
       "_origin": "ast",
       "id": "firebasefirestore",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "firebasefirestore"
     },
     {
@@ -6299,7 +6299,7 @@
       "_origin": "ast",
       "id": "services_firestore_paths_dart",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "../../../../services/firestore_paths.dart"
     },
     {
@@ -6958,8 +6958,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_browse_presentation_bloc_browse_state_browsestate",
-      "community": 42,
-      "community_name": "browse_state.dart",
+      "community": 6,
+      "community_name": "BrowseBloc",
       "norm_label": "browsestate"
     },
     {
@@ -7112,8 +7112,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_browse_presentation_pages_browse_page_distancefilterchip",
-      "community": 63,
-      "community_name": "browse_page.dart",
+      "community": 6,
+      "community_name": "BrowseBloc",
       "norm_label": "_distancefilterchip"
     },
     {
@@ -7123,8 +7123,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_browse_presentation_pages_browse_page_distancefiltersheet",
-      "community": 170,
-      "community_name": "_DistanceFilterSheetState",
+      "community": 63,
+      "community_name": "browse_page.dart",
       "norm_label": "_distancefiltersheet"
     },
     {
@@ -7134,8 +7134,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_browse_presentation_pages_browse_page_distancefiltersheetstate",
-      "community": 170,
-      "community_name": "_DistanceFilterSheetState",
+      "community": 63,
+      "community_name": "browse_page.dart",
       "norm_label": "_distancefiltersheetstate"
     },
     {
@@ -7145,8 +7145,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_browse_presentation_pages_browse_page_agefilterchip",
-      "community": 63,
-      "community_name": "browse_page.dart",
+      "community": 6,
+      "community_name": "BrowseBloc",
       "norm_label": "_agefilterchip"
     },
     {
@@ -7926,8 +7926,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "dart_ui",
-      "community": 101,
-      "community_name": "main.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "dart:ui"
     },
     {
@@ -8102,7 +8102,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_chat_data_repositories_chat_repository_impl",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "chat_repository_impl.dart"
     },
@@ -8124,7 +8124,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_chat_data_repositories_chat_repository_impl_authservice",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "_authservice"
     },
@@ -8135,7 +8135,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_chat_data_repositories_chat_repository_impl_firestore",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "_firestore"
     },
@@ -8146,7 +8146,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_chat_data_repositories_chat_repository_impl_functions",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "_functions"
     },
@@ -8158,7 +8158,7 @@
       "_origin": "ast",
       "id": "firebasefunctions",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "firebasefunctions"
     },
     {
@@ -8168,7 +8168,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_chat_data_repositories_chat_repository_impl_database",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "_database"
     },
@@ -8179,7 +8179,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "firebasedatabase",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "firebasedatabase"
     },
@@ -8190,7 +8190,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_chat_data_repositories_chat_repository_impl_fetchthreads",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "fetchthreads"
     },
@@ -8201,7 +8201,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_chat_data_repositories_chat_repository_impl_watchthreads",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "watchthreads"
     },
@@ -8212,7 +8212,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_chat_data_repositories_chat_repository_impl_watchthreaddetail",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "watchthreaddetail"
     },
@@ -8223,7 +8223,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_chat_data_repositories_chat_repository_impl_watchmessages",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "watchmessages"
     },
@@ -8234,7 +8234,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_chat_data_repositories_chat_repository_impl_sendmessage",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "sendmessage"
     },
@@ -8245,7 +8245,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_chat_data_repositories_chat_repository_impl_markthreadread",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "markthreadread"
     },
@@ -8256,7 +8256,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_chat_data_repositories_chat_repository_impl_bucketfor",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "_bucketfor"
     },
@@ -8268,7 +8268,7 @@
       "_origin": "ast",
       "id": "package_cloud_functions_cloud_functions_dart",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "package:cloud_functions/cloud_functions.dart"
     },
     {
@@ -8278,7 +8278,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "package_firebase_database_firebase_database_dart",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "package:firebase_database/firebase_database.dart"
     },
@@ -8289,7 +8289,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "browse_data_browse_candidate_mapper_dart",
-      "community": 36,
+      "community": 108,
       "community_name": "chat_repository_impl.dart",
       "norm_label": "../../../browse/data/browse_candidate_mapper.dart"
     },
@@ -11337,7 +11337,7 @@
       "_origin": "ast",
       "id": "lib_features_my_quizzes_data_repositories_my_quizzes_repository_impl",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "my_quizzes_repository_impl.dart"
     },
     {
@@ -11347,8 +11347,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_my_quizzes_data_repositories_my_quizzes_repository_impl_myquizzesrepositoryimpl",
-      "community": 41,
-      "community_name": "../../../core/utils/result.dart",
+      "community": 171,
+      "community_name": "my_quizzes_repository.dart",
       "norm_label": "myquizzesrepositoryimpl"
     },
     {
@@ -11359,7 +11359,7 @@
       "_origin": "ast",
       "id": "lib_features_my_quizzes_data_repositories_my_quizzes_repository_impl_authservice",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "_authservice"
     },
     {
@@ -11370,7 +11370,7 @@
       "_origin": "ast",
       "id": "lib_features_my_quizzes_data_repositories_my_quizzes_repository_impl_firestore",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "_firestore"
     },
     {
@@ -11381,7 +11381,7 @@
       "_origin": "ast",
       "id": "lib_features_my_quizzes_data_repositories_my_quizzes_repository_impl_fetchmyquizzes",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "fetchmyquizzes"
     },
     {
@@ -11392,7 +11392,7 @@
       "_origin": "ast",
       "id": "lib_features_my_quizzes_data_repositories_my_quizzes_repository_impl_activatequiz",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "activatequiz"
     },
     {
@@ -11403,7 +11403,7 @@
       "_origin": "ast",
       "id": "lib_features_my_quizzes_data_repositories_my_quizzes_repository_impl_deletequiz",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "deletequiz"
     },
     {
@@ -11534,8 +11534,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_my_quizzes_domain_repositories_my_quizzes_repository",
-      "community": 41,
-      "community_name": "../../../core/utils/result.dart",
+      "community": 171,
+      "community_name": "my_quizzes_repository.dart",
       "norm_label": "my_quizzes_repository.dart"
     },
     {
@@ -11545,8 +11545,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_my_quizzes_domain_repositories_my_quizzes_repository_myquizzesrepository",
-      "community": 41,
-      "community_name": "../../../core/utils/result.dart",
+      "community": 171,
+      "community_name": "my_quizzes_repository.dart",
       "norm_label": "myquizzesrepository"
     },
     {
@@ -11556,8 +11556,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_my_quizzes_domain_repositories_my_quizzes_repository_fetchmyquizzes",
-      "community": 41,
-      "community_name": "../../../core/utils/result.dart",
+      "community": 171,
+      "community_name": "my_quizzes_repository.dart",
       "norm_label": "fetchmyquizzes"
     },
     {
@@ -11567,8 +11567,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_my_quizzes_domain_repositories_my_quizzes_repository_activatequiz",
-      "community": 41,
-      "community_name": "../../../core/utils/result.dart",
+      "community": 171,
+      "community_name": "my_quizzes_repository.dart",
       "norm_label": "activatequiz"
     },
     {
@@ -11578,8 +11578,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_my_quizzes_domain_repositories_my_quizzes_repository_deletequiz",
-      "community": 41,
-      "community_name": "../../../core/utils/result.dart",
+      "community": 171,
+      "community_name": "my_quizzes_repository.dart",
       "norm_label": "deletequiz"
     },
     {
@@ -11589,8 +11589,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "entities_my_quiz_summary_dart",
-      "community": 41,
-      "community_name": "../../../core/utils/result.dart",
+      "community": 171,
+      "community_name": "my_quizzes_repository.dart",
       "norm_label": "../entities/my_quiz_summary.dart"
     },
     {
@@ -12238,8 +12238,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_data_repositories_onboarding_repository_impl_onboardingrepositoryimpl",
-      "community": 58,
-      "community_name": "onboarding_repository_impl.dart",
+      "community": 60,
+      "community_name": "app_gate_cubit.dart",
       "norm_label": "onboardingrepositoryimpl"
     },
     {
@@ -12359,8 +12359,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "dart_io",
-      "community": 58,
-      "community_name": "onboarding_repository_impl.dart",
+      "community": 101,
+      "community_name": "storage_service.dart",
       "norm_label": "dart:io"
     },
     {
@@ -12755,8 +12755,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_domain_repositories_onboarding_repository",
-      "community": 58,
-      "community_name": "onboarding_repository_impl.dart",
+      "community": 101,
+      "community_name": "storage_service.dart",
       "norm_label": "onboarding_repository.dart"
     },
     {
@@ -12766,8 +12766,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_domain_repositories_onboarding_repository_onboardingrepository",
-      "community": 58,
-      "community_name": "onboarding_repository_impl.dart",
+      "community": 60,
+      "community_name": "app_gate_cubit.dart",
       "norm_label": "onboardingrepository"
     },
     {
@@ -12777,8 +12777,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_domain_repositories_onboarding_repository_uploadphoto",
-      "community": 58,
-      "community_name": "onboarding_repository_impl.dart",
+      "community": 101,
+      "community_name": "storage_service.dart",
       "norm_label": "uploadphoto"
     },
     {
@@ -12788,8 +12788,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_domain_repositories_onboarding_repository_submitonboarding",
-      "community": 58,
-      "community_name": "onboarding_repository_impl.dart",
+      "community": 101,
+      "community_name": "storage_service.dart",
       "norm_label": "submitonboarding"
     },
     {
@@ -12799,8 +12799,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_domain_repositories_onboarding_repository_checkonboardingcomplete",
-      "community": 58,
-      "community_name": "onboarding_repository_impl.dart",
+      "community": 101,
+      "community_name": "storage_service.dart",
       "norm_label": "checkonboardingcomplete"
     },
     {
@@ -12810,8 +12810,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "entities_onboarding_draft_dart",
-      "community": 58,
-      "community_name": "onboarding_repository_impl.dart",
+      "community": 101,
+      "community_name": "storage_service.dart",
       "norm_label": "../entities/onboarding_draft.dart"
     },
     {
@@ -12866,7 +12866,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_bloc",
       "community": 83,
-      "community_name": "OnboardingBloc",
+      "community_name": "onboarding_bloc.dart",
       "norm_label": "onboarding_bloc.dart"
     },
     {
@@ -12876,7 +12876,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_bloc_onboardingbloc",
-      "community": 83,
+      "community": 99,
       "community_name": "OnboardingBloc",
       "norm_label": "onboardingbloc"
     },
@@ -12888,7 +12888,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_bloc_repository",
       "community": 83,
-      "community_name": "OnboardingBloc",
+      "community_name": "onboarding_bloc.dart",
       "norm_label": "_repository"
     },
     {
@@ -12899,7 +12899,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_bloc_onbasicinfochanged",
       "community": 83,
-      "community_name": "OnboardingBloc",
+      "community_name": "onboarding_bloc.dart",
       "norm_label": "_onbasicinfochanged"
     },
     {
@@ -12910,7 +12910,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_bloc_onpreferenceschanged",
       "community": 83,
-      "community_name": "OnboardingBloc",
+      "community_name": "onboarding_bloc.dart",
       "norm_label": "_onpreferenceschanged"
     },
     {
@@ -12921,7 +12921,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_bloc_onphotopicked",
       "community": 83,
-      "community_name": "OnboardingBloc",
+      "community_name": "onboarding_bloc.dart",
       "norm_label": "_onphotopicked"
     },
     {
@@ -12932,7 +12932,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_bloc_onphotocleared",
       "community": 83,
-      "community_name": "OnboardingBloc",
+      "community_name": "onboarding_bloc.dart",
       "norm_label": "_onphotocleared"
     },
     {
@@ -12943,7 +12943,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_bloc_onphotosreordered",
       "community": 83,
-      "community_name": "OnboardingBloc",
+      "community_name": "onboarding_bloc.dart",
       "norm_label": "_onphotosreordered"
     },
     {
@@ -12954,7 +12954,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_bloc_onextendedinfochanged",
       "community": 83,
-      "community_name": "OnboardingBloc",
+      "community_name": "onboarding_bloc.dart",
       "norm_label": "_onextendedinfochanged"
     },
     {
@@ -12965,7 +12965,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_bloc_onstepback",
       "community": 83,
-      "community_name": "OnboardingBloc",
+      "community_name": "onboarding_bloc.dart",
       "norm_label": "_onstepback"
     },
     {
@@ -12976,7 +12976,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_bloc_onstepnext",
       "community": 83,
-      "community_name": "OnboardingBloc",
+      "community_name": "onboarding_bloc.dart",
       "norm_label": "_onstepnext"
     },
     {
@@ -12987,7 +12987,7 @@
       "_origin": "ast",
       "id": "package_bloc_concurrency_bloc_concurrency_dart",
       "community": 83,
-      "community_name": "OnboardingBloc",
+      "community_name": "onboarding_bloc.dart",
       "norm_label": "package:bloc_concurrency/bloc_concurrency.dart"
     },
     {
@@ -12998,7 +12998,7 @@
       "_origin": "ast",
       "id": "onboarding_event_dart",
       "community": 83,
-      "community_name": "OnboardingBloc",
+      "community_name": "onboarding_bloc.dart",
       "norm_label": "onboarding_event.dart"
     },
     {
@@ -13009,7 +13009,7 @@
       "_origin": "ast",
       "id": "onboarding_state_dart",
       "community": 83,
-      "community_name": "OnboardingBloc",
+      "community_name": "onboarding_bloc.dart",
       "norm_label": "onboarding_state.dart"
     },
     {
@@ -13030,7 +13030,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_event_onboardingevent",
-      "community": 83,
+      "community": 99,
       "community_name": "OnboardingBloc",
       "norm_label": "onboardingevent"
     },
@@ -13041,8 +13041,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_event_onboardingbasicinfochanged",
-      "community": 83,
-      "community_name": "OnboardingBloc",
+      "community": 64,
+      "community_name": "basic_info_step.dart",
       "norm_label": "onboardingbasicinfochanged"
     },
     {
@@ -13052,7 +13052,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_event_onboardingpreferenceschanged",
-      "community": 83,
+      "community": 99,
       "community_name": "OnboardingBloc",
       "norm_label": "onboardingpreferenceschanged"
     },
@@ -13063,7 +13063,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_event_onboardingphotopicked",
-      "community": 83,
+      "community": 99,
       "community_name": "OnboardingBloc",
       "norm_label": "onboardingphotopicked"
     },
@@ -13074,7 +13074,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_event_onboardingphotocleared",
-      "community": 83,
+      "community": 99,
       "community_name": "OnboardingBloc",
       "norm_label": "onboardingphotocleared"
     },
@@ -13085,7 +13085,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_event_onboardingphotosreordered",
-      "community": 83,
+      "community": 99,
       "community_name": "OnboardingBloc",
       "norm_label": "onboardingphotosreordered"
     },
@@ -13096,7 +13096,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_event_onboardingextendedinfochanged",
-      "community": 83,
+      "community": 99,
       "community_name": "OnboardingBloc",
       "norm_label": "onboardingextendedinfochanged"
     },
@@ -13107,8 +13107,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_event_onboardingstepbackrequested",
-      "community": 83,
-      "community_name": "OnboardingBloc",
+      "community": 24,
+      "community_name": "onboarding_page.dart",
       "norm_label": "onboardingstepbackrequested"
     },
     {
@@ -13118,8 +13118,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_bloc_onboarding_event_onboardingstepnextrequested",
-      "community": 83,
-      "community_name": "OnboardingBloc",
+      "community": 24,
+      "community_name": "onboarding_page.dart",
       "norm_label": "onboardingstepnextrequested"
     },
     {
@@ -13580,8 +13580,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_pages_onboarding_page_onboardingview",
-      "community": 83,
-      "community_name": "OnboardingBloc",
+      "community": 24,
+      "community_name": "onboarding_page.dart",
       "norm_label": "_onboardingview"
     },
     {
@@ -13591,8 +13591,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_pages_onboarding_page_build",
-      "community": 83,
-      "community_name": "OnboardingBloc",
+      "community": 24,
+      "community_name": "onboarding_page.dart",
       "norm_label": "build"
     },
     {
@@ -13767,8 +13767,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_widgets_basic_info_step_build",
-      "community": 83,
-      "community_name": "OnboardingBloc",
+      "community": 64,
+      "community_name": "basic_info_step.dart",
       "norm_label": "build"
     },
     {
@@ -13910,8 +13910,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "package_flutter_services_dart",
-      "community": 101,
-      "community_name": "main.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "package:flutter/services.dart"
     },
     {
@@ -13933,7 +13933,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_widgets_photos_step",
       "community": 99,
-      "community_name": "photos_step.dart",
+      "community_name": "OnboardingBloc",
       "norm_label": "photos_step.dart"
     },
     {
@@ -13943,7 +13943,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_widgets_photos_step_photosstep",
-      "community": 83,
+      "community": 99,
       "community_name": "OnboardingBloc",
       "norm_label": "photosstep"
     },
@@ -13955,7 +13955,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_widgets_photos_step_reorderablephotoslot",
       "community": 99,
-      "community_name": "photos_step.dart",
+      "community_name": "OnboardingBloc",
       "norm_label": "_reorderablephotoslot"
     },
     {
@@ -13966,7 +13966,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_widgets_photos_step_photoslot",
       "community": 99,
-      "community_name": "photos_step.dart",
+      "community_name": "OnboardingBloc",
       "norm_label": "_photoslot"
     },
     {
@@ -13977,7 +13977,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_widgets_photos_step_index",
       "community": 99,
-      "community_name": "photos_step.dart",
+      "community_name": "OnboardingBloc",
       "norm_label": "index"
     },
     {
@@ -13988,7 +13988,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_widgets_photos_step_ismain",
       "community": 99,
-      "community_name": "photos_step.dart",
+      "community_name": "OnboardingBloc",
       "norm_label": "ismain"
     },
     {
@@ -13999,7 +13999,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_widgets_photos_step_url",
       "community": 99,
-      "community_name": "photos_step.dart",
+      "community_name": "OnboardingBloc",
       "norm_label": "url"
     },
     {
@@ -14010,7 +14010,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_widgets_photos_step_isuploading",
       "community": 99,
-      "community_name": "photos_step.dart",
+      "community_name": "OnboardingBloc",
       "norm_label": "isuploading"
     },
     {
@@ -14021,7 +14021,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_widgets_photos_step_ontap",
       "community": 99,
-      "community_name": "photos_step.dart",
+      "community_name": "OnboardingBloc",
       "norm_label": "ontap"
     },
     {
@@ -14031,7 +14031,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_widgets_photos_step_pick",
-      "community": 83,
+      "community": 99,
       "community_name": "OnboardingBloc",
       "norm_label": "_pick"
     },
@@ -14043,7 +14043,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_widgets_photos_step_reorder",
       "community": 99,
-      "community_name": "photos_step.dart",
+      "community_name": "OnboardingBloc",
       "norm_label": "_reorder"
     },
     {
@@ -14054,7 +14054,7 @@
       "_origin": "ast",
       "id": "lib_features_onboarding_presentation_widgets_photos_step_build",
       "community": 99,
-      "community_name": "photos_step.dart",
+      "community_name": "OnboardingBloc",
       "norm_label": "build"
     },
     {
@@ -14065,7 +14065,7 @@
       "_origin": "ast",
       "id": "package_image_picker_image_picker_dart",
       "community": 99,
-      "community_name": "photos_step.dart",
+      "community_name": "OnboardingBloc",
       "norm_label": "package:image_picker/image_picker.dart"
     },
     {
@@ -14119,8 +14119,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_premium_data_repositories_premium_repository_impl_premiumrepositoryimpl",
-      "community": 97,
-      "community_name": "premium_repository.dart",
+      "community": 169,
+      "community_name": "PremiumRepository",
       "norm_label": "premiumrepositoryimpl"
     },
     {
@@ -14372,8 +14372,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "package_purchases_flutter_purchases_flutter_dart",
-      "community": 84,
-      "community_name": "_",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "package:purchases_flutter/purchases_flutter.dart"
     },
     {
@@ -14383,8 +14383,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "core_error_error_reporter_dart",
-      "community": 101,
-      "community_name": "main.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "../core/error/error_reporter.dart"
     },
     {
@@ -14416,8 +14416,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "domain_repositories_premium_repository_dart",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "../../domain/repositories/premium_repository.dart"
     },
     {
@@ -14636,8 +14636,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_premium_domain_repositories_premium_repository_premiumrepository",
-      "community": 97,
-      "community_name": "premium_repository.dart",
+      "community": 169,
+      "community_name": "PremiumRepository",
       "norm_label": "premiumrepository"
     },
     {
@@ -14757,8 +14757,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_premium_premium_injector",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "premium_injector.dart"
     },
     {
@@ -14768,8 +14768,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_premium_premium_injector_setuppremiuminjector",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "setuppremiuminjector"
     },
     {
@@ -14779,8 +14779,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "data_repositories_premium_repository_impl_dart",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "data/repositories/premium_repository_impl.dart"
     },
     {
@@ -14790,8 +14790,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "presentation_bloc_premium_bloc_dart",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "presentation/bloc/premium_bloc.dart"
     },
     {
@@ -16242,8 +16242,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_profile_data_repositories_profile_repository_impl_profilerepositoryimpl",
-      "community": 11,
-      "community_name": "profile_repository_impl.dart",
+      "community": 87,
+      "community_name": "splash_page.dart",
       "norm_label": "profilerepositoryimpl"
     },
     {
@@ -16638,8 +16638,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_profile_domain_repositories_profile_repository_profilerepository",
-      "community": 11,
-      "community_name": "profile_repository_impl.dart",
+      "community": 87,
+      "community_name": "splash_page.dart",
       "norm_label": "profilerepository"
     },
     {
@@ -18421,7 +18421,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_builder_data_repositories_quiz_builder_repository_impl",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "quiz_builder_repository_impl.dart"
     },
     {
@@ -18443,7 +18443,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_builder_data_repositories_quiz_builder_repository_impl_authservice",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "_authservice"
     },
     {
@@ -18454,7 +18454,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_builder_data_repositories_quiz_builder_repository_impl_categorycache",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "_categorycache"
     },
     {
@@ -18465,7 +18465,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_builder_data_repositories_quiz_builder_repository_impl_firestore",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "_firestore"
     },
     {
@@ -18476,7 +18476,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_builder_data_repositories_quiz_builder_repository_impl_functions",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "_functions"
     },
     {
@@ -18487,7 +18487,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_builder_data_repositories_quiz_builder_repository_impl_fetchcategories",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "fetchcategories"
     },
     {
@@ -18498,7 +18498,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_builder_data_repositories_quiz_builder_repository_impl_fetchsubcategories",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "fetchsubcategories"
     },
     {
@@ -18509,7 +18509,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_builder_data_repositories_quiz_builder_repository_impl_fetchseedsuggestions",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "fetchseedsuggestions"
     },
     {
@@ -18520,7 +18520,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_builder_data_repositories_quiz_builder_repository_impl_publishquiz",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "publishquiz"
     },
     {
@@ -18531,7 +18531,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_builder_data_repositories_quiz_builder_repository_impl_loadquizforedit",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "loadquizforedit"
     },
     {
@@ -18542,7 +18542,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_builder_data_repositories_quiz_builder_repository_impl_hasactivequiz",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "hasactivequiz"
     },
     {
@@ -18564,7 +18564,7 @@
       "_origin": "ast",
       "id": "domain_entities_seed_question_suggestion_dart",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "../../domain/entities/seed_question_suggestion.dart"
     },
     {
@@ -18586,7 +18586,7 @@
       "_origin": "ast",
       "id": "category_cache_service_dart",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "../category_cache_service.dart"
     },
     {
@@ -20588,7 +20588,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_solve_data_repositories_quiz_solve_repository_impl",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "quiz_solve_repository_impl.dart"
     },
     {
@@ -20598,8 +20598,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_quiz_solve_data_repositories_quiz_solve_repository_impl_quizsolverepositoryimpl",
-      "community": 96,
-      "community_name": "quiz_solve_bloc.dart",
+      "community": 111,
+      "community_name": "quiz_solve_repository.dart",
       "norm_label": "quizsolverepositoryimpl"
     },
     {
@@ -20610,7 +20610,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_solve_data_repositories_quiz_solve_repository_impl_firestore",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "_firestore"
     },
     {
@@ -20621,7 +20621,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_solve_data_repositories_quiz_solve_repository_impl_functions",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "_functions"
     },
     {
@@ -20632,7 +20632,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_solve_data_repositories_quiz_solve_repository_impl_random",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "_random"
     },
     {
@@ -20643,7 +20643,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_solve_data_repositories_quiz_solve_repository_impl_loadquiz",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "loadquiz"
     },
     {
@@ -20654,7 +20654,7 @@
       "_origin": "ast",
       "id": "lib_features_quiz_solve_data_repositories_quiz_solve_repository_impl_submitattempt",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "submitattempt"
     },
     {
@@ -20665,7 +20665,7 @@
       "_origin": "ast",
       "id": "domain_entities_quiz_attempt_result_dart",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "../../domain/entities/quiz_attempt_result.dart"
     },
     {
@@ -20676,7 +20676,7 @@
       "_origin": "ast",
       "id": "domain_entities_quiz_question_dart",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "../../domain/entities/quiz_question.dart"
     },
     {
@@ -20687,7 +20687,7 @@
       "_origin": "ast",
       "id": "domain_entities_quiz_to_solve_dart",
       "community": 36,
-      "community_name": "chat_repository_impl.dart",
+      "community_name": "quiz_builder_repository_impl.dart",
       "norm_label": "../../domain/entities/quiz_to_solve.dart"
     },
     {
@@ -20708,8 +20708,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "domain_repositories_quiz_solve_repository_dart",
-      "community": 96,
-      "community_name": "quiz_solve_bloc.dart",
+      "community": 41,
+      "community_name": "../../../core/utils/result.dart",
       "norm_label": "domain/repositories/quiz_solve_repository.dart"
     },
     {
@@ -21071,8 +21071,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_quiz_solve_domain_repositories_quiz_solve_repository_quizsolverepository",
-      "community": 96,
-      "community_name": "quiz_solve_bloc.dart",
+      "community": 111,
+      "community_name": "quiz_solve_repository.dart",
       "norm_label": "quizsolverepository"
     },
     {
@@ -21918,8 +21918,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_quiz_solve_quiz_solve_injector",
-      "community": 96,
-      "community_name": "quiz_solve_bloc.dart",
+      "community": 41,
+      "community_name": "../../../core/utils/result.dart",
       "norm_label": "quiz_solve_injector.dart"
     },
     {
@@ -21929,8 +21929,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_features_quiz_solve_quiz_solve_injector_setupquizsolveinjector",
-      "community": 96,
-      "community_name": "quiz_solve_bloc.dart",
+      "community": 41,
+      "community_name": "../../../core/utils/result.dart",
       "norm_label": "setupquizsolveinjector"
     },
     {
@@ -21940,8 +21940,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "data_repositories_quiz_solve_repository_impl_dart",
-      "community": 96,
-      "community_name": "quiz_solve_bloc.dart",
+      "community": 41,
+      "community_name": "../../../core/utils/result.dart",
       "norm_label": "data/repositories/quiz_solve_repository_impl.dart"
     },
     {
@@ -21951,8 +21951,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "presentation_bloc_quiz_solve_bloc_dart",
-      "community": 96,
-      "community_name": "quiz_solve_bloc.dart",
+      "community": 41,
+      "community_name": "../../../core/utils/result.dart",
       "norm_label": "presentation/bloc/quiz_solve_bloc.dart"
     },
     {
@@ -30685,8 +30685,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_main",
-      "community": 101,
-      "community_name": "main.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "main.dart"
     },
     {
@@ -30696,8 +30696,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_main_main",
-      "community": 101,
-      "community_name": "main.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "main"
     },
     {
@@ -30707,8 +30707,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "app_dart",
-      "community": 101,
-      "community_name": "main.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "app.dart"
     },
     {
@@ -30718,8 +30718,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "firebase_options_dart",
-      "community": 101,
-      "community_name": "main.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "firebase_options.dart"
     },
     {
@@ -31488,8 +31488,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_services_purchases_service",
-      "community": 84,
-      "community_name": "_",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "purchases_service.dart"
     },
     {
@@ -31499,8 +31499,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_services_purchases_service_purchasesservice",
-      "community": 37,
-      "community_name": "../../core/di/injector.dart",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "purchasesservice"
     },
     {
@@ -31510,8 +31510,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_services_purchases_service_apikey",
-      "community": 84,
-      "community_name": "_",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "_apikey"
     },
     {
@@ -31521,8 +31521,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_services_purchases_service_configured",
-      "community": 84,
-      "community_name": "_",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "_configured"
     },
     {
@@ -31532,8 +31532,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_services_purchases_service_configure",
-      "community": 84,
-      "community_name": "_",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "configure"
     },
     {
@@ -31543,8 +31543,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_services_purchases_service_login",
-      "community": 84,
-      "community_name": "_",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "login"
     },
     {
@@ -31554,8 +31554,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_services_purchases_service_logout",
-      "community": 84,
-      "community_name": "_",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "logout"
     },
     {
@@ -31565,8 +31565,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_services_purchases_service_getofferings",
-      "community": 84,
-      "community_name": "_",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "getofferings"
     },
     {
@@ -31576,8 +31576,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_services_purchases_service_purchasepackage",
-      "community": 84,
-      "community_name": "_",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "purchasepackage"
     },
     {
@@ -31587,8 +31587,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_services_purchases_service_restorepurchases",
-      "community": 84,
-      "community_name": "_",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "restorepurchases"
     },
     {
@@ -31598,8 +31598,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_services_purchases_service_isusercancelled",
-      "community": 84,
-      "community_name": "_",
+      "community": 38,
+      "community_name": "premium_repository_impl.dart",
       "norm_label": "isusercancelled"
     },
     {
@@ -31620,8 +31620,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "lib_services_remote_config_service_remoteconfigservice",
-      "community": 96,
-      "community_name": "quiz_solve_bloc.dart",
+      "community": 41,
+      "community_name": "../../../core/utils/result.dart",
       "norm_label": "remoteconfigservice"
     },
     {
@@ -31852,7 +31852,7 @@
       "_origin": "ast",
       "id": "lib_services_storage_service",
       "community": 101,
-      "community_name": "main.dart",
+      "community_name": "storage_service.dart",
       "norm_label": "storage_service.dart"
     },
     {
@@ -31874,7 +31874,7 @@
       "_origin": "ast",
       "id": "lib_services_storage_service_storage",
       "community": 101,
-      "community_name": "main.dart",
+      "community_name": "storage_service.dart",
       "norm_label": "_storage"
     },
     {
@@ -31885,7 +31885,7 @@
       "_origin": "ast",
       "id": "firebasestorage",
       "community": 101,
-      "community_name": "main.dart",
+      "community_name": "storage_service.dart",
       "norm_label": "firebasestorage"
     },
     {
@@ -31896,7 +31896,7 @@
       "_origin": "ast",
       "id": "lib_services_storage_service_uploaduserphoto",
       "community": 101,
-      "community_name": "main.dart",
+      "community_name": "storage_service.dart",
       "norm_label": "uploaduserphoto"
     },
     {
@@ -31907,7 +31907,7 @@
       "_origin": "ast",
       "id": "lib_services_storage_service_processimageinisolate",
       "community": 101,
-      "community_name": "main.dart",
+      "community_name": "storage_service.dart",
       "norm_label": "_processimageinisolate"
     },
     {
@@ -31918,7 +31918,7 @@
       "_origin": "ast",
       "id": "dart_isolate",
       "community": 101,
-      "community_name": "main.dart",
+      "community_name": "storage_service.dart",
       "norm_label": "dart:isolate"
     },
     {
@@ -31929,7 +31929,7 @@
       "_origin": "ast",
       "id": "package_firebase_storage_firebase_storage_dart",
       "community": 101,
-      "community_name": "main.dart",
+      "community_name": "storage_service.dart",
       "norm_label": "package:firebase_storage/firebase_storage.dart"
     },
     {
@@ -31940,7 +31940,7 @@
       "_origin": "ast",
       "id": "package_flutter_image_compress_flutter_image_compress_dart",
       "community": 101,
-      "community_name": "main.dart",
+      "community_name": "storage_service.dart",
       "norm_label": "package:flutter_image_compress/flutter_image_compress.dart"
     },
     {
@@ -31951,7 +31951,7 @@
       "_origin": "ast",
       "id": "package_path_provider_path_provider_dart",
       "community": 101,
-      "community_name": "main.dart",
+      "community_name": "storage_service.dart",
       "norm_label": "package:path_provider/path_provider.dart"
     },
     {
@@ -33370,7 +33370,7 @@
       "_origin": "ast",
       "id": "test_widget_test_fakeunauthenticatedrepository",
       "community": 59,
-      "community_name": "link_accounts_cubit.dart",
+      "community_name": "auth_injector.dart",
       "norm_label": "_fakeunauthenticatedrepository"
     },
     {
@@ -33381,7 +33381,7 @@
       "_origin": "ast",
       "id": "test_widget_test_fakeauthenticatedrepository",
       "community": 59,
-      "community_name": "link_accounts_cubit.dart",
+      "community_name": "auth_injector.dart",
       "norm_label": "_fakeauthenticatedrepository"
     },
     {
@@ -33391,8 +33391,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "test_widget_test_fakeonboardingrepository",
-      "community": 58,
-      "community_name": "onboarding_repository_impl.dart",
+      "community": 60,
+      "community_name": "app_gate_cubit.dart",
       "norm_label": "_fakeonboardingrepository"
     },
     {
@@ -33424,8 +33424,8 @@
       "source_location": null,
       "_origin": "ast",
       "id": "test_widget_test_fakeprofilerepository",
-      "community": 11,
-      "community_name": "profile_repository_impl.dart",
+      "community": 87,
+      "community_name": "splash_page.dart",
       "norm_label": "_fakeprofilerepository"
     },
     {
@@ -34289,10 +34289,10 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 97,
+      "community": 169,
       "norm_label": "revenuecat entitlement \"triviameet premium\"",
       "_origin": "semantic",
-      "community_name": "premium_repository.dart",
+      "community_name": "PremiumRepository",
       "id": "revenuecat_setup_entitlement_triviameet_premium"
     },
     {
@@ -34304,10 +34304,10 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 97,
+      "community": 169,
       "norm_label": "revenuecat offering \"premium\" (monthly/six month/annual packages)",
       "_origin": "semantic",
-      "community_name": "premium_repository.dart",
+      "community_name": "PremiumRepository",
       "id": "revenuecat_setup_offering_premium"
     },
     {
@@ -34319,10 +34319,10 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 97,
+      "community": 169,
       "norm_label": "revenuecat offering \"quiz_credit\" (quiz_credit_1/5/10 custom packages)",
       "_origin": "semantic",
-      "community_name": "premium_repository.dart",
+      "community_name": "PremiumRepository",
       "id": "revenuecat_setup_offering_quiz_credit"
     },
     {
@@ -34334,10 +34334,10 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 97,
+      "community": 169,
       "norm_label": "revenuecat offering \"retry_credit\" (retry_credit_1/5/10 custom packages)",
       "_origin": "semantic",
-      "community_name": "premium_repository.dart",
+      "community_name": "PremiumRepository",
       "id": "revenuecat_setup_offering_retry_credit"
     },
     {
@@ -34544,10 +34544,10 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 97,
+      "community": 169,
       "norm_label": "ios launch screen assets customization instructions",
       "_origin": "semantic",
-      "community_name": "premium_repository.dart",
+      "community_name": "PremiumRepository",
       "id": "ios_runner_assets_xcassets_launchimage_imageset_readme_launch_screen_assets"
     },
     {
@@ -34589,10 +34589,10 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 97,
+      "community": 169,
       "norm_label": "triviameet project manifest (\"triviameet - quiz-based matching, not swiping\")",
       "_origin": "semantic",
-      "community_name": "premium_repository.dart",
+      "community_name": "PremiumRepository",
       "id": "pubspec_triviameet_project"
     },
     {
@@ -63696,6 +63696,18 @@
       "weight": 1.0,
       "context": "bloc_lookup",
       "_origin": "ast",
+      "source": "lib_features_onboarding_presentation_widgets_photos_step_photoslot",
+      "target": "lib_features_onboarding_presentation_bloc_onboarding_bloc_onboardingbloc"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/features/onboarding/presentation/widgets/photos_step.dart",
+      "source_location": null,
+      "weight": 1.0,
+      "context": "bloc_lookup",
+      "_origin": "ast",
       "source": "lib_features_onboarding_presentation_widgets_photos_step_photosstep",
       "target": "lib_features_onboarding_presentation_bloc_onboarding_bloc_onboardingbloc"
     },
@@ -64248,6 +64260,30 @@
       "_origin": "ast",
       "source": "lib_features_onboarding_presentation_widgets_photos_step_pick",
       "target": "lib_features_onboarding_presentation_bloc_onboarding_event_onboardingphotopicked"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/features/onboarding/presentation/widgets/photos_step.dart",
+      "source_location": null,
+      "weight": 1.0,
+      "context": "bloc_add_event",
+      "_origin": "ast",
+      "source": "lib_features_onboarding_presentation_widgets_photos_step_build",
+      "target": "lib_features_onboarding_presentation_bloc_onboarding_event_onboardingphotocleared"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/features/onboarding/presentation/widgets/photos_step.dart",
+      "source_location": null,
+      "weight": 1.0,
+      "context": "bloc_add_event",
+      "_origin": "ast",
+      "source": "lib_features_onboarding_presentation_widgets_photos_step_photoslot",
+      "target": "lib_features_onboarding_presentation_bloc_onboarding_event_onboardingphotocleared"
     },
     {
       "relation": "calls",
@@ -89320,5 +89356,5 @@
       "source_file": "REVENUECAT_SETUP.md"
     }
   ],
-  "built_at_commit": "9b57cf4dbbc1a6c319e10d91734918026bc6705c"
+  "built_at_commit": "8f880d0878bcf7f2b286b86a70a45099c77fe5e3"
 }
