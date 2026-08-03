@@ -26,11 +26,18 @@ abstract class ChatRepository {
   /// Goes through the `sendChatMessage` Cloud Function, which enforces the
   /// first-touch/wait-for-reply rule server-side — never a direct Firestore
   /// write (see `firestore.rules`, which denies client writes here).
-  Future<Result<void>> sendMessage({required String attemptId, required String text});
+  Future<Result<void>> sendMessage({
+    required String attemptId,
+    required String text,
+  });
 
   /// Stamps the viewer's own `solverReadAt`/`targetReadAt` field with now —
   /// a direct Firestore write (not a Cloud Function), permitted by a
   /// narrowly-scoped rule that only lets a participant touch their own
   /// read-receipt field and nothing else on the doc.
   Future<Result<void>> markThreadRead(String attemptId);
+
+  /// Ends the live match through the trusted backend. The attempt becomes
+  /// a failed/cooldown attempt, so normal Browse attempt-limit rules apply.
+  Future<Result<void>> unmatch(String attemptId);
 }

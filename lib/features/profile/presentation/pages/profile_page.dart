@@ -18,6 +18,7 @@ import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/app_secondary_button.dart';
+import '../../../../shared/widgets/feedback_modal.dart';
 import '../../../../shared/widgets/premium_app_bar.dart';
 import '../../../../shared/widgets/premium_status_builder.dart';
 import '../../../auth/domain/entities/app_user.dart';
@@ -217,6 +218,23 @@ class _ProfileView extends StatelessWidget {
                   const SizedBox(height: 8),
                   const _LanguageChips(),
                   const SizedBox(height: 32),
+                  AppSecondaryButton(
+                    label: l10n.profileSendFeedbackAction,
+                    leading: const Icon(Icons.feedback_outlined, size: 20),
+                    onPressed: () async {
+                      final submitted = await FeedbackModal.show(context);
+                      if (submitted == true && context.mounted) {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(l10n.feedbackSuccessMessage),
+                            ),
+                          );
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 20),
                   const Divider(),
                   const SizedBox(height: 16),
                   _SignOutButton(isSigningOut: state.isSigningOut),

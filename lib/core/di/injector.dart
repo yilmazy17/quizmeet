@@ -15,6 +15,8 @@ import '../../services/auth_service.dart';
 import '../../services/purchases_service.dart';
 import '../../services/remote_config_service.dart';
 import '../../services/settings_service.dart';
+import '../../shared/data/moderation_repository_impl.dart';
+import '../../shared/domain/repositories/moderation_repository.dart';
 
 /// App-wide service locator. Each feature registers its services, data
 /// sources, repositories and BLoCs here (usually from a
@@ -29,6 +31,9 @@ Future<void> setupInjector() async {
   await setupAuthInjector();
   sl.registerLazySingleton<RemoteConfigService>(
     () => RemoteConfigService(authService: sl<AuthService>()),
+  );
+  sl.registerLazySingleton<ModerationRepository>(
+    () => ModerationRepositoryImpl(authService: sl<AuthService>()),
   );
   await setupBrowseInjector();
   await setupChatInjector();

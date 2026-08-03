@@ -105,6 +105,51 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /reports/{reportId} {
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'reportedUserId', 'reporterUserId', 'chatId', 'reason',
+          'category', 'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.reporterUserId == request.auth.uid
+        && request.resource.data.reportedUserId is string
+        && request.resource.data.reportedUserId != request.auth.uid
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 2000
+        && request.resource.data.category in [
+          'harassment', 'inappropriate_content', 'impersonation',
+          'fake_account', 'spam', 'scam', 'hate_speech', 'other'
+        ]
+        && request.resource.data.status == 'open'
+        && (!('chatId' in request.resource.data) || (
+          request.resource.data.chatId is string
+          && exists(/databases/$(database)/documents/quizAttempts/$(request.resource.data.chatId))
+          && (get(/databases/$(database)/documents/quizAttempts/$(request.resource.data.chatId)).data.solverId == request.auth.uid
+            || get(/databases/$(database)/documents/quizAttempts/$(request.resource.data.chatId)).data.targetId == request.auth.uid)
+        ));
+      allow read, update, delete: if false;
+    }
+
+    match /feedbacks/{feedbackId} {
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'userId', 'message', 'category', 'status', 'appVersion',
+          'platform', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 10
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.category in [
+          'general', 'bug', 'feature_request', 'experience', 'other'
+        ]
+        && request.resource.data.status == 'open'
+        && (!('platform' in request.resource.data)
+          || request.resource.data.platform in ['ios', 'android']);
+      allow read, update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -12,6 +12,8 @@ class ChatThreadState extends Equatable {
     this.messages = const [],
     this.pendingMessages = const [],
     this.isSending = false,
+    this.isUnmatching = false,
+    this.isUnmatched = false,
     this.loadFailure,
     this.actionFailure,
   });
@@ -27,6 +29,8 @@ class ChatThreadState extends Equatable {
   final List<PendingChatMessage> pendingMessages;
 
   final bool isSending;
+  final bool isUnmatching;
+  final bool isUnmatched;
   final Failure? loadFailure;
   final Failure? actionFailure;
 
@@ -36,6 +40,8 @@ class ChatThreadState extends Equatable {
     List<ChatMessage>? messages,
     List<PendingChatMessage>? pendingMessages,
     bool? isSending,
+    bool? isUnmatching,
+    bool? isUnmatched,
     Failure? loadFailure,
     Failure? actionFailure,
     bool clearActionFailure = false,
@@ -46,12 +52,25 @@ class ChatThreadState extends Equatable {
       messages: messages ?? this.messages,
       pendingMessages: pendingMessages ?? this.pendingMessages,
       isSending: isSending ?? this.isSending,
+      isUnmatching: isUnmatching ?? this.isUnmatching,
+      isUnmatched: isUnmatched ?? this.isUnmatched,
       loadFailure: loadFailure ?? this.loadFailure,
-      actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
+      actionFailure: clearActionFailure
+          ? null
+          : (actionFailure ?? this.actionFailure),
     );
   }
 
   @override
-  List<Object?> get props =>
-      [isLoadingDetail, detail, messages, pendingMessages, isSending, loadFailure, actionFailure];
+  List<Object?> get props => [
+    isLoadingDetail,
+    detail,
+    messages,
+    pendingMessages,
+    isSending,
+    isUnmatching,
+    isUnmatched,
+    loadFailure,
+    actionFailure,
+  ];
 }

@@ -12,6 +12,7 @@ class FirestorePaths {
   static const quizAttempts = 'quizAttempts';
   static const chats = 'chats';
   static const reports = 'reports';
+  static const feedbacks = 'feedbacks';
 
   /// App-wide config/feature flags, one doc per logical area (e.g.
   /// `constants/quizSolve`) — read via [RemoteConfigService]. Admin/console
@@ -28,10 +29,12 @@ class FirestorePaths {
   static const databaseId = 'default';
 
   static FirebaseFirestore get instance => FirebaseFirestore.instanceFor(
-        app: Firebase.app(),
-        databaseId: databaseId,
-      );
+    app: Firebase.app(),
+    databaseId: databaseId,
+  );
 
-  static DocumentReference<Map<String, dynamic>> userDoc(FirebaseFirestore firestore, String uid) =>
-      firestore.collection(users).doc(uid);
+  static DocumentReference<Map<String, dynamic>> userDoc(
+    FirebaseFirestore firestore,
+    String uid,
+  ) => firestore.collection(users).doc(uid);
 }

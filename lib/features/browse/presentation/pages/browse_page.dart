@@ -4,11 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injector.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/domain/moderation_types.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/premium_app_bar.dart';
 import '../../../../shared/widgets/premium_status_builder.dart';
+import '../../../../shared/widgets/report_modal.dart';
 import '../../domain/entities/browse_candidate.dart';
 import '../bloc/browse_bloc.dart';
 import '../bloc/browse_event.dart';
@@ -418,6 +420,21 @@ class _CandidateList extends StatelessWidget {
               onSolveFinished: () => context.read<BrowseBloc>().add(
                 const BrowseRefreshRequested(),
               ),
+              onReportProfile: () async {
+                final submitted = await ReportModal.show(
+                  context,
+                  targetUserId: candidate.uid,
+                  sourceScreen: ReportSource.discover,
+                  reportTypes: ReportType.values,
+                );
+                if (submitted == true && context.mounted) {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(content: Text(l10n.reportSuccessMessage)),
+                    );
+                }
+              },
             ),
           );
         }

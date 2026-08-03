@@ -1142,6 +1142,210 @@ abstract class AppLocalizations {
   /// **'This permanently deletes your profile, quizzes, matches, messages, and photos. This can\'t be undone.'**
   String get profileDeleteAccountConfirmBody;
 
+  /// No description provided for @profileSendFeedbackAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get profileSendFeedbackAction;
+
+  /// No description provided for @feedbackModalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get feedbackModalTitle;
+
+  /// No description provided for @feedbackCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get feedbackCategoryLabel;
+
+  /// No description provided for @feedbackMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your feedback'**
+  String get feedbackMessageLabel;
+
+  /// No description provided for @feedbackMessageHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'10–2000 characters'**
+  String get feedbackMessageHelper;
+
+  /// No description provided for @feedbackValidationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter between 10 and 2000 characters.'**
+  String get feedbackValidationMessage;
+
+  /// No description provided for @feedbackSubmitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get feedbackSubmitAction;
+
+  /// No description provided for @feedbackSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks — your feedback was sent.'**
+  String get feedbackSuccessMessage;
+
+  /// No description provided for @feedbackTypeGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get feedbackTypeGeneral;
+
+  /// No description provided for @feedbackTypeBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug report'**
+  String get feedbackTypeBug;
+
+  /// No description provided for @feedbackTypeFeatureRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature request'**
+  String get feedbackTypeFeatureRequest;
+
+  /// No description provided for @feedbackTypeExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'App experience'**
+  String get feedbackTypeExperience;
+
+  /// No description provided for @feedbackTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get feedbackTypeOther;
+
+  /// No description provided for @cancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelAction;
+
+  /// No description provided for @chatOptionsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat options'**
+  String get chatOptionsTooltip;
+
+  /// No description provided for @chatUnmatchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmatch'**
+  String get chatUnmatchAction;
+
+  /// No description provided for @chatUnmatchConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmatch this person?'**
+  String get chatUnmatchConfirmTitle;
+
+  /// No description provided for @chatUnmatchConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This ends the match and removes the conversation from Chat.'**
+  String get chatUnmatchConfirmBody;
+
+  /// No description provided for @chatUnmatchSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Match ended.'**
+  String get chatUnmatchSuccessMessage;
+
+  /// No description provided for @reportUserAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Report user'**
+  String get reportUserAction;
+
+  /// No description provided for @reportProfileAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Report profile'**
+  String get reportProfileAction;
+
+  /// No description provided for @reportModalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit a report'**
+  String get reportModalTitle;
+
+  /// No description provided for @reportReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reportReasonLabel;
+
+  /// No description provided for @reportExplanationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional details (optional)'**
+  String get reportExplanationLabel;
+
+  /// No description provided for @reportSubmitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportSubmitAction;
+
+  /// No description provided for @reportSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report was submitted.'**
+  String get reportSuccessMessage;
+
+  /// No description provided for @reportTypeHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment'**
+  String get reportTypeHarassment;
+
+  /// No description provided for @reportTypeInappropriateContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate content'**
+  String get reportTypeInappropriateContent;
+
+  /// No description provided for @reportTypeImpersonation.
+  ///
+  /// In en, this message translates to:
+  /// **'Impersonation'**
+  String get reportTypeImpersonation;
+
+  /// No description provided for @reportTypeFakeAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake account'**
+  String get reportTypeFakeAccount;
+
+  /// No description provided for @reportTypeSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam'**
+  String get reportTypeSpam;
+
+  /// No description provided for @reportTypeScam.
+  ///
+  /// In en, this message translates to:
+  /// **'Scam or fraud'**
+  String get reportTypeScam;
+
+  /// No description provided for @reportTypeHateSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Hate speech'**
+  String get reportTypeHateSpeech;
+
+  /// No description provided for @reportTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reportTypeOther;
+
   /// No description provided for @notImplementedMessage.
   ///
   /// In en, this message translates to:

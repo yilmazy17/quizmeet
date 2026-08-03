@@ -89,6 +89,7 @@ class CandidateProfileBody extends StatefulWidget {
     this.onMatchCreated,
     this.onTryNextPerson,
     this.onSolveFinished,
+    this.onReportProfile,
   });
 
   final BrowseCandidate candidate;
@@ -96,6 +97,7 @@ class CandidateProfileBody extends StatefulWidget {
   final VoidCallback? onMatchCreated;
   final VoidCallback? onTryNextPerson;
   final VoidCallback? onSolveFinished;
+  final VoidCallback? onReportProfile;
 
   @override
   State<CandidateProfileBody> createState() => _CandidateProfileBodyState();
@@ -198,18 +200,39 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ClipRRect(
-                    borderRadius: AppRadii.card,
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 320,
-                      child: candidate.mainPhotoUrl == null
-                          ? ColoredBox(color: brand.elevatedSurface)
-                          : ((widget.alreadyMatched || _isPremium) &&
-                                candidate.photoUrls.length > 1)
-                          ? _PhotoGallery(photoUrls: candidate.photoUrls)
-                          : _buildMaybeBlurredPhoto(context, brand),
-                    ),
+                  Stack(
+                    children: [
+                      ClipRRect(
+                        borderRadius: AppRadii.card,
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: 320,
+                          child: candidate.mainPhotoUrl == null
+                              ? ColoredBox(color: brand.elevatedSurface)
+                              : ((widget.alreadyMatched || _isPremium) &&
+                                    candidate.photoUrls.length > 1)
+                              ? _PhotoGallery(photoUrls: candidate.photoUrls)
+                              : _buildMaybeBlurredPhoto(context, brand),
+                        ),
+                      ),
+                      if (widget.onReportProfile != null)
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: Material(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            shape: const CircleBorder(),
+                            child: IconButton(
+                              tooltip: l10n.reportProfileAction,
+                              onPressed: widget.onReportProfile,
+                              icon: const Icon(
+                                Icons.more_horiz,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 18),
                   Text(

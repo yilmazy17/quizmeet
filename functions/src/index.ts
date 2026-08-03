@@ -332,6 +332,53 @@ export const submitQuizAttempt = onCall<SubmitQuizAttemptRequest, Promise<Submit
   },
 );
 
+interface UnmatchUserRequest {
+  attemptId: string;
+}
+
+/** Ends a live match using the same failed-attempt state and cooldown that
+ * a non-passing quiz result creates. Chat messages remain available to the
+ * Admin SDK for report review, while removing RTDB participants immediately
+ * revokes both users' client access to the old conversation. */
+export const unmatchUser = onCall<UnmatchUserRequest, Promise<{ unmatched: true }>>(async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) {
+    throw new HttpsError("unauthenticated", "Sign in required.");
+  }
+  const { attemptId } = request.data ?? ({} as UnmatchUserRequest);
+  if (typeof attemptId !== "string" || attemptId.length === 0) {
+    throw new HttpsError("invalid-argument", "attemptId is required.");
+  }
+
+  const attemptRef = db.collection("quizAttempts").doc(attemptId);
+  await db.runTransaction(async (tx: Transaction) => {
+    const snapshot = await tx.get(attemptRef);
+    const data = snapshot.data();
+    if (!data) {
+      throw new HttpsError("not-found", "attempt-not-found");
+    }
+    if (data.solverId !== uid && data.targetId !== uid) {
+      throw new HttpsError("permission-denied", "not-a-participant");
+    }
+    if (data.passed !== true || data.status !== "pendingReply") {
+      throw new HttpsError("failed-precondition", "match-not-active");
+    }
+    const now = Timestamp.now();
+    tx.update(attemptRef, {
+      passed: false,
+      status: "failed",
+      expiresAt: null,
+      cooldownUntil: Timestamp.fromMillis(now.toMillis() + COOLDOWN_MS),
+      unmatchedById: uid,
+      unmatchedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+  });
+
+  await rtdb.ref(`chatParticipants/${attemptId}`).remove();
+  return { unmatched: true };
+});
+
 interface SendChatMessageRequest {
   attemptId: string;
   text: string;

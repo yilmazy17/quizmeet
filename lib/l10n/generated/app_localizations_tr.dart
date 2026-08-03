@@ -578,6 +578,111 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu işlem profilini, quizlerini, eşleşmelerini, mesajlarını ve fotoğraflarını kalıcı olarak siler. Bu işlem geri alınamaz.';
 
   @override
+  String get profileSendFeedbackAction => 'Geri bildirim gönder';
+
+  @override
+  String get feedbackModalTitle => 'Geri bildirim gönder';
+
+  @override
+  String get feedbackCategoryLabel => 'Kategori';
+
+  @override
+  String get feedbackMessageLabel => 'Geri bildirimin';
+
+  @override
+  String get feedbackMessageHelper => '10–2000 karakter';
+
+  @override
+  String get feedbackValidationMessage =>
+      'Lütfen 10–2000 karakter arasında bir mesaj yaz.';
+
+  @override
+  String get feedbackSubmitAction => 'Gönder';
+
+  @override
+  String get feedbackSuccessMessage =>
+      'Teşekkürler — geri bildirimin gönderildi.';
+
+  @override
+  String get feedbackTypeGeneral => 'Genel';
+
+  @override
+  String get feedbackTypeBug => 'Hata bildirimi';
+
+  @override
+  String get feedbackTypeFeatureRequest => 'Özellik isteği';
+
+  @override
+  String get feedbackTypeExperience => 'Uygulama deneyimi';
+
+  @override
+  String get feedbackTypeOther => 'Diğer';
+
+  @override
+  String get cancelAction => 'İptal';
+
+  @override
+  String get chatOptionsTooltip => 'Sohbet seçenekleri';
+
+  @override
+  String get chatUnmatchAction => 'Eşleşmeyi kaldır';
+
+  @override
+  String get chatUnmatchConfirmTitle => 'Bu eşleşme kaldırılsın mı?';
+
+  @override
+  String get chatUnmatchConfirmBody =>
+      'Eşleşme sona erer ve konuşma Sohbet ekranından kaldırılır.';
+
+  @override
+  String get chatUnmatchSuccessMessage => 'Eşleşme sona erdi.';
+
+  @override
+  String get reportUserAction => 'Kullanıcıyı şikayet et';
+
+  @override
+  String get reportProfileAction => 'Profili şikayet et';
+
+  @override
+  String get reportModalTitle => 'Şikayet gönder';
+
+  @override
+  String get reportReasonLabel => 'Sebep';
+
+  @override
+  String get reportExplanationLabel => 'Ek açıklama (isteğe bağlı)';
+
+  @override
+  String get reportSubmitAction => 'Şikayet et';
+
+  @override
+  String get reportSuccessMessage => 'Şikayetin gönderildi.';
+
+  @override
+  String get reportTypeHarassment => 'Taciz';
+
+  @override
+  String get reportTypeInappropriateContent => 'Uygunsuz içerik';
+
+  @override
+  String get reportTypeImpersonation => 'Başkasının kimliğine bürünme';
+
+  @override
+  String get reportTypeFakeAccount => 'Sahte hesap';
+
+  @override
+  String get reportTypeSpam => 'Spam';
+
+  @override
+  String get reportTypeScam => 'Dolandırıcılık';
+
+  @override
+  String get reportTypeHateSpeech => 'Nefret söylemi';
+
+  @override
+  String get reportTypeOther => 'Diğer';
+
+  @override
   String get notImplementedMessage => 'Henüz eklenmedi';
 
   @override

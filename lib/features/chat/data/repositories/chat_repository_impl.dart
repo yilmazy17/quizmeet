@@ -406,6 +406,26 @@ class ChatRepositoryImpl implements ChatRepository {
     }
   }
 
+  @override
+  Future<Result<void>> unmatch(String attemptId) async {
+    try {
+      final callable = _functions.httpsCallable('unmatchUser');
+      await callable.call<Map<String, dynamic>>({'attemptId': attemptId});
+      return const Ok(null);
+    } on FirebaseFunctionsException catch (e, st) {
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'unmatch-user',
+          fallback: BusinessRuleFailure(e.message ?? e.code),
+        ),
+      );
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'unmatch-user-failed'));
+    }
+  }
+
   ChatBucket _bucketFor({
     required String viewerUid,
     String? openedById,

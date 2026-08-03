@@ -30,6 +30,15 @@ class ChatThreadSendRequested extends ChatThreadEvent {
   List<Object?> get props => [attemptId, text];
 }
 
+class ChatThreadUnmatchRequested extends ChatThreadEvent {
+  const ChatThreadUnmatchRequested(this.attemptId);
+
+  final String attemptId;
+
+  @override
+  List<Object?> get props => [attemptId];
+}
+
 /// Fed internally by `ChatThreadBloc`'s subscription to
 /// `watchThreadDetail` — not dispatched from the UI. A `sealed` base can
 /// only be extended within its own file, so these live here even though

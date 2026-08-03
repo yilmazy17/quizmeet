@@ -580,6 +580,110 @@ class AppLocalizationsEn extends AppLocalizations {
       'This permanently deletes your profile, quizzes, matches, messages, and photos. This can\'t be undone.';
 
   @override
+  String get profileSendFeedbackAction => 'Send feedback';
+
+  @override
+  String get feedbackModalTitle => 'Send feedback';
+
+  @override
+  String get feedbackCategoryLabel => 'Category';
+
+  @override
+  String get feedbackMessageLabel => 'Your feedback';
+
+  @override
+  String get feedbackMessageHelper => '10–2000 characters';
+
+  @override
+  String get feedbackValidationMessage =>
+      'Please enter between 10 and 2000 characters.';
+
+  @override
+  String get feedbackSubmitAction => 'Send';
+
+  @override
+  String get feedbackSuccessMessage => 'Thanks — your feedback was sent.';
+
+  @override
+  String get feedbackTypeGeneral => 'General';
+
+  @override
+  String get feedbackTypeBug => 'Bug report';
+
+  @override
+  String get feedbackTypeFeatureRequest => 'Feature request';
+
+  @override
+  String get feedbackTypeExperience => 'App experience';
+
+  @override
+  String get feedbackTypeOther => 'Other';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get chatOptionsTooltip => 'Chat options';
+
+  @override
+  String get chatUnmatchAction => 'Unmatch';
+
+  @override
+  String get chatUnmatchConfirmTitle => 'Unmatch this person?';
+
+  @override
+  String get chatUnmatchConfirmBody =>
+      'This ends the match and removes the conversation from Chat.';
+
+  @override
+  String get chatUnmatchSuccessMessage => 'Match ended.';
+
+  @override
+  String get reportUserAction => 'Report user';
+
+  @override
+  String get reportProfileAction => 'Report profile';
+
+  @override
+  String get reportModalTitle => 'Submit a report';
+
+  @override
+  String get reportReasonLabel => 'Reason';
+
+  @override
+  String get reportExplanationLabel => 'Additional details (optional)';
+
+  @override
+  String get reportSubmitAction => 'Report';
+
+  @override
+  String get reportSuccessMessage => 'Your report was submitted.';
+
+  @override
+  String get reportTypeHarassment => 'Harassment';
+
+  @override
+  String get reportTypeInappropriateContent => 'Inappropriate content';
+
+  @override
+  String get reportTypeImpersonation => 'Impersonation';
+
+  @override
+  String get reportTypeFakeAccount => 'Fake account';
+
+  @override
+  String get reportTypeSpam => 'Spam';
+
+  @override
+  String get reportTypeScam => 'Scam or fraud';
+
+  @override
+  String get reportTypeHateSpeech => 'Hate speech';
+
+  @override
+  String get reportTypeOther => 'Other';
+
+  @override
   String get notImplementedMessage => 'Not implemented yet';
 
   @override
