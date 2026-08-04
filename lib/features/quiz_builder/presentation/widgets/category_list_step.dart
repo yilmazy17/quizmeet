@@ -13,7 +13,9 @@ import '../pages/add_question_page.dart';
 import '../pages/category_questions_review_page.dart';
 
 class CategoryListStep extends StatelessWidget {
-  const CategoryListStep({super.key});
+  const CategoryListStep({super.key, this.tutorialsEnabled = false});
+
+  final bool tutorialsEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -35,14 +37,17 @@ class CategoryListStep extends StatelessWidget {
             break;
           }
         }
-        final categoryName = category?.localizedName(locale) ?? selection.categoryId;
+        final categoryName =
+            category?.localizedName(locale) ?? selection.categoryId;
         final subcategoryName = selection.subcategoryId == null
             ? null
             : (state.subcategoriesByCategory[selection.categoryId] ?? [])
-                .where((s) => s.id == selection.subcategoryId)
-                .map((s) => s.localizedName(locale))
-                .firstOrNullSafe();
-        final displayName = subcategoryName == null ? categoryName : '$categoryName · $subcategoryName';
+                  .where((s) => s.id == selection.subcategoryId)
+                  .map((s) => s.localizedName(locale))
+                  .firstOrNullSafe();
+        final displayName = subcategoryName == null
+            ? categoryName
+            : '$categoryName · $subcategoryName';
         final count = state.draft.questionCountFor(selection.categoryId);
         final hasQuestions = count > 0;
 
@@ -53,41 +58,67 @@ class CategoryListStep extends StatelessWidget {
               builder: (_) => BlocProvider.value(
                 value: bloc,
                 child: hasQuestions
-                    ? CategoryQuestionsReviewPage(categorySelection: selection, categoryDisplayName: displayName)
-                    : AddQuestionPage(categorySelection: selection, categoryDisplayName: displayName),
+                    ? CategoryQuestionsReviewPage(
+                        categorySelection: selection,
+                        categoryDisplayName: displayName,
+                        tutorialsEnabled: tutorialsEnabled,
+                      )
+                    : AddQuestionPage(
+                        categorySelection: selection,
+                        categoryDisplayName: displayName,
+                        tutorialsEnabled: tutorialsEnabled,
+                      ),
               ),
             ),
           ),
           child: Row(
             children: [
-              AppAvatar(label: displayName.isEmpty ? '?' : displayName.substring(0, 1).toUpperCase(), size: 40),
+              AppAvatar(
+                label: displayName.isEmpty
+                    ? '?'
+                    : displayName.substring(0, 1).toUpperCase(),
+                size: 40,
+              ),
               const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(displayName, style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      displayName,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 2),
                     Text(
-                      hasQuestions ? l10n.questionsAddedCount(count) : l10n.noQuestionsYetWarning,
+                      hasQuestions
+                          ? l10n.questionsAddedCount(count)
+                          : l10n.noQuestionsYetWarning,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: hasQuestions ? brand.muted : Theme.of(context).colorScheme.primary,
-                            fontWeight: hasQuestions ? null : FontWeight.w700,
-                          ),
+                        color: hasQuestions
+                            ? brand.muted
+                            : Theme.of(context).colorScheme.primary,
+                        fontWeight: hasQuestions ? null : FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
               ),
               if (!hasQuestions)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(color: brand.elevatedSurface, borderRadius: AppRadii.pill),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: brand.elevatedSurface,
+                    borderRadius: AppRadii.pill,
+                  ),
                   child: Text(
                     l10n.addQuestionAction,
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelSmall
-                        ?.copyWith(color: Theme.of(context).colorScheme.secondary, fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.secondary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
             ],

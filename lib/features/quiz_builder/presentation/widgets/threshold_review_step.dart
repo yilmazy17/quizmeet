@@ -31,7 +31,9 @@ class ThresholdReviewStep extends StatelessWidget {
           children: [
             IconButton(
               onPressed: state.draft.threshold > 1
-                  ? () => bloc.add(QuizBuilderThresholdChanged(state.draft.threshold - 1))
+                  ? () => bloc.add(
+                      QuizBuilderThresholdChanged(state.draft.threshold - 1),
+                    )
                   : null,
               icon: const Icon(Icons.remove_circle_outline),
             ),
@@ -39,14 +41,16 @@ class ThresholdReviewStep extends StatelessWidget {
             Text.rich(
               TextSpan(
                 text: '${state.draft.threshold}',
-                style: Theme.of(context)
-                    .textTheme
-                    .displaySmall
-                    ?.copyWith(fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface),
+                style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
                 children: [
                   TextSpan(
                     text: ' / $total',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(color: brand.muted),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.copyWith(color: brand.muted),
                   ),
                 ],
               ),
@@ -54,7 +58,9 @@ class ThresholdReviewStep extends StatelessWidget {
             const SizedBox(width: 12),
             IconButton(
               onPressed: state.draft.threshold < total
-                  ? () => bloc.add(QuizBuilderThresholdChanged(state.draft.threshold + 1))
+                  ? () => bloc.add(
+                      QuizBuilderThresholdChanged(state.draft.threshold + 1),
+                    )
                   : null,
               icon: const Icon(Icons.add_circle_outline),
             ),
@@ -64,10 +70,17 @@ class ThresholdReviewStep extends StatelessWidget {
         Text(
           l10n.quizBuilderStep3Subtitle(total),
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: brand.muted),
         ),
         const SizedBox(height: 20),
-        Text(l10n.myQuestionsLabel, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: brand.muted)),
+        Text(
+          l10n.myQuestionsLabel,
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: brand.muted),
+        ),
         const SizedBox(height: 9),
         ...state.draft.categorySelections.map((selection) {
           Category? category;
@@ -77,7 +90,8 @@ class ThresholdReviewStep extends StatelessWidget {
               break;
             }
           }
-          final categoryName = category?.localizedName(locale) ?? selection.categoryId;
+          final categoryName =
+              category?.localizedName(locale) ?? selection.categoryId;
           final count = state.draft.questionCountFor(selection.categoryId);
 
           return Padding(
@@ -97,22 +111,35 @@ class ThresholdReviewStep extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  AppAvatar(label: categoryName.isEmpty ? '?' : categoryName.substring(0, 1).toUpperCase(), size: 40),
+                  AppAvatar(
+                    label: categoryName.isEmpty
+                        ? '?'
+                        : categoryName.substring(0, 1).toUpperCase(),
+                    size: 40,
+                  ),
                   const SizedBox(width: 11),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(categoryName, style: Theme.of(context).textTheme.titleMedium),
+                        Text(
+                          categoryName,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 2),
                         Text(
                           l10n.questionCountForCategory(count),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.copyWith(color: brand.muted),
                         ),
                       ],
                     ),
                   ),
-                  Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.primary),
+                  Icon(
+                    Icons.chevron_right,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ],
               ),
             ),

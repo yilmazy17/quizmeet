@@ -6,7 +6,10 @@ import 'package:equatable/equatable.dart';
 /// creator picks which option counts as correct for their own quiz (quiz
 /// answers are subjective/opinion-based by design, not objective trivia).
 class SeedQuestionSuggestion extends Equatable {
-  const SeedQuestionSuggestion({required this.questionText, required this.options});
+  const SeedQuestionSuggestion({
+    required this.questionText,
+    required this.options,
+  });
 
   final String questionText;
   final List<String> options;

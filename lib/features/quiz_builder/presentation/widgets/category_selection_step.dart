@@ -29,7 +29,9 @@ class CategorySelectionStep extends StatelessWidget {
 
     final selections = state.draft.categorySelections;
     final selectedIds = selections.map((s) => s.categoryId).toSet();
-    final availableCategories = state.categories.where((c) => !selectedIds.contains(c.id)).toList();
+    final availableCategories = state.categories
+        .where((c) => !selectedIds.contains(c.id))
+        .toList();
     final canAddMore = selections.length < kQuizCategoryCount;
 
     return Column(
@@ -44,7 +46,12 @@ class CategorySelectionStep extends StatelessWidget {
             isExpanded: true,
             hint: Text(l10n.quizBuilderCategoryDropdownHint),
             items: availableCategories
-                .map((c) => DropdownMenuItem(value: c.id, child: Text(c.localizedName(locale))))
+                .map(
+                  (c) => DropdownMenuItem(
+                    value: c.id,
+                    child: Text(c.localizedName(locale)),
+                  ),
+                )
                 .toList(),
             onChanged: (categoryId) {
               if (categoryId == null) return;
@@ -60,7 +67,9 @@ class CategorySelectionStep extends StatelessWidget {
                   child: Text(
                     l10n.quizBuilderPickCategoryHint,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: brand.muted),
                   ),
                 )
               : ListView.separated(
@@ -109,7 +118,8 @@ class _CategoryCard extends StatelessWidget {
     final brand = context.quizmeetColors;
     final colorScheme = Theme.of(context).colorScheme;
     final state = context.watch<QuizBuilderBloc>().state;
-    final subcategories = state.subcategoriesByCategory[category.id] ?? const [];
+    final subcategories =
+        state.subcategoriesByCategory[category.id] ?? const [];
     final loadingSubcategories = state.loadingSubcategoriesFor == category.id;
 
     return AppCard(
@@ -120,7 +130,10 @@ class _CategoryCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(category.localizedName(locale), style: Theme.of(context).textTheme.titleMedium),
+                child: Text(
+                  category.localizedName(locale),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
               const SizedBox(width: 8),
               Material(
@@ -128,23 +141,34 @@ class _CategoryCard extends StatelessWidget {
                 borderRadius: AppRadii.pill,
                 child: InkWell(
                   borderRadius: AppRadii.pill,
-                  onTap: () => context.read<QuizBuilderBloc>().add(QuizBuilderCategoryFocused(category.id)),
+                  onTap: () => context.read<QuizBuilderBloc>().add(
+                    QuizBuilderCategoryFocused(category.id),
+                  ),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                    decoration: BoxDecoration(gradient: brand.gradient, borderRadius: AppRadii.pill),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: brand.gradient,
+                      borderRadius: AppRadii.pill,
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           l10n.quizBuilderDetailAction,
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelSmall
-                              ?.copyWith(color: brand.onGradient, fontWeight: FontWeight.w700),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: brand.onGradient,
+                                fontWeight: FontWeight.w700,
+                              ),
                         ),
                         const SizedBox(width: 3),
                         Icon(
-                          expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                          expanded
+                              ? Icons.keyboard_arrow_up
+                              : Icons.keyboard_arrow_down,
                           size: 15,
                           color: brand.onGradient,
                         ),
@@ -159,11 +183,17 @@ class _CategoryCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(10),
-                  onTap: () => context.read<QuizBuilderBloc>().add(QuizBuilderCategoryRemoved(category.id)),
+                  onTap: () => context.read<QuizBuilderBloc>().add(
+                    QuizBuilderCategoryRemoved(category.id),
+                  ),
                   child: SizedBox(
                     width: 32,
                     height: 32,
-                    child: Icon(Icons.delete_outline, size: 16, color: colorScheme.error),
+                    child: Icon(
+                      Icons.delete_outline,
+                      size: 16,
+                      color: colorScheme.error,
+                    ),
                   ),
                 ),
               ),
@@ -184,11 +214,11 @@ class _CategoryCard extends StatelessWidget {
                         label: sub.localizedName(locale),
                         selected: subSelected,
                         onTap: () => context.read<QuizBuilderBloc>().add(
-                              QuizBuilderSubcategoryChosen(
-                                categoryId: category.id,
-                                subcategoryId: subSelected ? null : sub.id,
-                              ),
-                            ),
+                          QuizBuilderSubcategoryChosen(
+                            categoryId: category.id,
+                            subcategoryId: subSelected ? null : sub.id,
+                          ),
+                        ),
                       );
                     }).toList(),
                   ),

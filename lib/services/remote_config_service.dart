@@ -40,6 +40,11 @@ class RemoteConfigService {
     return data[field] as bool? ?? defaultValue;
   }
 
+  /// Returns the complete Firestore constant document. Callers that own a
+  /// structured config schema (for example localized tutorial content) can
+  /// parse it while still sharing this service's cache and live refresh.
+  Future<Map<String, dynamic>> getDocument(String docId) => _doc(docId);
+
   Future<Map<String, dynamic>> _doc(String docId) {
     final cached = _cache[docId];
     if (cached != null) return Future.value(cached);

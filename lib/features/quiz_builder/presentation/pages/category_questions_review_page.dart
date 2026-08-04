@@ -16,10 +16,16 @@ import 'add_question_page.dart';
 /// Lists the questions already saved for one category so they can be
 /// removed, and offers adding another one via [AddQuestionPage].
 class CategoryQuestionsReviewPage extends StatelessWidget {
-  const CategoryQuestionsReviewPage({super.key, required this.categorySelection, required this.categoryDisplayName});
+  const CategoryQuestionsReviewPage({
+    super.key,
+    required this.categorySelection,
+    required this.categoryDisplayName,
+    this.tutorialsEnabled = false,
+  });
 
   final QuizCategorySelection categorySelection;
   final String categoryDisplayName;
+  final bool tutorialsEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +38,9 @@ class CategoryQuestionsReviewPage extends StatelessWidget {
       body: SafeArea(
         child: BlocBuilder<QuizBuilderBloc, QuizBuilderState>(
           builder: (context, state) {
-            final questions =
-                state.draft.questions.where((q) => q.categoryId == categorySelection.categoryId).toList();
+            final questions = state.draft.questions
+                .where((q) => q.categoryId == categorySelection.categoryId)
+                .toList();
             return Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -54,6 +61,7 @@ class CategoryQuestionsReviewPage extends StatelessWidget {
                                   categorySelection: categorySelection,
                                   categoryDisplayName: categoryDisplayName,
                                   existingQuestion: question,
+                                  tutorialsEnabled: tutorialsEnabled,
                                 ),
                               ),
                             ),
@@ -64,12 +72,23 @@ class CategoryQuestionsReviewPage extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(question.questionText, style: Theme.of(context).textTheme.titleMedium),
+                                    Text(
+                                      question.questionText,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium,
+                                    ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      question.options[question.correctOptionIndex],
-                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                            color: Theme.of(context).colorScheme.secondary,
+                                      question.options[question
+                                          .correctOptionIndex],
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.secondary,
                                             fontWeight: FontWeight.w700,
                                           ),
                                     ),
@@ -77,10 +96,16 @@ class CategoryQuestionsReviewPage extends StatelessWidget {
                                 ),
                               ),
                               IconButton(
-                                icon: Icon(Icons.delete_outline, color: brand.muted),
-                                onPressed: () => context
-                                    .read<QuizBuilderBloc>()
-                                    .add(QuizBuilderQuestionRemoved(question.localId)),
+                                icon: Icon(
+                                  Icons.delete_outline,
+                                  color: brand.muted,
+                                ),
+                                onPressed: () =>
+                                    context.read<QuizBuilderBloc>().add(
+                                      QuizBuilderQuestionRemoved(
+                                        question.localId,
+                                      ),
+                                    ),
                                 tooltip: l10n.deleteAction,
                               ),
                             ],
@@ -99,6 +124,7 @@ class CategoryQuestionsReviewPage extends StatelessWidget {
                           child: AddQuestionPage(
                             categorySelection: categorySelection,
                             categoryDisplayName: categoryDisplayName,
+                            tutorialsEnabled: tutorialsEnabled,
                           ),
                         ),
                       ),

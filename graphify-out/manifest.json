@@ -55,8 +55,8 @@
     "semantic_hash": ""
   },
   "functions/src/index.ts": {
-    "mtime": 1785779973.93948,
-    "ast_hash": "b79efd527f5724790a6eb907ce13c992",
+    "mtime": 1785786907.9444132,
+    "ast_hash": "dcad3014c4f684363b559a30343932fb",
     "semantic_hash": ""
   },
   "functions/tsconfig.json": {
@@ -690,9 +690,9 @@
     "semantic_hash": "adb96a16de81c93b7f569a3bb89418cb"
   },
   "lib/features/quiz_builder/data/category_cache_service.dart": {
-    "mtime": 1785320365.2344682,
-    "ast_hash": "f91985fafc90485f71ca3c0ca641ee69",
-    "semantic_hash": "f91985fafc90485f71ca3c0ca641ee69"
+    "mtime": 1785792058.2586048,
+    "ast_hash": "9cdc64399bcb3b40deee1a32a18621bf",
+    "semantic_hash": ""
   },
   "lib/features/quiz_builder/data/repositories/quiz_builder_repository_impl.dart": {
     "mtime": 1785780008.9114978,
@@ -700,19 +700,19 @@
     "semantic_hash": ""
   },
   "lib/features/quiz_builder/domain/entities/category.dart": {
-    "mtime": 1785275454.0031152,
-    "ast_hash": "6964d1db570c5c4382aa3b28730f303b",
-    "semantic_hash": "6964d1db570c5c4382aa3b28730f303b"
+    "mtime": 1785792058.2652664,
+    "ast_hash": "88ac10aaa9004afe802d68c9e0d39047",
+    "semantic_hash": ""
   },
   "lib/features/quiz_builder/domain/entities/quiz_draft.dart": {
-    "mtime": 1785506638.2926698,
-    "ast_hash": "7089b6f7f0c1871d9194199ca99c356f",
-    "semantic_hash": "7089b6f7f0c1871d9194199ca99c356f"
+    "mtime": 1785792058.2661693,
+    "ast_hash": "9fd859d81109ef1c5bc4beb38df2e269",
+    "semantic_hash": ""
   },
   "lib/features/quiz_builder/domain/entities/seed_question_suggestion.dart": {
-    "mtime": 1785275460.2542841,
-    "ast_hash": "d1be277a09cc1571c7006d45038ace7d",
-    "semantic_hash": "d1be277a09cc1571c7006d45038ace7d"
+    "mtime": 1785792058.2666392,
+    "ast_hash": "2936a8469eb4f2e4fd5b6f8953df282d",
+    "semantic_hash": ""
   },
   "lib/features/quiz_builder/domain/repositories/quiz_builder_repository.dart": {
     "mtime": 1785505448.940013,
@@ -725,49 +725,49 @@
     "semantic_hash": "4db1dfdecb3a4b2c5bf7b1b961dfa021"
   },
   "lib/features/quiz_builder/presentation/bloc/quiz_builder_event.dart": {
-    "mtime": 1785668310.7301364,
-    "ast_hash": "419fcaf37871e66dfb63de1c36569348",
-    "semantic_hash": "419fcaf37871e66dfb63de1c36569348"
+    "mtime": 1785792058.2726257,
+    "ast_hash": "a3aa3f55154066d0603639bbbc319cf5",
+    "semantic_hash": ""
   },
   "lib/features/quiz_builder/presentation/bloc/quiz_builder_state.dart": {
-    "mtime": 1785436301.7802448,
-    "ast_hash": "73a9a44540912216a5087a7be89229a2",
-    "semantic_hash": "73a9a44540912216a5087a7be89229a2"
+    "mtime": 1785792058.2733343,
+    "ast_hash": "cca7dbda6cdd6b7c55297afc4243ab6f",
+    "semantic_hash": ""
   },
   "lib/features/quiz_builder/presentation/pages/add_question_page.dart": {
-    "mtime": 1785674957.1970692,
-    "ast_hash": "80c0b39844b088cedeaecda5487e4a12",
-    "semantic_hash": "80c0b39844b088cedeaecda5487e4a12"
+    "mtime": 1785792096.4019063,
+    "ast_hash": "5ecc007fb9daf1c1627a6e28f944d268",
+    "semantic_hash": ""
   },
   "lib/features/quiz_builder/presentation/pages/category_questions_review_page.dart": {
-    "mtime": 1785491919.775601,
-    "ast_hash": "953f7ebd1af9a513fdf7ca44352ddf02",
-    "semantic_hash": "953f7ebd1af9a513fdf7ca44352ddf02"
+    "mtime": 1785792058.2847502,
+    "ast_hash": "9316f393478e0788d39156d0465e4ce5",
+    "semantic_hash": ""
   },
   "lib/features/quiz_builder/presentation/pages/quiz_builder_page.dart": {
-    "mtime": 1785657215.6358314,
-    "ast_hash": "a2c43c18dad6f61ad61deb249c006c9a",
-    "semantic_hash": "a2c43c18dad6f61ad61deb249c006c9a"
+    "mtime": 1785792082.2781706,
+    "ast_hash": "94584d389e09100f9d5bc562a073704c",
+    "semantic_hash": ""
   },
   "lib/features/quiz_builder/presentation/widgets/category_list_step.dart": {
-    "mtime": 1785675631.934131,
-    "ast_hash": "915eb2987d9097425fd141a04ac036e8",
-    "semantic_hash": "915eb2987d9097425fd141a04ac036e8"
+    "mtime": 1785792058.2920468,
+    "ast_hash": "7bcb237617185adca1f50947f79fba15",
+    "semantic_hash": ""
   },
   "lib/features/quiz_builder/presentation/widgets/category_selection_step.dart": {
-    "mtime": 1785668417.8153484,
-    "ast_hash": "fec06fa0cd45463ecdb7d516384b3f46",
-    "semantic_hash": "fec06fa0cd45463ecdb7d516384b3f46"
+    "mtime": 1785792058.2954037,
+    "ast_hash": "cf7cc3060c40068f28900d79b4338e18",
+    "semantic_hash": ""
   },
   "lib/features/quiz_builder/presentation/widgets/threshold_review_step.dart": {
-    "mtime": 1785668087.9204092,
-    "ast_hash": "cd2771e2094b6a5438e6b46101fdb60b",
-    "semantic_hash": "cd2771e2094b6a5438e6b46101fdb60b"
+    "mtime": 1785792058.2989929,
+    "ast_hash": "2e63946d32b705cb9043a6b0f1a4dc92",
+    "semantic_hash": ""
   },
   "lib/features/quiz_builder/quiz_builder_injector.dart": {
-    "mtime": 1785313108.4645112,
-    "ast_hash": "3af3eafa7799d75173b2331fced026c2",
-    "semantic_hash": "3af3eafa7799d75173b2331fced026c2"
+    "mtime": 1785792058.3006315,
+    "ast_hash": "9cbc20769a498a6ca01e1c5e7a68c816",
+    "semantic_hash": ""
   },
   "lib/features/quiz_solve/data/repositories/quiz_solve_repository_impl.dart": {
     "mtime": 1785780008.913734,
@@ -830,22 +830,22 @@
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations.dart": {
-    "mtime": 1785785314.344729,
+    "mtime": 1785827916.233318,
     "ast_hash": "45bd17f6f606afb3be8ef79a20e40e81",
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations_en.dart": {
-    "mtime": 1785785314.338732,
+    "mtime": 1785827916.226739,
     "ast_hash": "78c64a86c28f17a23c947757371c460b",
     "semantic_hash": ""
   },
   "lib/l10n/generated/app_localizations_tr.dart": {
-    "mtime": 1785785314.3418381,
+    "mtime": 1785827916.230189,
     "ast_hash": "88eba20a643ffe7a697abd9602acc3a8",
     "semantic_hash": ""
   },
   "lib/main.dart": {
-    "mtime": 1785785380.895527,
+    "mtime": 1785791226.1351578,
     "ast_hash": "149e47591b6cb3faed42fa074eef82c0",
     "semantic_hash": ""
   },
@@ -875,8 +875,8 @@
     "semantic_hash": ""
   },
   "lib/services/remote_config_service.dart": {
-    "mtime": 1785752066.5367396,
-    "ast_hash": "b87feaee031d9f7d5e96f814bbfaa21f",
+    "mtime": 1785791957.1569374,
+    "ast_hash": "cf0755a5cff0dbd30071cdc9c4e1f905",
     "semantic_hash": ""
   },
   "lib/services/settings_service.dart": {
@@ -980,9 +980,9 @@
     "semantic_hash": ""
   },
   "StepNotes.txt": {
-    "mtime": 1785676547.3560724,
-    "ast_hash": "bfc60260e2786051a8473c8c30b2784c",
-    "semantic_hash": "bfc60260e2786051a8473c8c30b2784c"
+    "mtime": 1785829133.8964195,
+    "ast_hash": "97c29833bd9a38f0b388c79d4237c4cf",
+    "semantic_hash": ""
   },
   "analysis_options.yaml": {
     "mtime": 1784577755.4854214,
@@ -1292,6 +1292,31 @@
   "lib/features/chat/domain/entities/chat_message_page.dart": {
     "mtime": 1785785097.3173745,
     "ast_hash": "b119a221b6611799b445c019d5b7361a",
+    "semantic_hash": ""
+  },
+  "lib/features/quiz_builder/data/onboarding_tutorial_service.dart": {
+    "mtime": 1785792058.2596605,
+    "ast_hash": "389c67424c24435aaec7b7f687898a0c",
+    "semantic_hash": ""
+  },
+  "lib/features/quiz_builder/domain/entities/onboarding_tutorial_content.dart": {
+    "mtime": 1785791957.2368188,
+    "ast_hash": "2d869a49b8c031c08a11c8946ff620d8",
+    "semantic_hash": ""
+  },
+  "lib/features/quiz_builder/presentation/widgets/onboarding_tutorial_sheet.dart": {
+    "mtime": 1785792058.2961926,
+    "ast_hash": "cc20016944ab874f0d56c0eb4bcf14a7",
+    "semantic_hash": ""
+  },
+  "ONBOARDING_TUTORIALS_FIRESTORE_SPEC.md": {
+    "mtime": 1785792039.161708,
+    "ast_hash": "432718c4fc39c34821f362e5807b4142",
+    "semantic_hash": ""
+  },
+  "design/quizmeet_all_screens.html": {
+    "mtime": 1785830378.7186024,
+    "ast_hash": "08045829c2ed5a9e4c701c3552da84c8",
     "semantic_hash": ""
   }
 }

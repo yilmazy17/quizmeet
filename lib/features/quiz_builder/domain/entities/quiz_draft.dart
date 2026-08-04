@@ -14,10 +14,15 @@ class QuizCategorySelection extends Equatable {
   final String categoryId;
   final String? subcategoryId;
 
-  QuizCategorySelection copyWith({String? subcategoryId, bool clearSubcategory = false}) {
+  QuizCategorySelection copyWith({
+    String? subcategoryId,
+    bool clearSubcategory = false,
+  }) {
     return QuizCategorySelection(
       categoryId: categoryId,
-      subcategoryId: clearSubcategory ? null : (subcategoryId ?? this.subcategoryId),
+      subcategoryId: clearSubcategory
+          ? null
+          : (subcategoryId ?? this.subcategoryId),
     );
   }
 
@@ -48,7 +53,14 @@ class QuizQuestionDraft extends Equatable {
   final int correctOptionIndex;
 
   @override
-  List<Object?> get props => [localId, categoryId, subcategoryId, questionText, options, correctOptionIndex];
+  List<Object?> get props => [
+    localId,
+    categoryId,
+    subcategoryId,
+    questionText,
+    options,
+    correctOptionIndex,
+  ];
 }
 
 class QuizDraft extends Equatable {
@@ -71,12 +83,15 @@ class QuizDraft extends Equatable {
 
   int get totalQuestionCount => questions.length;
 
-  bool get hasAllCategorySelected => categorySelections.length == kQuizCategoryCount;
+  bool get hasAllCategorySelected =>
+      categorySelections.length == kQuizCategoryCount;
 
-  int questionCountFor(String categoryId) => questions.where((q) => q.categoryId == categoryId).length;
+  int questionCountFor(String categoryId) =>
+      questions.where((q) => q.categoryId == categoryId).length;
 
   bool get everyCategoryHasAtLeastOneQuestion =>
-      hasAllCategorySelected && categorySelections.every((c) => questionCountFor(c.categoryId) > 0);
+      hasAllCategorySelected &&
+      categorySelections.every((c) => questionCountFor(c.categoryId) > 0);
 
   QuizDraft copyWith({
     List<QuizCategorySelection>? categorySelections,
@@ -93,5 +108,10 @@ class QuizDraft extends Equatable {
   }
 
   @override
-  List<Object?> get props => [categorySelections, questions, threshold, editingQuizId];
+  List<Object?> get props => [
+    categorySelections,
+    questions,
+    threshold,
+    editingQuizId,
+  ];
 }

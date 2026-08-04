@@ -40,7 +40,8 @@ class QuizBuilderState extends Equatable {
   final bool isLoadingSeedSuggestions;
 
   bool get canProceedFromCategorySelection => draft.hasAllCategorySelected;
-  bool get canProceedFromCategoryList => draft.everyCategoryHasAtLeastOneQuestion;
+  bool get canProceedFromCategoryList =>
+      draft.everyCategoryHasAtLeastOneQuestion;
 
   QuizBuilderState copyWith({
     QuizBuilderStep? step,
@@ -63,32 +64,39 @@ class QuizBuilderState extends Equatable {
       step: step ?? this.step,
       categories: categories ?? this.categories,
       isLoadingCategories: isLoadingCategories ?? this.isLoadingCategories,
-      subcategoriesByCategory: subcategoriesByCategory ?? this.subcategoriesByCategory,
-      loadingSubcategoriesFor:
-          clearLoadingSubcategoriesFor ? null : (loadingSubcategoriesFor ?? this.loadingSubcategoriesFor),
-      focusedCategoryId: clearFocusedCategoryId ? null : (focusedCategoryId ?? this.focusedCategoryId),
+      subcategoriesByCategory:
+          subcategoriesByCategory ?? this.subcategoriesByCategory,
+      loadingSubcategoriesFor: clearLoadingSubcategoriesFor
+          ? null
+          : (loadingSubcategoriesFor ?? this.loadingSubcategoriesFor),
+      focusedCategoryId: clearFocusedCategoryId
+          ? null
+          : (focusedCategoryId ?? this.focusedCategoryId),
       draft: draft ?? this.draft,
       isPublishing: isPublishing ?? this.isPublishing,
-      actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
+      actionFailure: clearActionFailure
+          ? null
+          : (actionFailure ?? this.actionFailure),
       isComplete: isComplete ?? this.isComplete,
       seedSuggestions: seedSuggestions ?? this.seedSuggestions,
-      isLoadingSeedSuggestions: isLoadingSeedSuggestions ?? this.isLoadingSeedSuggestions,
+      isLoadingSeedSuggestions:
+          isLoadingSeedSuggestions ?? this.isLoadingSeedSuggestions,
     );
   }
 
   @override
   List<Object?> get props => [
-        step,
-        categories,
-        isLoadingCategories,
-        subcategoriesByCategory,
-        loadingSubcategoriesFor,
-        focusedCategoryId,
-        draft,
-        isPublishing,
-        actionFailure,
-        isComplete,
-        seedSuggestions,
-        isLoadingSeedSuggestions,
-      ];
+    step,
+    categories,
+    isLoadingCategories,
+    subcategoriesByCategory,
+    loadingSubcategoriesFor,
+    focusedCategoryId,
+    draft,
+    isPublishing,
+    actionFailure,
+    isComplete,
+    seedSuggestions,
+    isLoadingSeedSuggestions,
+  ];
 }

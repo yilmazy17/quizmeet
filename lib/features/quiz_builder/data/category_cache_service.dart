@@ -15,7 +15,8 @@ import '../domain/entities/category.dart';
 /// a live listener (which can hang if the client never gets a
 /// server-confirmed snapshot, e.g. flaky simulator networking).
 class CategoryCacheService {
-  CategoryCacheService({FirebaseFirestore? firestore}) : _firestore = firestore ?? FirestorePaths.instance;
+  CategoryCacheService({FirebaseFirestore? firestore})
+    : _firestore = firestore ?? FirestorePaths.instance;
 
   final FirebaseFirestore _firestore;
 
@@ -25,11 +26,13 @@ class CategoryCacheService {
 
   final _subcategories = <String, List<Subcategory>>{};
   final _subcategoriesLoading = <String, Future<List<Subcategory>>>{};
-  final _subcategoriesSubs = <String, StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>{};
+  final _subcategoriesSubs =
+      <String, StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>{};
 
   final _seedQuestionDocs = <String, List<Map<String, dynamic>>>{};
   final _seedQuestionsLoading = <String, Future<List<Map<String, dynamic>>>>{};
-  final _seedQuestionsSubs = <String, StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>{};
+  final _seedQuestionsSubs =
+      <String, StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>{};
 
   Future<List<Category>> categories() {
     final cached = _categories;
@@ -38,19 +41,24 @@ class CategoryCacheService {
   }
 
   Future<List<Category>> _loadCategories() async {
-    final snapshot = await _firestore.collection(FirestorePaths.categories).get();
+    final snapshot = await _firestore
+        .collection(FirestorePaths.categories)
+        .get();
     final categories = snapshot.docs.map(_categoryFromDoc).toList();
     _categories = categories;
     // debugPrint(
     //   '[CategoryCache] categories: ${categories.length} doc(s) -> ${categories.map((c) => c.id).toList()}',
     // );
 
-    _categoriesSub ??= _firestore.collection(FirestorePaths.categories).snapshots().listen((s) {
-      _categories = s.docs.map(_categoryFromDoc).toList();
-      // debugPrint(
-      //   '[CategoryCache] categories updated: ${_categories!.length} doc(s) -> ${_categories!.map((c) => c.id).toList()}',
-      // );
-    });
+    _categoriesSub ??= _firestore
+        .collection(FirestorePaths.categories)
+        .snapshots()
+        .listen((s) {
+          _categories = s.docs.map(_categoryFromDoc).toList();
+          // debugPrint(
+          //   '[CategoryCache] categories updated: ${_categories!.length} doc(s) -> ${_categories!.map((c) => c.id).toList()}',
+          // );
+        });
 
     return categories;
   }
@@ -58,12 +66,17 @@ class CategoryCacheService {
   Future<List<Subcategory>> subcategories(String categoryId) {
     final cached = _subcategories[categoryId];
     if (cached != null) return Future.value(cached);
-    return _subcategoriesLoading.putIfAbsent(categoryId, () => _loadSubcategories(categoryId));
+    return _subcategoriesLoading.putIfAbsent(
+      categoryId,
+      () => _loadSubcategories(categoryId),
+    );
   }
 
   Future<List<Subcategory>> _loadSubcategories(String categoryId) async {
-    final collection =
-        _firestore.collection(FirestorePaths.categories).doc(categoryId).collection('subcategories');
+    final collection = _firestore
+        .collection(FirestorePaths.categories)
+        .doc(categoryId)
+        .collection('subcategories');
     final snapshot = await collection.get();
     final subcategories = snapshot.docs.map(_subcategoryFromDoc).toList();
     _subcategories[categoryId] = subcategories;
@@ -95,7 +108,10 @@ class CategoryCacheService {
     final key = '$categoryId/$subcategoryId';
     final cached = _seedQuestionDocs[key];
     if (cached != null) return Future.value(cached);
-    return _seedQuestionsLoading.putIfAbsent(key, () => _loadSeedQuestionDocs(categoryId, subcategoryId, key));
+    return _seedQuestionsLoading.putIfAbsent(
+      key,
+      () => _loadSeedQuestionDocs(categoryId, subcategoryId, key),
+    );
   }
 
   Future<List<Map<String, dynamic>>> _loadSeedQuestionDocs(
@@ -127,15 +143,19 @@ class CategoryCacheService {
     return docs;
   }
 
-  static Category _categoryFromDoc(QueryDocumentSnapshot<Map<String, dynamic>> doc) => Category(
-        id: doc.id,
-        nameEn: doc.data()['name_en'] as String? ?? doc.id,
-        nameTr: doc.data()['name_tr'] as String? ?? doc.id,
-      );
+  static Category _categoryFromDoc(
+    QueryDocumentSnapshot<Map<String, dynamic>> doc,
+  ) => Category(
+    id: doc.id,
+    nameEn: doc.data()['name_en'] as String? ?? doc.id,
+    nameTr: doc.data()['name_tr'] as String? ?? doc.id,
+  );
 
-  static Subcategory _subcategoryFromDoc(QueryDocumentSnapshot<Map<String, dynamic>> doc) => Subcategory(
-        id: doc.id,
-        nameEn: doc.data()['name_en'] as String? ?? doc.id,
-        nameTr: doc.data()['name_tr'] as String? ?? doc.id,
-      );
+  static Subcategory _subcategoryFromDoc(
+    QueryDocumentSnapshot<Map<String, dynamic>> doc,
+  ) => Subcategory(
+    id: doc.id,
+    nameEn: doc.data()['name_en'] as String? ?? doc.id,
+    nameTr: doc.data()['name_tr'] as String? ?? doc.id,
+  );
 }

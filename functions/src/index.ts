@@ -32,6 +32,9 @@ const PENDING_REPLY_EXPIRY_MS = 15 * 24 * 60 * 60 * 1000; // 15 days
 const COOLDOWN_MS = 45 * 24 * 60 * 60 * 1000; // ~1.5 months
 const FREE_DAILY_SOLVE_LIMIT = 5;
 const DAILY_SOLVE_WINDOW_MS = 24 * 60 * 60 * 1000; // rolling 24h, not calendar-day
+// Granted once when users/{uid} is first created. Change this value and
+// redeploy `initializeNewUserCredits` to adjust the welcome retry balance.
+const DEFAULT_NEW_USER_RETRY_CREDITS = 1;
 
 const INVALID_TOKEN_CODES = new Set([
   "messaging/invalid-registration-token",
@@ -78,6 +81,27 @@ async function displayName(uid: string): Promise<string> {
   const name = snapshot.data()?.name;
   return typeof name === "string" && name.trim().length > 0 ? name.trim().split(/\s+/)[0] : "Biri";
 }
+
+/** Grants the configurable welcome retry balance when the profile document
+ * is first created. This runs with Admin SDK privileges because credit fields
+ * are intentionally client-write-protected by Firestore rules. The
+ * transaction only initializes a missing field, so it can never overwrite a
+ * balance already granted by RevenueCat or another trusted backend flow. */
+export const initializeNewUserCredits = onDocumentCreated(
+  { document: "users/{uid}", database: "default" },
+  async (event) => {
+    const userRef = event.data?.ref;
+    if (!userRef) return;
+
+    await db.runTransaction(async (tx) => {
+      const snapshot = await tx.get(userRef);
+      if (!snapshot.exists || snapshot.data()?.extraRetryCredits != null) return;
+      tx.update(userRef, {
+        extraRetryCredits: DEFAULT_NEW_USER_RETRY_CREDITS,
+      });
+    });
+  },
+);
 
 // --- RevenueCat webhook config (see `revenueCatWebhook` below) ---
 

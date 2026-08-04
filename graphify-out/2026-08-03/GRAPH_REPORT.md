@@ -1,11 +1,11 @@
 # Graph Report - quizmeet  (2026-08-03)
 
 ## Corpus Check
-- 208 files · ~81,887 words
+- 209 files · ~82,311 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 3402 nodes · 5157 edges · 161 communities (133 shown, 28 thin omitted)
+- 3421 nodes · 5186 edges · 160 communities (132 shown, 28 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -27,16 +27,16 @@
 - chat_list_page.dart
 - candidate_profile_preview_page.dart
 - profile_repository_impl.dart
+- auth_flow_bloc.dart
 - location_picker_page.dart
-- location_picker_bloc.dart
-- ../../core/theme/app_radii.dart
+- app_secondary_button.dart
 - quizmeet_colors.dart
 - report_modal.dart
 - auth_repository_impl.dart
 - List
 - browse_candidate.dart
 - index.ts
-- ../../l10n/generated/app_localizations.dart
+- package:flutter_bloc/flutter_bloc.dart
 - injector.dart
 - pending_chat_message.dart
 - chat_repository_impl.dart
@@ -44,29 +44,29 @@
 - quiz_solve_page.dart
 - chat_thread_summary.dart
 - _
-- onboarding_repository_impl.dart
+- ../../core/di/injector.dart
 - onboarding_draft.dart
 - add_question_page.dart
 - chat_thread_page.dart
-- profile_state.dart
+- profile.dart
 - quiz_solve_state.dart
 - ProfileBloc
 - daily_limit_paywall_page.dart
-- quiz_solve_repository_impl.dart
+- quiz_solve_bloc.dart
 - premium_repository_impl.dart
-- basic_info_step.dart
+- onboarding_page.dart
 - AppDelegate
 - browse_repository_impl.dart
 - landing_step.dart
 - package.json
 - quiz_draft.dart
-- Equatable
+- BrowseBloc
 - auth_service.dart
 - onboarding_event.dart
 - State
 - auth_bloc.dart
 - app.dart
-- ../../core/di/injector.dart
+- auth_flow_page.dart
 - premium_repository.dart
 - location_picker_state.dart
 - _
@@ -77,12 +77,12 @@
 - result.dart
 - app_gate_cubit.dart
 - category_cache_service.dart
-- StatelessWidget
+- app_bottom_nav_bar.dart
 - browse_page.dart
 - extended_info_step.dart
 - location_repository_impl.dart
-- String?
-- onboarding_state.dart
+- app_loading_indicator.dart
+- Equatable
 - profile_event.dart
 - compilerOptions
 - PremiumRepository
@@ -90,52 +90,51 @@
 - premium_state.dart
 - phone_otp_service.dart
 - auth_flow_state.dart
-- main.dart
+- photos_step.dart
 - browse_state.dart
 - AuthFlowBloc
 - chat_thread_bloc.dart
-- remote_config_service.dart
+- dart:async
 - quiz_builder_repository.dart
 - profile_bloc.dart
-- Bloc
+- chat_list_bloc.dart
 - quiz_builder_repository_impl.dart
 - _
 - my_quizzes_state.dart
 - location_repository.dart
 - splash_page.dart
-- dart:async
+- premium_status_builder.dart
 - ../../core/error/failure.dart
 - chat_thread_state.dart
 - quiz_builder_page.dart
 - retry_paywall_page.dart
-- plan_option_card.dart
-- settings_service.dart
-- bool get
-- onboarding_page.dart
-- storage_service.dart
+- VoidCallback?
+- Failure
+- browse_bloc.dart
+- phone_entry_step.dart
+- dart:io
 - root_shell_page.dart
 - OnboardingBloc
-- package:flutter_bloc/flutter_bloc.dart
-- purchases_service.dart
-- package:flutter/foundation.dart
+- ../../../../shared/widgets/app_primary_button.dart
+- quiz_solve_repository.dart
+- StatefulWidget
 - app_card.dart
 - package:flutter/material.dart
-- quiz_to_solve.dart
-- quiz_question.dart
-- Failure
-- settings_cubit.dart
-- chat_list_bloc.dart
+- String?
+- purchasable_plan.dart
+- chat_list_state.dart
+- StatelessWidget
+- ThresholdReviewStep
 - auth_injector.dart
 - photo_unlock_paywall_page.dart
-- static const
+- quiz_solve_injector.dart
 - premium_bloc.dart
 - AppLocalizations
 - RevenueCat (IAP backend/SDK service)
-- quizmeet_logo.dart
+- AuthFlowCreateAccountTapped
 - chat_repository.dart
 - _
 - Iterable
-- chat_injector.dart
 - TriviaMeet App Logo Icon
 - name_utils.dart
 - MainActivity
@@ -186,16 +185,16 @@
 10. `_` - 20 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `CategorySelectionStep onboarding copy (2 draft variants: original + Gemini)` --references--> `CategorySelectionStep`  [EXTRACTED]
+  StepNotes.txt → lib/features/quiz_builder/presentation/widgets/category_selection_step.dart
 - `PremiumRepositoryImpl` --references--> `RevenueCat Offering "premium" (Monthly/Six Month/Annual packages)`  [EXTRACTED]
   lib/features/premium/data/repositories/premium_repository_impl.dart → REVENUECAT_SETUP.md
 - `PremiumRepositoryImpl` --references--> `RevenueCat Offering "quiz_credit" (quiz_credit_1/5/10 custom packages)`  [EXTRACTED]
   lib/features/premium/data/repositories/premium_repository_impl.dart → REVENUECAT_SETUP.md
 - `PremiumRepositoryImpl` --references--> `RevenueCat Offering "retry_credit" (retry_credit_1/5/10 custom packages)`  [EXTRACTED]
   lib/features/premium/data/repositories/premium_repository_impl.dart → REVENUECAT_SETUP.md
-- `CategorySelectionStep onboarding copy (2 draft variants: original + Gemini)` --references--> `CategorySelectionStep`  [EXTRACTED]
-  StepNotes.txt → lib/features/quiz_builder/presentation/widgets/category_selection_step.dart
-- `ThresholdReviewStep onboarding copy (2 draft variants: original + Gemini)` --references--> `ThresholdReviewStep`  [EXTRACTED]
-  StepNotes.txt → lib/features/quiz_builder/presentation/widgets/threshold_review_step.dart
+- `AddQuestionPage onboarding copy (2 draft variants: original + Gemini)` --references--> `AddQuestionPage`  [EXTRACTED]
+  StepNotes.txt → lib/features/quiz_builder/presentation/pages/add_question_page.dart
 
 ## Import Cycles
 - None detected.
@@ -205,7 +204,7 @@
 - **Premium Fields Server-Only Write Lock Pattern (firestore.rules blocks client writes; revenueCatWebhook is sole writer, gated by shared secret)** — firestore_rules, functions_src_index_revenuecatwebhook, revenuecat_setup_premium_fields, revenuecat_setup_webhook_auth_header_secret, revenuecat_setup_entitlement_triviameet_premium [EXTRACTED 1.00]
 - **RevenueCat Monetization Structure (1 entitlement + 3 offerings consumed by PremiumRepositoryImpl)** — revenuecat_setup_offering_premium, revenuecat_setup_offering_quiz_credit, revenuecat_setup_offering_retry_credit, revenuecat_setup_entitlement_triviameet_premium, lib_features_premium_data_repositories_premium_repository_impl_premiumrepositoryimpl [EXTRACTED 1.00]
 
-## Communities (161 total, 28 thin omitted)
+## Communities (160 total, 28 thin omitted)
 
 ### Community 0 - "app_localizations.dart"
 Cohesion: 0.01
@@ -224,16 +223,16 @@ Cohesion: 0.03
 Nodes (68): package:flutter_test/flutter_test.dart, package:triviameet/app.dart, package:triviameet/core/di/injector.dart, package:triviameet/core/utils/result.dart, package:triviameet/features/auth/domain/entities/app_user.dart, package:triviameet/features/auth/domain/entities/phone_verification_outcome.dart, package:triviameet/features/auth/domain/repositories/auth_repository.dart, package:triviameet/features/auth/presentation/bloc/auth_bloc.dart (+60 more)
 
 ### Community 4 - "QuizBuilderBloc"
-Cohesion: 0.06
-Nodes (63): FadePageRoute, _handleSolveQuizTap, _onCategoryFocused, _onCategoryRemoved, _onCategoryToggled, _onPublishRequested, _onQuestionAdded, _onQuestionRemoved (+55 more)
+Cohesion: 0.09
+Nodes (48): _onCategoryFocused, _onCategoryRemoved, _onCategoryToggled, _onPublishRequested, _onQuestionAdded, _onQuestionRemoved, _onQuestionUpdated, _onSeedSuggestionsRequested (+40 more)
 
 ### Community 5 - "my_quizzes_page.dart"
 Cohesion: 0.07
-Nodes (42): ../bloc/my_quizzes_bloc.dart, ../bloc/my_quizzes_event.dart, ../bloc/my_quizzes_state.dart, ../../domain/repositories/my_quizzes_repository.dart, MyQuizzesBloc, _onActivateRequested, _onDeleteRequested, _onLoad (+34 more)
+Nodes (41): ../bloc/my_quizzes_bloc.dart, ../bloc/my_quizzes_event.dart, ../bloc/my_quizzes_state.dart, ../../domain/repositories/my_quizzes_repository.dart, MyQuizzesBloc, _onActivateRequested, _onDeleteRequested, _onLoad (+33 more)
 
 ### Community 6 - "notification_service.dart"
-Cohesion: 0.07
-Nodes (27): @pragma, FirebaseMessaging, FlutterLocalNotificationsPlugin, _appIsReady, attachRouter, _channel, _deviceDocument, dispose (+19 more)
+Cohesion: 0.06
+Nodes (35): @pragma, app.dart, ../core/error/error_reporter.dart, dart:ui, firebase_options.dart, FirebaseMessaging, FlutterLocalNotificationsPlugin, main (+27 more)
 
 ### Community 7 - "profile_page.dart"
 Cohesion: 0.04
@@ -244,28 +243,28 @@ Cohesion: 0.23
 Nodes (15): QuizSolveBloc, displayIndex, isRetry, props, QuizSolveEvent, QuizSolveNextRequested, QuizSolveOptionSelected, QuizSolveStarted (+7 more)
 
 ### Community 9 - "chat_list_page.dart"
-Cohesion: 0.11
-Nodes (18): AutomaticKeepAliveClientMixin, ../bloc/chat_list_bloc.dart, ../bloc/chat_list_event.dart, ../bloc/chat_list_state.dart, action, _CenteredMessage, ChatListPage, createState (+10 more)
+Cohesion: 0.12
+Nodes (17): ../bloc/chat_list_bloc.dart, ../bloc/chat_list_event.dart, ../bloc/chat_list_state.dart, action, _CenteredMessage, ChatListPage, createState, _Section (+9 more)
 
 ### Community 10 - "candidate_profile_preview_page.dart"
 Cohesion: 0.05
-Nodes (40): alreadyMatched, build, _buildMaybeBlurredPhoto, candidate, CandidateProfileBody, _CandidateProfileBodyState, CandidateProfilePreviewPage, _categories (+32 more)
+Nodes (41): AutomaticKeepAliveClientMixin, alreadyMatched, build, _buildMaybeBlurredPhoto, candidate, CandidateProfileBody, _CandidateProfileBodyState, CandidateProfilePreviewPage (+33 more)
 
 ### Community 11 - "profile_repository_impl.dart"
 Cohesion: 0.06
 Nodes (34): ../entities/profile.dart, _authService, deleteAccount, _drinkingFromName, fetchProfile, _firestore, _functions, _genderFromName (+26 more)
 
-### Community 12 - "location_picker_page.dart"
-Cohesion: 0.12
-Nodes (15): ../bloc/location_picker_bloc.dart, ../bloc/location_picker_event.dart, ../bloc/location_picker_state.dart, CameraPosition?, GoogleMapController?, _controller, createState, dispose (+7 more)
-
-### Community 13 - "location_picker_bloc.dart"
+### Community 12 - "auth_flow_bloc.dart"
 Cohesion: 0.11
-Nodes (32): ../../domain/entities/picked_location.dart, close, LocationPickerBloc, _onCameraIdle, _onConfirmRequested, _onCurrentLocationRequested, _onSearchChanged, _onSearchDebounceElapsed (+24 more)
+Nodes (18): auth_flow_event.dart, auth_flow_state.dart, ../../domain/entities/phone_verification_outcome.dart, _handlePhoneVerified, _isOrphanFailure, _onAccountCreationConfirmed, _onAccountCreationDeclined, _onAppleSignInRequested (+10 more)
 
-### Community 14 - "../../core/theme/app_radii.dart"
-Cohesion: 0.08
-Nodes (23): ../../core/theme/app_radii.dart, IconData, build, icon, PaywallGradientIcon, AppChip, build, label (+15 more)
+### Community 13 - "location_picker_page.dart"
+Cohesion: 0.07
+Nodes (48): ../bloc/location_picker_bloc.dart, ../bloc/location_picker_event.dart, ../bloc/location_picker_state.dart, CameraPosition?, ../../domain/entities/picked_location.dart, GoogleMapController?, close, LocationPickerBloc (+40 more)
+
+### Community 14 - "app_secondary_button.dart"
+Cohesion: 0.25
+Nodes (7): AppSecondaryButton, build, isLoading, label, leading, onPressed, trailing
 
 ### Community 15 - "quizmeet_colors.dart"
 Cohesion: 0.05
@@ -273,7 +272,7 @@ Nodes (44): @immutable, app_colors.dart, app_radii.dart, BuildContext, Gradient,
 
 ### Community 16 - "report_modal.dart"
 Cohesion: 0.06
-Nodes (37): app_primary_button.dart, ../domain/repositories/moderation_repository.dart, ModerationRepositoryImpl, FeedbackType, ReportSource, ReportType, value, ModerationRepository (+29 more)
+Nodes (38): app_primary_button.dart, ../domain/moderation_types.dart, ../domain/repositories/moderation_repository.dart, ModerationRepositoryImpl, FeedbackType, ReportSource, ReportType, value (+30 more)
 
 ### Community 17 - "auth_repository_impl.dart"
 Cohesion: 0.06
@@ -281,7 +280,7 @@ Nodes (32): _authService, authStateChanges, _authStateController, confirmPhoneSi
 
 ### Community 18 - "List"
 Cohesion: 0.08
-Nodes (25): displayName, latitude, longitude, PickedLocation, props, description, placeId, PlaceSuggestion (+17 more)
+Nodes (24): chat_message.dart, ChatMessagePage, hasMore, messages, props, displayName, latitude, longitude (+16 more)
 
 ### Community 19 - "browse_candidate.dart"
 Cohesion: 0.07
@@ -291,21 +290,21 @@ Nodes (28): double?, activeQuizId, age, categoryIds, commonCategoryCount, displa
 Cohesion: 0.06
 Nodes (34): firestore.rules (locks users/{uid} premium fields from client writes), db, deleteAccount, DeleteAccountResponse, GRANTING_EVENT_TYPES, INVALID_TOKEN_CODES, notifyReportResolution, PushContent (+26 more)
 
-### Community 21 - "../../l10n/generated/app_localizations.dart"
-Cohesion: 0.12
-Nodes (22): add_question_page.dart, ../bloc/quiz_builder_bloc.dart, ../bloc/quiz_builder_event.dart, ../bloc/quiz_builder_state.dart, core/router/fade_page_route.dart, ../../domain/entities/category.dart, ../../domain/entities/quiz_draft.dart, ../../l10n/generated/app_localizations.dart (+14 more)
+### Community 21 - "package:flutter_bloc/flutter_bloc.dart"
+Cohesion: 0.11
+Nodes (27): add_question_page.dart, ../bloc/quiz_builder_bloc.dart, ../bloc/quiz_builder_event.dart, ../bloc/quiz_builder_state.dart, core/router/fade_page_route.dart, ../../core/theme/app_radii.dart, ../../domain/entities/category.dart, ../../domain/entities/quiz_draft.dart (+19 more)
 
 ### Community 22 - "injector.dart"
-Cohesion: 0.07
-Nodes (27): ../../features/auth/auth_injector.dart, ../../features/browse/browse_injector.dart, ../../features/chat/chat_injector.dart, ../../features/location/location_injector.dart, ../../features/my_quizzes/my_quizzes_injector.dart, ../../features/onboarding/onboarding_injector.dart, ../../features/premium/premium_injector.dart, ../../features/profile/profile_injector.dart (+19 more)
+Cohesion: 0.04
+Nodes (46): ../../features/auth/auth_injector.dart, ../../features/browse/browse_injector.dart, ../../features/chat/chat_injector.dart, ../../features/location/location_injector.dart, ../../features/my_quizzes/my_quizzes_injector.dart, ../../features/onboarding/onboarding_injector.dart, ../../features/premium/premium_injector.dart, ../../features/profile/profile_injector.dart (+38 more)
 
 ### Community 23 - "pending_chat_message.dart"
 Cohesion: 0.08
 Nodes (23): DateTime?, ChatMessage, createdAt, id, props, senderId, text, copyWith (+15 more)
 
 ### Community 24 - "chat_repository_impl.dart"
-Cohesion: 0.12
-Nodes (15): ../../../browse/data/browse_candidate_mapper.dart, FirebaseDatabase, _authService, _bucketFor, _database, fetchThreads, _firestore, _functions (+7 more)
+Cohesion: 0.08
+Nodes (27): ../../../browse/data/browse_candidate_mapper.dart, FirebaseDatabase, _authService, _bucketFor, ChatRepositoryImpl, _database, fetchThreads, _firestore (+19 more)
 
 ### Community 25 - "retry_credits_paywall_page.dart"
 Cohesion: 0.14
@@ -320,12 +319,12 @@ Cohesion: 0.08
 Nodes (22): ../../../browse/domain/entities/browse_candidate.dart, chat_bucket.dart, BrowseCandidate, ChatBucket, attemptId, bucket, canSend, ChatThreadDetail (+14 more)
 
 ### Community 28 - "_"
-Cohesion: 0.07
-Nodes (28): core/router/go_router_refresh_stream.dart, features/auth/presentation/pages/auth_flow_page.dart, features/auth/presentation/pages/link_accounts_page.dart, features/browse/presentation/pages/browse_page.dart, features/chat/presentation/pages/chat_list_page.dart, features/chat/presentation/pages/chat_thread_page.dart, features/location/presentation/pages/location_picker_page.dart, features/my_quizzes/presentation/pages/my_quizzes_page.dart (+20 more)
+Cohesion: 0.08
+Nodes (26): core/router/go_router_refresh_stream.dart, features/auth/presentation/pages/auth_flow_page.dart, features/auth/presentation/pages/link_accounts_page.dart, features/browse/presentation/pages/browse_page.dart, features/chat/presentation/pages/chat_list_page.dart, features/chat/presentation/pages/chat_thread_page.dart, features/location/presentation/pages/location_picker_page.dart, features/my_quizzes/presentation/pages/my_quizzes_page.dart (+18 more)
 
-### Community 29 - "onboarding_repository_impl.dart"
-Cohesion: 0.07
-Nodes (28): dart:io, data/repositories/onboarding_repository_impl.dart, data/repositories/profile_repository_impl.dart, ../../domain/entities/onboarding_draft.dart, ../../domain/repositories/onboarding_repository.dart, domain/repositories/profile_repository.dart, ../entities/onboarding_draft.dart, _authService (+20 more)
+### Community 29 - "../../core/di/injector.dart"
+Cohesion: 0.06
+Nodes (40): ../../core/di/injector.dart, data/category_cache_service.dart, data/repositories/chat_repository_impl.dart, data/repositories/location_repository_impl.dart, data/repositories/my_quizzes_repository_impl.dart, data/repositories/onboarding_repository_impl.dart, data/repositories/profile_repository_impl.dart, data/repositories/quiz_builder_repository_impl.dart (+32 more)
 
 ### Community 30 - "onboarding_draft.dart"
 Cohesion: 0.08
@@ -333,19 +332,19 @@ Nodes (25): extended_info_options.dart, gender.dart, DrinkingStatus, Relationshi
 
 ### Community 31 - "add_question_page.dart"
 Cohesion: 0.08
-Nodes (24): _applySuggestion, build, _canSave, categoryDisplayName, categorySelection, controller, _correctIndex, createState (+16 more)
+Nodes (26): AddQuestionPage, _AddQuestionPageState, _applySuggestion, build, _canSave, categoryDisplayName, categorySelection, controller (+18 more)
 
 ### Community 32 - "chat_thread_page.dart"
 Cohesion: 0.07
-Nodes (26): ../bloc/chat_thread_bloc.dart, ../bloc/chat_thread_event.dart, ../bloc/chat_thread_state.dart, ../bloc/pending_chat_message.dart, ../../../browse/presentation/pages/candidate_profile_preview_page.dart, attemptId, build, canSend (+18 more)
+Nodes (27): ../bloc/chat_thread_bloc.dart, ../bloc/chat_thread_event.dart, ../bloc/chat_thread_state.dart, ../bloc/pending_chat_message.dart, ../../../browse/presentation/pages/candidate_profile_preview_page.dart, attemptId, build, canSend (+19 more)
 
-### Community 33 - "profile_state.dart"
-Cohesion: 0.15
-Nodes (12): ../../domain/entities/profile.dart, actionFailure, copyWith, failure, isDeletingAccount, isLoading, isSigningOut, profile (+4 more)
+### Community 33 - "profile.dart"
+Cohesion: 0.08
+Nodes (22): ../../domain/entities/profile.dart, ExtendedInfoDraft, birthday, copyWith, extendedInfo, gender, locationDisplayName, name (+14 more)
 
 ### Community 34 - "quiz_solve_state.dart"
 Cohesion: 0.08
-Nodes (23): attemptId, passed, props, questionCount, QuizAttemptResult, score, threshold, actionFailure (+15 more)
+Nodes (24): attemptId, passed, props, questionCount, QuizAttemptResult, score, threshold, actionFailure (+16 more)
 
 ### Community 35 - "ProfileBloc"
 Cohesion: 0.19
@@ -355,17 +354,17 @@ Nodes (24): ProfileBloc, ProfileBirthdayChanged, ProfileDeleteAccountRequested, 
 Cohesion: 0.14
 Nodes (13): Duration?, createState, DailyLimitPaywallPage, _DailyLimitView, dispose, _formatDuration, _openQuizCredits, _remaining (+5 more)
 
-### Community 37 - "quiz_solve_repository_impl.dart"
-Cohesion: 0.08
-Nodes (27): dart:math, data/repositories/quiz_solve_repository_impl.dart, ../../domain/entities/quiz_attempt_result.dart, ../../domain/entities/quiz_question.dart, ../../domain/entities/quiz_to_solve.dart, ../../domain/entities/submitted_answer.dart, domain/repositories/quiz_solve_repository.dart, FirebaseFunctions (+19 more)
+### Community 37 - "quiz_solve_bloc.dart"
+Cohesion: 0.18
+Nodes (10): dart:math, ../../domain/entities/submitted_answer.dart, _onNextRequested, _onOptionSelected, _onStarted, _random, _remoteConfigService, _repository (+2 more)
 
 ### Community 38 - "premium_repository_impl.dart"
-Cohesion: 0.09
-Nodes (22): _authService, fetchQuizCreditPlans, fetchRetryCreditPlans, fetchStatus, fetchSubscriptionPlans, _findPackage, _findPackageInAnyOffering, _firestore (+14 more)
+Cohesion: 0.05
+Nodes (40): data/repositories/premium_repository_impl.dart, _authService, fetchQuizCreditPlans, fetchRetryCreditPlans, fetchStatus, fetchSubscriptionPlans, _findPackage, _findPackageInAnyOffering (+32 more)
 
-### Community 39 - "basic_info_step.dart"
-Cohesion: 0.17
-Nodes (14): ../bloc/onboarding_bloc.dart, ../bloc/onboarding_event.dart, ../../domain/entities/gender.dart, OnboardingBasicInfoChanged, BasicInfoStep, _BasicInfoStepState, build, createState (+6 more)
+### Community 39 - "onboarding_page.dart"
+Cohesion: 0.10
+Nodes (21): app_gate_cubit.dart, ../bloc/onboarding_bloc.dart, ../bloc/onboarding_event.dart, ../bloc/onboarding_state.dart, ../../domain/entities/gender.dart, OnboardingPage, _titleFor, BasicInfoStep (+13 more)
 
 ### Community 40 - "AppDelegate"
 Cohesion: 0.10
@@ -385,11 +384,11 @@ Nodes (19): firebase-admin, firebase-functions, dependencies, firebase-admin, fi
 
 ### Community 44 - "quiz_draft.dart"
 Cohesion: 0.10
-Nodes (19): int get, categoryId, categorySelections, copyWith, correctOptionIndex, editingQuizId, everyCategoryHasAtLeastOneQuestion, hasAllCategorySelected (+11 more)
+Nodes (20): int get, categoryId, categorySelections, copyWith, correctOptionIndex, editingQuizId, everyCategoryHasAtLeastOneQuestion, hasAllCategorySelected (+12 more)
 
-### Community 45 - "Equatable"
-Cohesion: 0.09
-Nodes (21): Equatable, ExtendedInfoDraft, birthday, copyWith, extendedInfo, gender, locationDisplayName, name (+13 more)
+### Community 45 - "BrowseBloc"
+Cohesion: 0.25
+Nodes (16): BrowseBloc, BrowseAgeRangeChanged, BrowseDistanceRangeChanged, BrowseEvent, BrowseNextCandidateRequested, BrowseRefreshRequested, BrowseStarted, maxAgeYears (+8 more)
 
 ### Community 46 - "auth_service.dart"
 Cohesion: 0.10
@@ -409,11 +408,11 @@ Nodes (16): auth_event.dart, auth_state.dart, AuthBloc, _authRepository, _authSu
 
 ### Community 50 - "app.dart"
 Cohesion: 0.11
-Nodes (19): core/theme/app_theme.dart, features/auth/presentation/bloc/auth_event.dart, features/quiz_builder/domain/repositories/quiz_builder_repository.dart, GoRouter?, _appGateCubit, _authBloc, build, createState (+11 more)
+Nodes (19): core/theme/app_theme.dart, features/auth/presentation/bloc/auth_event.dart, features/onboarding/domain/repositories/onboarding_repository.dart, GoRouter?, _appGateCubit, _authBloc, build, createState (+11 more)
 
-### Community 51 - "../../core/di/injector.dart"
-Cohesion: 0.13
-Nodes (16): ../../core/di/injector.dart, data/category_cache_service.dart, data/repositories/location_repository_impl.dart, data/repositories/my_quizzes_repository_impl.dart, data/repositories/quiz_builder_repository_impl.dart, ../../domain/repositories/location_repository.dart, domain/repositories/quiz_builder_repository.dart, setupLocationInjector (+8 more)
+### Community 51 - "auth_flow_page.dart"
+Cohesion: 0.18
+Nodes (11): ../bloc/auth_flow_event.dart, ../bloc/auth_flow_state.dart, AuthFlowBackRequested, AuthFlowPage, _AuthFlowView, build, _messageFor, ../widgets/landing_step.dart (+3 more)
 
 ### Community 52 - "premium_repository.dart"
 Cohesion: 0.18
@@ -433,7 +432,7 @@ Nodes (14): app_user.dart, AppUser, AuthProviderType, displayName, email, linked
 
 ### Community 56 - "quiz_builder_state.dart"
 Cohesion: 0.11
-Nodes (18): actionFailure, canProceedFromCategoryList, canProceedFromCategorySelection, categories, copyWith, draft, focusedCategoryId, isComplete (+10 more)
+Nodes (18): QuizDraft, actionFailure, canProceedFromCategoryList, canProceedFromCategorySelection, categories, copyWith, draft, focusedCategoryId (+10 more)
 
 ### Community 57 - "auth_repository.dart"
 Cohesion: 0.11
@@ -448,20 +447,20 @@ Cohesion: 0.33
 Nodes (8): ../error/failure.dart, Err, failure, Ok, Result, value, R, T
 
 ### Community 60 - "app_gate_cubit.dart"
-Cohesion: 0.10
-Nodes (20): features/auth/domain/entities/app_user.dart, features/location/domain/repositories/location_repository.dart, features/onboarding/domain/repositories/onboarding_repository.dart, AppGateCubit, AppGateState, AppGateStatus, _authBloc, _authSubscription (+12 more)
+Cohesion: 0.09
+Nodes (21): features/auth/domain/entities/app_user.dart, features/location/domain/repositories/location_repository.dart, features/quiz_builder/domain/repositories/quiz_builder_repository.dart, AppGateState, AppGateStatus, _authBloc, _authSubscription, close (+13 more)
 
 ### Community 61 - "category_cache_service.dart"
 Cohesion: 0.12
 Nodes (16): Future, _categories, _categoriesLoading, _categoriesSub, _categoryFromDoc, _firestore, _loadCategories, _loadSeedQuestionDocs (+8 more)
 
-### Community 62 - "StatelessWidget"
-Cohesion: 0.08
-Nodes (25): _EditableTextRow, _PremiumRow, ProfilePage, _ReadOnlyTextRow, _SectionLabel, activeColor, AppBottomNavBar, AppBottomNavItem (+17 more)
+### Community 62 - "app_bottom_nav_bar.dart"
+Cohesion: 0.11
+Nodes (17): activeColor, AppBottomNavBar, AppBottomNavItem, badgeCount, build, currentIndex, iconAsset, isPremium (+9 more)
 
 ### Community 63 - "browse_page.dart"
-Cohesion: 0.06
-Nodes (51): ../bloc/browse_bloc.dart, ../bloc/browse_event.dart, ../bloc/browse_state.dart, browse_event.dart, browse_state.dart, candidate_profile_preview_page.dart, BrowseBloc, _onAgeRangeChanged (+43 more)
+Cohesion: 0.10
+Nodes (19): ../bloc/browse_bloc.dart, ../bloc/browse_event.dart, ../bloc/browse_state.dart, candidate_profile_preview_page.dart, _AgeFilterChip, BrowsePage, _BrowseView, createState (+11 more)
 
 ### Community 64 - "extended_info_step.dart"
 Cohesion: 0.12
@@ -471,13 +470,13 @@ Nodes (16): ../../domain/entities/extended_info_options.dart, ../extended_info_l
 Cohesion: 0.12
 Nodes (16): Client, dart:convert, _authService, _coordinatesLabel, _firestore, getCurrentDeviceLocation, hasSavedLocation, _httpClient (+8 more)
 
-### Community 66 - "String?"
-Cohesion: 0.13
-Nodes (14): AppAvatar, build, child, label, size, AppLoadingIndicator, AppLoadingOverlay, build (+6 more)
+### Community 66 - "app_loading_indicator.dart"
+Cohesion: 0.22
+Nodes (8): AppLoadingIndicator, AppLoadingOverlay, build, child, isLoading, label, size, Widget?
 
-### Community 67 - "onboarding_state.dart"
-Cohesion: 0.14
-Nodes (13): OnboardingDraft, actionFailure, canProceedFromCurrentStep, copyWith, currentStep, draft, isComplete, isLastStep (+5 more)
+### Community 67 - "Equatable"
+Cohesion: 0.09
+Nodes (21): Equatable, OnboardingDraft, actionFailure, canProceedFromCurrentStep, copyWith, currentStep, draft, isComplete (+13 more)
 
 ### Community 68 - "profile_event.dart"
 Cohesion: 0.13
@@ -507,25 +506,25 @@ Nodes (13): FirebaseAuth, int?, autoCredential, buildCredential, _firebaseAuth, 
 Cohesion: 0.14
 Nodes (13): actionFailure, AuthFlowState, AuthFlowStep, canSendCode, canVerifyCode, copyWith, isComplete, isSubmitting (+5 more)
 
-### Community 75 - "main.dart"
-Cohesion: 0.15
-Nodes (12): app.dart, dart:ui, data/repositories/premium_repository_impl.dart, firebase_options.dart, setupPremiumInjector, main, NotificationService, PurchasesService (+4 more)
+### Community 75 - "photos_step.dart"
+Cohesion: 0.18
+Nodes (11): OnboardingPhotoCleared, build, index, isMain, isUploading, onTap, _PhotoSlot, _reorder (+3 more)
 
 ### Community 76 - "browse_state.dart"
 Cohesion: 0.15
 Nodes (12): ../../domain/entities/browse_candidate.dart, BrowseState, candidates, copyWith, currentCandidateIndex, failure, isLoading, maxAgeYears (+4 more)
 
 ### Community 77 - "AuthFlowBloc"
-Cohesion: 0.09
-Nodes (46): auth_flow_event.dart, auth_flow_state.dart, ../../domain/entities/phone_verification_outcome.dart, AuthFlowBloc, _handlePhoneVerified, _isOrphanFailure, _onAccountCreationConfirmed, _onAccountCreationDeclined (+38 more)
+Cohesion: 0.24
+Nodes (21): AuthFlowBloc, AuthFlowAccountCreationConfirmed, AuthFlowAccountCreationDeclined, AuthFlowAppleSignInRequested, AuthFlowEvent, AuthFlowGoogleSignInRequested, AuthFlowOtpCodeChanged, AuthFlowPhoneNumberChanged (+13 more)
 
 ### Community 78 - "chat_thread_bloc.dart"
-Cohesion: 0.14
-Nodes (13): chat_thread_event.dart, chat_thread_state.dart, _attemptId, _authService, close, _detailSubscription, _messagesSubscription, _onDetailReceived (+5 more)
+Cohesion: 0.12
+Nodes (15): chat_thread_event.dart, chat_thread_state.dart, _attemptId, _authService, close, _compareMessages, _detailSubscription, _messagesSubscription (+7 more)
 
-### Community 79 - "remote_config_service.dart"
-Cohesion: 0.17
-Nodes (11): auth_service.dart, ../core/error/error_reporter.dart, firestore_paths.dart, _authService, _cache, _doc, _firestore, getBool (+3 more)
+### Community 79 - "dart:async"
+Cohesion: 0.11
+Nodes (16): auth_service.dart, ChangeNotifier, dart:async, FirebaseFirestore, firestore_paths.dart, dispose, GoRouterRefreshStream, _subscription (+8 more)
 
 ### Community 80 - "quiz_builder_repository.dart"
 Cohesion: 0.15
@@ -535,21 +534,21 @@ Nodes (12): ../entities/category.dart, ../entities/quiz_draft.dart, ../entities/
 Cohesion: 0.15
 Nodes (12): _onBirthdayChanged, _onDeleteAccountRequested, _onExtendedInfoChanged, _onGenderChanged, _onPhotoPicked, _onPhotoRemoved, _onSignOutRequested, _onStarted (+4 more)
 
-### Community 82 - "Bloc"
-Cohesion: 0.39
-Nodes (8): Bloc, ChatListBloc, ChatListEvent, ChatListRefreshRequested, ChatListStarted, props, build, _ChatListView
+### Community 82 - "chat_list_bloc.dart"
+Cohesion: 0.18
+Nodes (15): Bloc, chat_list_event.dart, chat_list_state.dart, ../../domain/entities/chat_thread_summary.dart, ../../domain/repositories/chat_repository.dart, ChatListBloc, _onRefresh, _onStarted (+7 more)
 
 ### Community 83 - "quiz_builder_repository_impl.dart"
-Cohesion: 0.08
-Nodes (26): ../category_cache_service.dart, ../../core/error/friendly_error.dart, ../../domain/entities/seed_question_suggestion.dart, ../domain/moderation_types.dart, FirebaseFirestore, activateQuiz, _authService, deleteQuiz (+18 more)
+Cohesion: 0.06
+Nodes (34): ../category_cache_service.dart, ../../core/error/friendly_error.dart, ../../domain/entities/quiz_attempt_result.dart, ../../domain/entities/quiz_question.dart, ../../domain/entities/quiz_to_solve.dart, ../../domain/entities/seed_question_suggestion.dart, FirebaseFunctions, activateQuiz (+26 more)
 
 ### Community 84 - "_"
-Cohesion: 0.14
-Nodes (15): _, announcements, categories, chats, constants, databaseId, feedbacks, FirestorePaths (+7 more)
+Cohesion: 0.09
+Nodes (24): _, capture, ErrorReporter, android, DefaultFirebaseOptions, ios, _, announcements (+16 more)
 
 ### Community 85 - "my_quizzes_state.dart"
-Cohesion: 0.17
-Nodes (11): ../../domain/entities/my_quiz_summary.dart, actionFailure, busyQuizId, canAddMore, copyWith, failure, isLoading, MyQuizzesState (+3 more)
+Cohesion: 0.09
+Nodes (21): bool get, ../../domain/entities/my_quiz_summary.dart, actionFailure, busyQuizId, canAddMore, copyWith, failure, isLoading (+13 more)
 
 ### Community 86 - "location_repository.dart"
 Cohesion: 0.17
@@ -559,17 +558,17 @@ Nodes (11): ../entities/picked_location.dart, ../entities/place_suggestion.dart,
 Cohesion: 0.18
 Nodes (11): ../../../features/auth/presentation/bloc/auth_bloc.dart, ../../../features/auth/presentation/bloc/auth_state.dart, ../../../features/profile/domain/repositories/profile_repository.dart, build, createState, _precached, _precacheOwnPhotos, SplashPage (+3 more)
 
-### Community 88 - "dart:async"
-Cohesion: 0.12
-Nodes (16): ChangeNotifier, dart:async, ../../features/premium/domain/entities/premium_status.dart, dispose, GoRouterRefreshStream, _subscription, build, createState (+8 more)
+### Community 88 - "premium_status_builder.dart"
+Cohesion: 0.17
+Nodes (12): ../../features/premium/domain/entities/premium_status.dart, ../../features/premium/domain/repositories/premium_repository.dart, build, createState, dispose, initState, _isPremium, PremiumStatusBuilder (+4 more)
 
 ### Community 89 - "../../core/error/failure.dart"
 Cohesion: 0.10
-Nodes (20): ../../core/error/failure.dart, ../../domain/entities/app_user.dart, _, authenticated, authenticating, AuthState, AuthStatus, failure (+12 more)
+Nodes (21): ../../core/error/failure.dart, ../../domain/entities/app_user.dart, _, authenticated, authenticating, AuthState, AuthStatus, failure (+13 more)
 
 ### Community 90 - "chat_thread_state.dart"
-Cohesion: 0.14
-Nodes (13): actionFailure, ChatThreadState, copyWith, detail, isLoadingDetail, isSending, isUnmatched, isUnmatching (+5 more)
+Cohesion: 0.12
+Nodes (16): ../../domain/entities/chat_message.dart, actionFailure, ChatThreadState, copyWith, detail, hasMoreMessages, isLoadingDetail, isLoadingOlderMessages (+8 more)
 
 ### Community 91 - "quiz_builder_page.dart"
 Cohesion: 0.18
@@ -579,73 +578,73 @@ Nodes (10): QuizBuilderState, editingQuizId, onPublished, QuizBuilderPage, state
 Cohesion: 0.14
 Nodes (13): createState, _openRetryCredits, questionCount, RetryPaywallPage, _RetryPaywallView, score, _selectedIndex, targetDisplayName (+5 more)
 
-### Community 93 - "plan_option_card.dart"
-Cohesion: 0.11
-Nodes (16): ../../domain/entities/purchasable_plan.dart, badge, build, highlighted, onTap, plan, PlanOptionCard, subtitle (+8 more)
+### Community 93 - "VoidCallback?"
+Cohesion: 0.08
+Nodes (22): ../../domain/entities/purchasable_plan.dart, badge, build, highlighted, onTap, plan, PlanOptionCard, subtitle (+14 more)
 
-### Community 94 - "settings_service.dart"
-Cohesion: 0.18
-Nodes (10): _languageCodeKey, _prefs, readLocale, readThemeMode, SettingsService, _themeModeKey, writeLocale, writeThemeMode (+2 more)
+### Community 94 - "Failure"
+Cohesion: 0.31
+Nodes (9): BusinessRuleFailure, code, Failure, message, NetworkFailure, NotFoundFailure, PermissionFailure, props (+1 more)
 
-### Community 95 - "bool get"
-Cohesion: 0.18
-Nodes (10): bool get, dailySolveCount, dailySolveResetAt, extraQuizCredits, extraRetryCredits, isBlockedFromSolving, isPremium, kFreeDailySolveLimit (+2 more)
+### Community 95 - "browse_bloc.dart"
+Cohesion: 0.22
+Nodes (8): browse_event.dart, browse_state.dart, _onAgeRangeChanged, _onDistanceRangeChanged, _onNextCandidate, _onRefresh, _onStarted, _repository
 
-### Community 96 - "onboarding_page.dart"
-Cohesion: 0.20
-Nodes (9): app_gate_cubit.dart, ../bloc/onboarding_state.dart, OnboardingPage, _titleFor, ../../../../shared/widgets/step_progress_bar.dart, ../widgets/basic_info_step.dart, ../widgets/extended_info_step.dart, ../widgets/photos_step.dart (+1 more)
+### Community 96 - "phone_entry_step.dart"
+Cohesion: 0.22
+Nodes (8): createState, dispose, initState, _phoneController, PhoneEntryStep, _selectedCountryCode, package:country_code_picker/country_code_picker.dart, TextEditingController
 
-### Community 97 - "storage_service.dart"
-Cohesion: 0.20
-Nodes (9): dart:isolate, FirebaseStorage, _processImageInIsolate, _storage, uploadUserPhoto, package:firebase_storage/firebase_storage.dart, package:flutter_image_compress/flutter_image_compress.dart, package:flutter/services.dart (+1 more)
+### Community 97 - "dart:io"
+Cohesion: 0.12
+Nodes (14): dart:io, dart:isolate, ../entities/onboarding_draft.dart, FirebaseStorage, checkOnboardingComplete, submitOnboarding, uploadPhoto, _processImageInIsolate (+6 more)
 
 ### Community 98 - "root_shell_page.dart"
-Cohesion: 0.15
-Nodes (13): ../../../features/chat/domain/entities/chat_thread_summary.dart, ../../../features/chat/domain/repositories/chat_repository.dart, ../../features/premium/domain/repositories/premium_repository.dart, build, createState, _isPremiumStream, navigationShell, RootShellPage (+5 more)
+Cohesion: 0.13
+Nodes (14): ../../../features/chat/domain/entities/chat_thread_summary.dart, ../../../features/chat/domain/repositories/chat_repository.dart, fadeTransitionPage, build, createState, _isPremiumStream, navigationShell, RootShellPage (+6 more)
 
 ### Community 99 - "OnboardingBloc"
-Cohesion: 0.10
-Nodes (35): _onBasicInfoChanged, OnboardingBloc, _onExtendedInfoChanged, _onPhotoCleared, _onPhotoPicked, _onPhotosReordered, _onPreferencesChanged, _onStepBack (+27 more)
-
-### Community 100 - "package:flutter_bloc/flutter_bloc.dart"
-Cohesion: 0.07
-Nodes (33): ../bloc/auth_flow_bloc.dart, ../bloc/auth_flow_event.dart, ../bloc/auth_flow_state.dart, Color, ../cubit/link_accounts_cubit.dart, ../cubit/link_accounts_state.dart, AuthFlowPage, _messageFor (+25 more)
-
-### Community 101 - "purchases_service.dart"
 Cohesion: 0.14
-Nodes (13): _androidApiKey, _apiKey, configure, _configured, getOfferings, _iosApiKey, isUserCancelled, logIn (+5 more)
+Nodes (26): _onBasicInfoChanged, OnboardingBloc, _onExtendedInfoChanged, _onPhotoCleared, _onPhotoPicked, _onPhotosReordered, _onPreferencesChanged, _onStepBack (+18 more)
 
-### Community 102 - "package:flutter/foundation.dart"
-Cohesion: 0.22
-Nodes (9): _, capture, ErrorReporter, android, DefaultFirebaseOptions, ios, package:firebase_core/firebase_core.dart, package:flutter/foundation.dart (+1 more)
+### Community 100 - "../../../../shared/widgets/app_primary_button.dart"
+Cohesion: 0.15
+Nodes (12): ../bloc/auth_flow_bloc.dart, Color, _codeController, createState, dispose, initState, OtpEntryStep, color (+4 more)
+
+### Community 101 - "quiz_solve_repository.dart"
+Cohesion: 0.25
+Nodes (7): ../entities/quiz_attempt_result.dart, ../entities/quiz_to_solve.dart, ../entities/submitted_answer.dart, QuizSolveRepositoryImpl, loadQuiz, QuizSolveRepository, submitAttempt
+
+### Community 102 - "StatefulWidget"
+Cohesion: 0.25
+Nodes (8): _AgeFilterSheet, _DistanceFilterSheet, _ChatThreadView, _SearchBar, _MyQuizzesView, _PhotoGrid, _FailedResultActions, StatefulWidget
 
 ### Community 103 - "app_card.dart"
 Cohesion: 0.22
 Nodes (8): BorderRadius?, EdgeInsetsGeometry, AppCard, borderRadius, build, child, onTap, padding
 
 ### Community 104 - "package:flutter/material.dart"
-Cohesion: 0.12
-Nodes (15): ../../core/theme/quizmeet_colors.dart, build, PaywallBenefitRow, text, actions, build, isPremium, preferredSize (+7 more)
+Cohesion: 0.07
+Nodes (27): ../../core/theme/quizmeet_colors.dart, IconData, build, PaywallBenefitRow, text, build, icon, PaywallGradientIcon (+19 more)
 
-### Community 105 - "quiz_to_solve.dart"
-Cohesion: 0.20
-Nodes (9): props, questions, quizId, QuizToSolve, targetDisplayName, targetId, targetMainPhotoUrl, threshold (+1 more)
+### Community 105 - "String?"
+Cohesion: 0.08
+Nodes (22): categoryId, id, options, props, questionText, QuizQuestion, subcategoryId, props (+14 more)
 
-### Community 106 - "quiz_question.dart"
+### Community 106 - "purchasable_plan.dart"
 Cohesion: 0.25
-Nodes (7): categoryId, id, options, props, questionText, QuizQuestion, subcategoryId
+Nodes (7): identifier, period, PlanPeriod, priceString, props, PurchasablePlan, quantity
 
-### Community 107 - "Failure"
-Cohesion: 0.11
-Nodes (20): ../../domain/entities/chat_bucket.dart, BusinessRuleFailure, code, Failure, message, NetworkFailure, NotFoundFailure, PermissionFailure (+12 more)
+### Community 107 - "chat_list_state.dart"
+Cohesion: 0.17
+Nodes (11): ../../domain/entities/chat_bucket.dart, ChatListState, copyWith, failure, firstTouch, firstTouchPending, incomingFirstTouch, isLoading (+3 more)
 
-### Community 108 - "settings_cubit.dart"
-Cohesion: 0.11
-Nodes (18): Cubit, LinkAccountsCubit, LinkAccountsState, build, _AccountConnectionsSection, _LanguageChips, _ThemeModeChips, locale (+10 more)
+### Community 108 - "StatelessWidget"
+Cohesion: 0.10
+Nodes (25): Cubit, ../cubit/link_accounts_cubit.dart, ../cubit/link_accounts_state.dart, AppGateCubit, LinkAccountsCubit, build, LinkAccountsPage, _LinkAccountsView (+17 more)
 
-### Community 109 - "chat_list_bloc.dart"
+### Community 109 - "ThresholdReviewStep"
 Cohesion: 0.29
-Nodes (6): chat_list_event.dart, chat_list_state.dart, ../../domain/entities/chat_thread_summary.dart, _onRefresh, _onStarted, _repository
+Nodes (7): CategoryListStep, ThresholdReviewStep, AddQuestionPage onboarding copy (2 draft variants: original + Gemini), CategorySelectionStep onboarding copy (2 draft variants: original + Gemini), CategoryListStep onboarding copy (2 draft variants: original + Gemini), Gemini-revised copy variant (AI rewrite of original step copy, marked by "Gemini" heading), ThresholdReviewStep onboarding copy (2 draft variants: original + Gemini)
 
 ### Community 110 - "auth_injector.dart"
 Cohesion: 0.11
@@ -655,9 +654,9 @@ Nodes (17): data/repositories/auth_repository_impl.dart, ../../domain/repositori
 Cohesion: 0.22
 Nodes (8): ../bloc/premium_state.dart, candidateDisplayName, createState, PhotoUnlockPaywallPage, _PhotoUnlockView, _selectedIndex, ../widgets/paywall_benefit_row.dart, ../widgets/subscription_tier_picker.dart
 
-### Community 112 - "static const"
+### Community 112 - "quiz_solve_injector.dart"
 Cohesion: 0.33
-Nodes (7): _, CloudFunctionsService, instance, region, package:cloud_functions/cloud_functions.dart, static const, static FirebaseFunctions get
+Nodes (5): data/repositories/quiz_solve_repository_impl.dart, domain/repositories/quiz_solve_repository.dart, setupQuizSolveInjector, presentation/bloc/quiz_solve_bloc.dart, ../../services/remote_config_service.dart
 
 ### Community 113 - "premium_bloc.dart"
 Cohesion: 0.20
@@ -671,13 +670,13 @@ Nodes (6): AppLocalizations, _AppLocalizationsDelegate, AppLocalizationsEn, of, 
 Cohesion: 0.40
 Nodes (6): assets/paywall/ asset bundle declaration, purchases_flutter dependency (RevenueCat Flutter SDK, ^9.6.0), App Store Connect (iOS subscriptions/IAP + review), Bundle ID / package name com.softrick.quizmeet, Google Play Console (Android subscriptions/IAP + review), RevenueCat (IAP backend/SDK service)
 
-### Community 116 - "quizmeet_logo.dart"
-Cohesion: 0.50
-Nodes (3): build, markSize, QuizmeetLogo
+### Community 116 - "AuthFlowCreateAccountTapped"
+Cohesion: 0.67
+Nodes (4): AuthFlowCreateAccountTapped, AuthFlowSignInTapped, build, LandingStep
 
 ### Community 117 - "chat_repository.dart"
-Cohesion: 0.18
-Nodes (10): ../entities/chat_message.dart, ../entities/chat_thread_detail.dart, ../entities/chat_thread_summary.dart, fetchThreads, markThreadRead, sendMessage, unmatch, watchMessages (+2 more)
+Cohesion: 0.15
+Nodes (12): ../entities/chat_message.dart, ../entities/chat_message_page.dart, ../entities/chat_thread_detail.dart, ../entities/chat_thread_summary.dart, fetchThreads, loadOlderMessages, markThreadRead, sendMessage (+4 more)
 
 ### Community 118 - "_"
 Cohesion: 0.50
@@ -686,10 +685,6 @@ Nodes (5): error_reporter.dart, failure.dart, _, FriendlyError, from
 ### Community 119 - "Iterable"
 Cohesion: 0.40
 Nodes (4): Iterable, firstOrNull, IterableFirstOrNull, _FirstOrNullSafe
-
-### Community 120 - "chat_injector.dart"
-Cohesion: 0.25
-Nodes (7): data/repositories/chat_repository_impl.dart, ../../domain/repositories/chat_repository.dart, setupChatInjector, ChatRepositoryImpl, ChatRepository, presentation/bloc/chat_list_bloc.dart, presentation/bloc/chat_thread_bloc.dart
 
 ### Community 122 - "TriviaMeet App Logo Icon"
 Cohesion: 0.67
@@ -717,14 +712,14 @@ Nodes (3): Admin announcements, Push Notification Contract, Report result
 
 ### Community 168 - "chat_thread_event.dart"
 Cohesion: 0.17
-Nodes (19): Completer, ../../domain/entities/chat_message.dart, ../../domain/entities/chat_thread_detail.dart, ChatThreadBloc, attemptId, ChatThreadDetailReceived, ChatThreadEvent, ChatThreadMessagesReceived (+11 more)
+Nodes (21): Completer, ../../domain/entities/chat_message_page.dart, ../../domain/entities/chat_thread_detail.dart, ChatThreadBloc, attemptId, ChatThreadDetailReceived, ChatThreadEvent, ChatThreadMessagesReceived (+13 more)
 
 ### Community 171 - "../../../core/utils/result.dart"
-Cohesion: 0.09
-Nodes (19): ../../../core/utils/result.dart, ../entities/browse_candidate.dart, ../entities/my_quiz_summary.dart, ../entities/quiz_attempt_result.dart, ../entities/quiz_to_solve.dart, ../entities/submitted_answer.dart, fetchCandidates, saveAgeRange (+11 more)
+Cohesion: 0.12
+Nodes (14): ../../../core/utils/result.dart, ../entities/browse_candidate.dart, ../entities/my_quiz_summary.dart, fetchCandidates, saveAgeRange, saveDistanceRange, MyQuizzesRepositoryImpl, activateQuiz (+6 more)
 
 ## Knowledge Gaps
-- **2298 isolated node(s):** `name`, `private`, `build`, `build:watch`, `serve` (+2293 more)
+- **2310 isolated node(s):** `name`, `private`, `build`, `build:watch`, `serve` (+2305 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **28 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -732,13 +727,13 @@ Nodes (19): ../../../core/utils/result.dart, ../entities/browse_candidate.dart, 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `AppLocalizations` connect `AppLocalizations` to `app_localizations.dart`, `quiz_solve_page.dart`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+- **Why does `AuthService` connect `../../core/di/injector.dart` to `chat_thread_page.dart`, `location_repository_impl.dart`, `premium_repository_impl.dart`, `browse_repository_impl.dart`, `profile_repository_impl.dart`, `auth_injector.dart`, `chat_thread_bloc.dart`, `auth_service.dart`, `auth_repository_impl.dart`, `dart:async`, `quiz_builder_repository_impl.dart`, `injector.dart`, `chat_repository_impl.dart`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Why does `AppLocalizationsEn` connect `AppLocalizations` to `app_localizations_en.dart`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
-- **Why does `AppLocalizationsTr` connect `AppLocalizations` to `app_localizations_tr.dart`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **What connects `name`, `private`, `build` to the rest of the system?**
-  _2298 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _2310 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `app_localizations.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.006578947368421052 - nodes in this community are weakly interconnected._
 - **Should `app_localizations_en.dart` be split into smaller, more focused modules?**
