@@ -100,6 +100,10 @@
   "zodiacPisces": "Balık",
 
   "quizBuilderStep1Title": "5 ilgi alanı seç",
+  "quizLanguageLabel": "Quiz Dili",
+  "quizLanguageHelper": "Örnek sorular seçtiğin dilde gösterilir",
+  "quizLanguageTurkish": "Türkçe",
+  "quizLanguageEnglish": "İngilizce",
   "quizBuilderSelectedCount": "{count} / 5 seçildi",
   "quizBuilderPickCategoryHint": "Kategori eklemek için yukarıdaki menüyü kullan",
   "quizBuilderCategoryDropdownHint": "Lütfen seçiniz...",
@@ -227,6 +231,8 @@
   "browseDistanceValueKm": "{km} km",
   "browseDistanceRangeValue": "{min}-{max} km",
   "browseAgeFilterLabel": "Yaş",
+  "browseQuizLanguagesFilterLabel": "Quiz Dilleri",
+  "browseQuizLanguagesAll": "Türkçe + İngilizce",
   "browseAgeValueYears": "{age}",
   "browseAgeRangeValue": "{min}-{max}",
   "browseDistanceAwayLabel": "{km} km uzaklıkta",
@@ -235,6 +241,8 @@
   "browseHeightValue": "{height} cm",
   "browseSolveQuizAction": "{name} adlı kişinin quizini çöz",
   "browseTryNextPersonAction": "Sıradaki kişiyi dene",
+  "browseSolveQuizShortAction": "Quiz'i Çöz",
+  "browseNextAction": "Sonraki",
 
   "quizSolvePageTitle": "{name} adlı kişinin quizi",
   "quizSolveQuestionCounter": "{total} sorudan {current}.",

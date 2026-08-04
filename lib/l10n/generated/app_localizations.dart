@@ -662,6 +662,30 @@ abstract class AppLocalizations {
   /// **'Pick 5 interests'**
   String get quizBuilderStep1Title;
 
+  /// No description provided for @quizLanguageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz Language'**
+  String get quizLanguageLabel;
+
+  /// No description provided for @quizLanguageHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample questions are shown in the language you select'**
+  String get quizLanguageHelper;
+
+  /// No description provided for @quizLanguageTurkish.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkish'**
+  String get quizLanguageTurkish;
+
+  /// No description provided for @quizLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get quizLanguageEnglish;
+
   /// No description provided for @quizBuilderSelectedCount.
   ///
   /// In en, this message translates to:
@@ -1400,6 +1424,18 @@ abstract class AppLocalizations {
   /// **'Age'**
   String get browseAgeFilterLabel;
 
+  /// No description provided for @browseQuizLanguagesFilterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz Languages'**
+  String get browseQuizLanguagesFilterLabel;
+
+  /// No description provided for @browseQuizLanguagesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkish + English'**
+  String get browseQuizLanguagesAll;
+
   /// No description provided for @browseAgeValueYears.
   ///
   /// In en, this message translates to:
@@ -1441,6 +1477,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try next person'**
   String get browseTryNextPersonAction;
+
+  /// No description provided for @browseSolveQuizShortAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve Quiz'**
+  String get browseSolveQuizShortAction;
+
+  /// No description provided for @browseNextAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get browseNextAction;
 
   /// No description provided for @browseDistanceAwayLabel.
   ///

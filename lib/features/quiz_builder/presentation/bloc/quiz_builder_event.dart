@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../shared/domain/quiz_language.dart';
 import '../../domain/entities/quiz_draft.dart';
 
 sealed class QuizBuilderEvent extends Equatable {
@@ -26,6 +27,15 @@ class QuizBuilderCategoryToggled extends QuizBuilderEvent {
 
   @override
   List<Object?> get props => [categoryId];
+}
+
+class QuizBuilderLanguageChanged extends QuizBuilderEvent {
+  const QuizBuilderLanguageChanged(this.language);
+
+  final QuizLanguage language;
+
+  @override
+  List<Object?> get props => [language];
 }
 
 class QuizBuilderCategoryRemoved extends QuizBuilderEvent {
@@ -112,13 +122,13 @@ class QuizBuilderSeedSuggestionsRequested extends QuizBuilderEvent {
   const QuizBuilderSeedSuggestionsRequested({
     required this.categoryId,
     this.subcategoryId,
-    required this.languageCode,
+    required this.language,
   });
 
   final String categoryId;
   final String? subcategoryId;
-  final String languageCode;
+  final QuizLanguage language;
 
   @override
-  List<Object?> get props => [categoryId, subcategoryId, languageCode];
+  List<Object?> get props => [categoryId, subcategoryId, language];
 }

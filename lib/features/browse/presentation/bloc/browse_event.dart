@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../shared/domain/quiz_language.dart';
+
 sealed class BrowseEvent extends Equatable {
   const BrowseEvent();
 
@@ -43,4 +45,13 @@ class BrowseAgeRangeChanged extends BrowseEvent {
 
   @override
   List<Object?> get props => [minAgeYears, maxAgeYears];
+}
+
+class BrowseQuizLanguagesChanged extends BrowseEvent {
+  const BrowseQuizLanguagesChanged(this.languages);
+
+  final Set<QuizLanguage> languages;
+
+  @override
+  List<Object?> get props => [languages];
 }

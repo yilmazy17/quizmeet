@@ -10,6 +10,7 @@ import 'quiz_builder_state.dart';
 class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
   QuizBuilderBloc(this._repository) : super(const QuizBuilderState()) {
     on<QuizBuilderStarted>(_onStarted);
+    on<QuizBuilderLanguageChanged>(_onLanguageChanged);
     on<QuizBuilderCategoryToggled>(_onCategoryToggled);
     on<QuizBuilderCategoryRemoved>(_onCategoryRemoved);
     on<QuizBuilderCategoryFocused>(_onCategoryFocused);
@@ -25,6 +26,13 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
   }
 
   final QuizBuilderRepository _repository;
+
+  void _onLanguageChanged(
+    QuizBuilderLanguageChanged event,
+    Emitter<QuizBuilderState> emit,
+  ) {
+    emit(state.copyWith(draft: state.draft.copyWith(language: event.language)));
+  }
 
   Future<void> _onStarted(
     QuizBuilderStarted event,
@@ -297,7 +305,7 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     final result = await _repository.fetchSeedSuggestions(
       categoryId: event.categoryId,
       subcategoryId: event.subcategoryId,
-      languageCode: event.languageCode,
+      language: event.language,
     );
     result.when(
       ok: (suggestions) => emit(

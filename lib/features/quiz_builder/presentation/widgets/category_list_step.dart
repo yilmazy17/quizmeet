@@ -21,9 +21,9 @@ class CategoryListStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final brand = context.quizmeetColors;
-    final locale = Localizations.localeOf(context).languageCode;
     final bloc = context.watch<QuizBuilderBloc>();
     final state = bloc.state;
+    final locale = state.draft.language.code;
 
     return ListView.separated(
       itemCount: state.draft.categorySelections.length,

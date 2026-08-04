@@ -8,6 +8,7 @@ import '../../../../core/utils/result.dart';
 import '../../../../services/auth_service.dart';
 import '../../../../services/cloud_functions_service.dart';
 import '../../../../services/firestore_paths.dart';
+import '../../../../shared/domain/quiz_language.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/quiz_draft.dart';
 import '../../domain/entities/seed_question_suggestion.dart';
@@ -74,7 +75,7 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
   Future<Result<List<SeedQuestionSuggestion>>> fetchSeedSuggestions({
     required String categoryId,
     String? subcategoryId,
-    required String languageCode,
+    required QuizLanguage language,
   }) async {
     try {
       var effectiveSubcategoryId = subcategoryId;
@@ -90,7 +91,7 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
         categoryId: categoryId,
         subcategoryId: effectiveSubcategoryId,
       );
-      final isTr = languageCode == 'tr';
+      final isTr = language == QuizLanguage.turkish;
       final suggestions = docs.map((data) {
         final options =
             (isTr ? data['options_tr'] : data['options_en'])
@@ -166,6 +167,7 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
 
       final quizData = <String, dynamic>{
         'ownerId': uid,
+        'language': draft.language.code,
         'categories': draft.categorySelections
             .map(
               (c) => {
@@ -225,6 +227,7 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
           'activeQuizCategoryIds': draft.categorySelections
               .map((c) => c.categoryId)
               .toList(),
+          'activeQuizLanguage': draft.language.code,
         }, SetOptions(merge: true));
       }
 
@@ -308,6 +311,7 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
 
       return Ok(
         QuizDraft(
+          language: QuizLanguage.fromCode(quizData['language']),
           categorySelections: categorySelections,
           questions: questions,
           threshold: threshold,

@@ -13,6 +13,7 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
     on<BrowseNextCandidateRequested>(_onNextCandidate);
     on<BrowseDistanceRangeChanged>(_onDistanceRangeChanged);
     on<BrowseAgeRangeChanged>(_onAgeRangeChanged);
+    on<BrowseQuizLanguagesChanged>(_onQuizLanguagesChanged);
   }
 
   final BrowseRepository _repository;
@@ -26,6 +27,7 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
     var maxDistanceKm = state.maxDistanceKm;
     var minAgeYears = state.minAgeYears;
     var maxAgeYears = state.maxAgeYears;
+    var quizLanguages = state.quizLanguages;
 
     final distanceResult = await _repository.fetchDistanceRange();
     distanceResult.when(
@@ -43,12 +45,18 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
       },
       err: (_) {},
     );
+    final languagesResult = await _repository.fetchQuizLanguages();
+    languagesResult.when(
+      ok: (languages) => quizLanguages = languages,
+      err: (_) {},
+    );
 
     final result = await _repository.fetchCandidates(
       minDistanceKm: minDistanceKm,
       maxDistanceKm: maxDistanceKm,
       minAgeYears: minAgeYears,
       maxAgeYears: maxAgeYears,
+      quizLanguages: quizLanguages,
     );
     result.when(
       ok: (candidates) => emit(
@@ -60,6 +68,7 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
           maxDistanceKm: maxDistanceKm,
           minAgeYears: minAgeYears,
           maxAgeYears: maxAgeYears,
+          quizLanguages: quizLanguages,
         ),
       ),
       err: (failure) => emit(
@@ -70,6 +79,7 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
           maxDistanceKm: maxDistanceKm,
           minAgeYears: minAgeYears,
           maxAgeYears: maxAgeYears,
+          quizLanguages: quizLanguages,
         ),
       ),
     );
@@ -85,6 +95,7 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
       maxDistanceKm: state.maxDistanceKm,
       minAgeYears: state.minAgeYears,
       maxAgeYears: state.maxAgeYears,
+      quizLanguages: state.quizLanguages,
     );
     result.when(
       ok: (candidates) => emit(
@@ -122,6 +133,7 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
       maxDistanceKm: event.maxDistanceKm,
       minAgeYears: state.minAgeYears,
       maxAgeYears: state.maxAgeYears,
+      quizLanguages: state.quizLanguages,
     );
     result.when(
       ok: (candidates) => emit(
@@ -159,6 +171,40 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
       maxDistanceKm: state.maxDistanceKm,
       minAgeYears: event.minAgeYears,
       maxAgeYears: event.maxAgeYears,
+      quizLanguages: state.quizLanguages,
+    );
+    result.when(
+      ok: (candidates) => emit(
+        state.copyWith(
+          candidates: candidates,
+          currentCandidateIndex: 0,
+          isLoading: false,
+        ),
+      ),
+      err: (failure) =>
+          emit(state.copyWith(isLoading: false, failure: failure)),
+    );
+  }
+
+  Future<void> _onQuizLanguagesChanged(
+    BrowseQuizLanguagesChanged event,
+    Emitter<BrowseState> emit,
+  ) async {
+    if (event.languages.isEmpty) return;
+    emit(
+      state.copyWith(
+        quizLanguages: event.languages,
+        isLoading: true,
+        clearFailure: true,
+      ),
+    );
+    unawaited(_repository.saveQuizLanguages(event.languages));
+    final result = await _repository.fetchCandidates(
+      minDistanceKm: state.minDistanceKm,
+      maxDistanceKm: state.maxDistanceKm,
+      minAgeYears: state.minAgeYears,
+      maxAgeYears: state.maxAgeYears,
+      quizLanguages: event.languages,
     );
     result.when(
       ok: (candidates) => emit(

@@ -26,6 +26,8 @@ class NotificationService {
     : _preferences = preferences;
 
   static const _installationIdKey = 'notification_installation_id';
+  static const _legacyAnnouncementTopic = 'all_users';
+  static const _supportedLanguageCodes = {'tr', 'en'};
   static const _channel = AndroidNotificationChannel(
     'triviameet_notifications',
     'TriviaMeet notifications',
@@ -41,6 +43,7 @@ class NotificationService {
   GoRouter? _router;
   bool _appIsReady = false;
   String? _registeredUid;
+  String? _registeredLanguageCode;
   String? _pendingPayload;
   StreamSubscription<String>? _tokenSubscription;
   StreamSubscription<RemoteMessage>? _foregroundSubscription;
@@ -109,17 +112,32 @@ class NotificationService {
     _handlePayload(payload);
   }
 
-  Future<void> syncUser(String? uid) async {
-    if (_registeredUid == uid) return;
+  Future<void> syncUser(String? uid, {required String languageCode}) async {
+    final normalizedLanguageCode = _normalizeLanguageCode(languageCode);
+    if (_registeredUid == uid) {
+      if (uid == null || _registeredLanguageCode == normalizedLanguageCode) {
+        return;
+      }
+      _registeredLanguageCode = normalizedLanguageCode;
+      try {
+        await _syncLanguageTopic(normalizedLanguageCode);
+        final token = await _messaging.getToken();
+        if (token != null) await _saveToken(uid, token);
+      } catch (error, stack) {
+        ErrorReporter.capture(error, stack, context: 'update-fcm-language');
+      }
+      return;
+    }
     final previousUid = _registeredUid;
     _registeredUid = uid;
+    _registeredLanguageCode = uid == null ? null : normalizedLanguageCode;
     await _tokenSubscription?.cancel();
     _tokenSubscription = null;
 
     if (previousUid != null) {
       try {
         await _deviceDocument(previousUid).delete();
-        await _messaging.unsubscribeFromTopic('all_users');
+        await _unsubscribeFromAnnouncementTopics();
       } catch (error, stack) {
         ErrorReporter.capture(error, stack, context: 'delete-fcm-token');
       }
@@ -137,12 +155,36 @@ class NotificationService {
       }
       final token = await _messaging.getToken();
       if (token != null) await _saveToken(uid, token);
-      await _messaging.subscribeToTopic('all_users');
+      await _syncLanguageTopic(normalizedLanguageCode);
       _tokenSubscription = _messaging.onTokenRefresh.listen(
         (token) => _saveToken(uid, token),
       );
     } catch (error, stack) {
       ErrorReporter.capture(error, stack, context: 'register-fcm-token');
+    }
+  }
+
+  String _normalizeLanguageCode(String languageCode) =>
+      _supportedLanguageCodes.contains(languageCode) ? languageCode : 'en';
+
+  Future<void> _syncLanguageTopic(String languageCode) async {
+    // Remove the pre-language-split topic to prevent duplicate legacy
+    // announcements after an app update.
+    await _messaging.unsubscribeFromTopic(_legacyAnnouncementTopic);
+    for (final code in _supportedLanguageCodes) {
+      final topic = 'all_users_$code';
+      if (code == languageCode) {
+        await _messaging.subscribeToTopic(topic);
+      } else {
+        await _messaging.unsubscribeFromTopic(topic);
+      }
+    }
+  }
+
+  Future<void> _unsubscribeFromAnnouncementTopics() async {
+    await _messaging.unsubscribeFromTopic(_legacyAnnouncementTopic);
+    for (final code in _supportedLanguageCodes) {
+      await _messaging.unsubscribeFromTopic('all_users_$code');
     }
   }
 
@@ -154,6 +196,7 @@ class NotificationService {
       'platform': Platform.isIOS ? 'ios' : 'android',
       'appVersion': packageInfo.version,
       'buildNumber': packageInfo.buildNumber,
+      'languageCode': _registeredLanguageCode ?? 'tr',
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }

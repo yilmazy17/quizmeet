@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../shared/domain/quiz_language.dart';
+
 const kQuizCategoryCount = 5;
 
 /// A user may have at most this many quizzes at once (one active, the rest
@@ -65,12 +67,14 @@ class QuizQuestionDraft extends Equatable {
 
 class QuizDraft extends Equatable {
   const QuizDraft({
+    this.language = QuizLanguage.turkish,
     this.categorySelections = const [],
     this.questions = const [],
     this.threshold = 1,
     this.editingQuizId,
   });
 
+  final QuizLanguage language;
   final List<QuizCategorySelection> categorySelections;
   final List<QuizQuestionDraft> questions;
   final int threshold;
@@ -94,12 +98,14 @@ class QuizDraft extends Equatable {
       categorySelections.every((c) => questionCountFor(c.categoryId) > 0);
 
   QuizDraft copyWith({
+    QuizLanguage? language,
     List<QuizCategorySelection>? categorySelections,
     List<QuizQuestionDraft>? questions,
     int? threshold,
     String? editingQuizId,
   }) {
     return QuizDraft(
+      language: language ?? this.language,
       categorySelections: categorySelections ?? this.categorySelections,
       questions: questions ?? this.questions,
       threshold: threshold ?? this.threshold,
@@ -109,6 +115,7 @@ class QuizDraft extends Equatable {
 
   @override
   List<Object?> get props => [
+    language,
     categorySelections,
     questions,
     threshold,

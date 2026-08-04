@@ -306,6 +306,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quizBuilderStep1Title => 'Pick 5 interests';
 
   @override
+  String get quizLanguageLabel => 'Quiz Language';
+
+  @override
+  String get quizLanguageHelper =>
+      'Sample questions are shown in the language you select';
+
+  @override
+  String get quizLanguageTurkish => 'Turkish';
+
+  @override
+  String get quizLanguageEnglish => 'English';
+
+  @override
   String quizBuilderSelectedCount(int count) {
     return '$count / 5 selected';
   }
@@ -718,6 +731,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get browseAgeFilterLabel => 'Age';
 
   @override
+  String get browseQuizLanguagesFilterLabel => 'Quiz Languages';
+
+  @override
+  String get browseQuizLanguagesAll => 'Turkish + English';
+
+  @override
   String browseAgeValueYears(int age) {
     return '$age';
   }
@@ -745,6 +764,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get browseTryNextPersonAction => 'Try next person';
+
+  @override
+  String get browseSolveQuizShortAction => 'Solve Quiz';
+
+  @override
+  String get browseNextAction => 'Next';
 
   @override
   String browseDistanceAwayLabel(int km) {

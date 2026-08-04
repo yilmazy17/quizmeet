@@ -110,7 +110,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       QuizBuilderSeedSuggestionsRequested(
         categoryId: widget.categorySelection.categoryId,
         subcategoryId: widget.categorySelection.subcategoryId,
-        languageCode: Localizations.localeOf(context).languageCode,
+        language: context.read<QuizBuilderBloc>().state.draft.language,
       ),
     );
   }

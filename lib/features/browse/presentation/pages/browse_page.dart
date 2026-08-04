@@ -5,6 +5,7 @@ import '../../../../core/di/injector.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/domain/moderation_types.dart';
+import '../../../../shared/domain/quiz_language.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
@@ -74,6 +75,114 @@ class _FilterBar extends StatelessWidget {
             _DistanceFilterChip(),
             SizedBox(width: 8),
             _AgeFilterChip(),
+            SizedBox(width: 8),
+            _QuizLanguageFilterChip(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuizLanguageFilterChip extends StatelessWidget {
+  const _QuizLanguageFilterChip();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bloc = context.read<BrowseBloc>();
+    final languages = context.select(
+      (BrowseBloc bloc) => bloc.state.quizLanguages,
+    );
+    final allSelected = languages.length == QuizLanguage.values.length;
+    final label = allSelected
+        ? l10n.browseQuizLanguagesAll
+        : languages
+              .map(
+                (language) => language == QuizLanguage.turkish
+                    ? l10n.quizLanguageTurkish
+                    : l10n.quizLanguageEnglish,
+              )
+              .join(', ');
+
+    return AppChip(
+      label: label,
+      selected: !allSelected,
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: context.quizmeetColors.canvas,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (_) => BlocProvider.value(
+          value: bloc,
+          child: _QuizLanguageFilterSheet(initialLanguages: languages),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuizLanguageFilterSheet extends StatefulWidget {
+  const _QuizLanguageFilterSheet({required this.initialLanguages});
+
+  final Set<QuizLanguage> initialLanguages;
+
+  @override
+  State<_QuizLanguageFilterSheet> createState() =>
+      _QuizLanguageFilterSheetState();
+}
+
+class _QuizLanguageFilterSheetState extends State<_QuizLanguageFilterSheet> {
+  late final Set<QuizLanguage> _languages = {...widget.initialLanguages};
+
+  void _toggle(QuizLanguage language) {
+    setState(() {
+      if (_languages.contains(language)) {
+        if (_languages.length > 1) _languages.remove(language);
+      } else {
+        _languages.add(language);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.browseQuizLanguagesFilterLabel,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.quizLanguageTurkish),
+              value: _languages.contains(QuizLanguage.turkish),
+              onChanged: (_) => _toggle(QuizLanguage.turkish),
+            ),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.quizLanguageEnglish),
+              value: _languages.contains(QuizLanguage.english),
+              onChanged: (_) => _toggle(QuizLanguage.english),
+            ),
+            const SizedBox(height: 12),
+            AppPrimaryButton(
+              label: l10n.browseFilterDoneAction,
+              onPressed: () {
+                context.read<BrowseBloc>().add(
+                  BrowseQuizLanguagesChanged({..._languages}),
+                );
+                Navigator.of(context).pop();
+              },
+            ),
           ],
         ),
       ),

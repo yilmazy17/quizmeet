@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -22,7 +23,7 @@ class QuizmeetApp extends StatefulWidget {
   State<QuizmeetApp> createState() => _QuizmeetAppState();
 }
 
-class _QuizmeetAppState extends State<QuizmeetApp> {
+class _QuizmeetAppState extends State<QuizmeetApp> with WidgetsBindingObserver {
   late final AuthBloc _authBloc;
   late final AppGateCubit _appGateCubit;
   late final SettingsCubit _settingsCubit;
@@ -30,10 +31,12 @@ class _QuizmeetAppState extends State<QuizmeetApp> {
   NotificationService? _notificationService;
   StreamSubscription? _notificationAuthSubscription;
   StreamSubscription<AppGateState>? _notificationGateSubscription;
+  StreamSubscription<SettingsState>? _notificationSettingsSubscription;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _authBloc = sl<AuthBloc>()..add(const AuthStarted());
     _appGateCubit = AppGateCubit(
       _authBloc,
@@ -45,9 +48,12 @@ class _QuizmeetAppState extends State<QuizmeetApp> {
     _router = createAppRouter(_appGateCubit);
     if (sl.isRegistered<NotificationService>()) {
       _notificationService = sl<NotificationService>()..attachRouter(_router);
-      _notificationAuthSubscription = _authBloc.stream.listen((state) {
-        _notificationService?.syncUser(state.user?.uid);
-      });
+      _notificationAuthSubscription = _authBloc.stream.listen(
+        (_) => _syncNotificationUser(),
+      );
+      _notificationSettingsSubscription = _settingsCubit.stream.listen(
+        (_) => _syncNotificationUser(),
+      );
       _notificationGateSubscription = _appGateCubit.stream.listen((state) {
         _notificationService?.setAppReady(state.status == AppGateStatus.ready);
       });
@@ -57,11 +63,31 @@ class _QuizmeetAppState extends State<QuizmeetApp> {
     }
   }
 
+  String get _effectiveLanguageCode =>
+      _settingsCubit.state.locale?.languageCode ??
+      ui.PlatformDispatcher.instance.locale.languageCode;
+
+  void _syncNotificationUser() {
+    unawaited(
+      _notificationService?.syncUser(
+        _authBloc.state.user?.uid,
+        languageCode: _effectiveLanguageCode,
+      ),
+    );
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    if (_settingsCubit.state.locale == null) _syncNotificationUser();
+  }
+
   @override
   void dispose() {
     _notificationAuthSubscription?.cancel();
     _notificationGateSubscription?.cancel();
+    _notificationSettingsSubscription?.cancel();
     _notificationService?.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     _appGateCubit.close();
     _authBloc.close();
     _settingsCubit.close();

@@ -47,32 +47,48 @@ interface PushContent {
   data: Record<string, string>;
 }
 
+type NotificationLanguage = "tr" | "en";
+type PushContentResolver = (language: NotificationLanguage) => PushContent;
+
+function notificationLanguage(value: unknown): NotificationLanguage {
+  return value === "en" ? "en" : "tr";
+}
+
 /** Sends to every active installation of one user and removes tokens that
  * FCM says can never become valid again. Notification + data payloads make
  * Android/iOS display the push while backgrounded/terminated, while the
  * Flutter foreground listener renders the same payload as a local push. */
-async function sendPushToUser(uid: string, content: PushContent): Promise<void> {
+async function sendPushToUser(uid: string, content: PushContent | PushContentResolver): Promise<void> {
   const devices = await db.collection("users").doc(uid).collection("devices").get();
   const tokenDocs = devices.docs.filter((doc) => typeof doc.data().token === "string");
   if (tokenDocs.length === 0) return;
 
-  for (let offset = 0; offset < tokenDocs.length; offset += 500) {
-    const chunk = tokenDocs.slice(offset, offset + 500);
-    const message: MulticastMessage = {
-      tokens: chunk.map((doc) => doc.data().token as string),
-      notification: { title: content.title, body: content.body },
-      data: content.data,
-      android: {
-        priority: "high",
-        notification: { channelId: "triviameet_notifications" },
-      },
-      apns: { payload: { aps: { sound: "default", badge: 1 } } },
-    };
-    const response = await getMessaging().sendEachForMulticast(message);
-    const invalidRefs = response.responses
-      .map((result, index) => (!result.success && INVALID_TOKEN_CODES.has(result.error?.code ?? "") ? chunk[index].ref : null))
-      .filter((ref): ref is FirebaseFirestore.DocumentReference => ref !== null);
-    await Promise.all(invalidRefs.map((ref) => ref.delete()));
+  const groups = new Map<NotificationLanguage, typeof tokenDocs>();
+  for (const tokenDoc of tokenDocs) {
+    const language = notificationLanguage(tokenDoc.data().languageCode);
+    groups.set(language, [...(groups.get(language) ?? []), tokenDoc]);
+  }
+
+  for (const [language, languageDocs] of groups) {
+    const resolvedContent = typeof content === "function" ? content(language) : content;
+    for (let offset = 0; offset < languageDocs.length; offset += 500) {
+      const chunk = languageDocs.slice(offset, offset + 500);
+      const message: MulticastMessage = {
+        tokens: chunk.map((doc) => doc.data().token as string),
+        notification: { title: resolvedContent.title, body: resolvedContent.body },
+        data: resolvedContent.data,
+        android: {
+          priority: "high",
+          notification: { channelId: "triviameet_notifications" },
+        },
+        apns: { payload: { aps: { sound: "default", badge: 1 } } },
+      };
+      const response = await getMessaging().sendEachForMulticast(message);
+      const invalidRefs = response.responses
+        .map((result, index) => (!result.success && INVALID_TOKEN_CODES.has(result.error?.code ?? "") ? chunk[index].ref : null))
+        .filter((ref): ref is FirebaseFirestore.DocumentReference => ref !== null);
+      await Promise.all(invalidRefs.map((ref) => ref.delete()));
+    }
   }
 }
 
@@ -402,11 +418,13 @@ export const submitQuizAttempt = onCall<SubmitQuizAttemptRequest, Promise<Submit
       await rtdb.ref(`chatParticipants/${result.attemptId}`).set({ solverId, targetId });
       try {
         const solverName = await displayName(solverId);
-        await sendPushToUser(targetId, {
-          title: "Yeni bir eşleşme! 🎉",
-          body: `${solverName} quizini çözdü ve seninle eşleşti.`,
+        await sendPushToUser(targetId, (language) => ({
+          title: language === "tr" ? "Yeni bir eşleşme! 🎉" : "It's a match! 🎉",
+          body: language === "tr"
+            ? `${solverName} quizini çözdü ve seninle eşleşti.`
+            : `${solverName} solved your quiz and matched with you.`,
           data: { type: "match", attemptId: result.attemptId, userId: solverId },
-        });
+        }));
       } catch (error) {
         // A notification outage must never roll back a valid match.
         console.error("match-notification-failed", error);
@@ -580,24 +598,30 @@ export const notifyReportResolution = onDocumentUpdated(
     if (after.status !== "closed" && after.status !== "actioned") return;
     const reporterUserId = after.reporterUserId;
     if (typeof reporterUserId !== "string") return;
-    await sendPushToUser(reporterUserId, {
-      title: "Şikayetin sonuçlandı",
-      body: after.status === "actioned"
-        ? "Şikayetin incelendi ve gerekli işlem uygulandı."
-        : "Şikayetin incelendi ve kapatıldı.",
+    await sendPushToUser(reporterUserId, (language) => ({
+      title: language === "tr" ? "Şikayetin sonuçlandı" : "Your report was reviewed",
+      body: language === "tr"
+        ? after.status === "actioned"
+          ? "Şikayetin incelendi ve gerekli işlem uygulandı."
+          : "Şikayetin incelendi ve kapatıldı."
+        : after.status === "actioned"
+          ? "Your report was reviewed and appropriate action was taken."
+          : "Your report was reviewed and closed.",
       data: {
         type: "report_result",
         reportId: event.params.reportId,
         status: String(after.status),
         resolution: String(after.resolution ?? ""),
       },
-    });
+    }));
   },
 );
 
 /** Admin panel creates one document per general announcement. Clients have
- * no write access to this collection. Optional `targetUserId` supports a
- * one-user announcement; without it the push goes to the all-users topic. */
+ * no write access to this collection. General announcements support either
+ * `translations.tr/en.{title,body}` (recommended) or a single `title/body`
+ * plus `language: tr|en`. Optional `targetUserId` sends directly to that
+ * user's devices, resolving translations per device language. */
 export const sendAnnouncement = onDocumentCreated(
   { document: "announcements/{announcementId}", database: "default" },
   async (event) => {
@@ -605,7 +629,15 @@ export const sendAnnouncement = onDocumentCreated(
     if (!announcement) return;
     const title = typeof announcement.title === "string" ? announcement.title.trim() : "";
     const body = typeof announcement.body === "string" ? announcement.body.trim() : "";
-    if (!title || !body) {
+    const translations = announcement.translations as Record<string, unknown> | undefined;
+    const localizedContent = (language: NotificationLanguage): { title: string; body: string } | null => {
+      const localized = translations?.[language] as Record<string, unknown> | undefined;
+      const localizedTitle = typeof localized?.title === "string" ? localized.title.trim() : "";
+      const localizedBody = typeof localized?.body === "string" ? localized.body.trim() : "";
+      if (localizedTitle && localizedBody) return { title: localizedTitle, body: localizedBody };
+      return title && body ? { title, body } : null;
+    };
+    if (!localizedContent("tr") && !localizedContent("en")) {
       console.error("announcement-invalid", event.params.announcementId);
       return;
     }
@@ -614,16 +646,28 @@ export const sendAnnouncement = onDocumentCreated(
       announcementId: event.params.announcementId,
     };
     if (typeof announcement.targetUserId === "string" && announcement.targetUserId.length > 0) {
-      await sendPushToUser(announcement.targetUserId, { title, body, data });
+      await sendPushToUser(announcement.targetUserId, (language) => {
+        const content = localizedContent(language) ?? localizedContent("tr") ?? localizedContent("en")!;
+        return { ...content, data };
+      });
       return;
     }
-    await getMessaging().send({
-      topic: "all_users",
-      notification: { title, body },
-      data,
-      android: { priority: "high", notification: { channelId: "triviameet_notifications" } },
-      apns: { payload: { aps: { sound: "default", badge: 1 } } },
-    });
+
+    const requestedLanguage = announcement.language === "tr" || announcement.language === "en"
+      ? announcement.language as NotificationLanguage
+      : null;
+    const languages: NotificationLanguage[] = requestedLanguage ? [requestedLanguage] : ["tr", "en"];
+    for (const language of languages) {
+      const content = localizedContent(language);
+      if (!content) continue;
+      await getMessaging().send({
+        topic: `all_users_${language}`,
+        notification: content,
+        data: { ...data, language },
+        android: { priority: "high", notification: { channelId: "triviameet_notifications" } },
+        apns: { payload: { aps: { sound: "default", badge: 1 } } },
+      });
+    }
   },
 );
 

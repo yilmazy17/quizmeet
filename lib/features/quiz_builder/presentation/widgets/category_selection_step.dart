@@ -8,6 +8,7 @@ import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/step_progress_bar.dart';
+import '../../../../shared/domain/quiz_language.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/quiz_draft.dart';
 import '../bloc/quiz_builder_bloc.dart';
@@ -20,8 +21,8 @@ class CategorySelectionStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final brand = context.quizmeetColors;
-    final locale = Localizations.localeOf(context).languageCode;
     final state = context.watch<QuizBuilderBloc>().state;
+    final locale = state.draft.language.code;
 
     if (state.isLoadingCategories) {
       return const AppLoadingIndicator();
@@ -37,6 +38,35 @@ class CategorySelectionStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(
+          l10n.quizLanguageLabel,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.quizLanguageHelper,
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: brand.muted),
+        ),
+        const SizedBox(height: 10),
+        SegmentedButton<QuizLanguage>(
+          segments: [
+            ButtonSegment(
+              value: QuizLanguage.turkish,
+              label: Text(l10n.quizLanguageTurkish),
+            ),
+            ButtonSegment(
+              value: QuizLanguage.english,
+              label: Text(l10n.quizLanguageEnglish),
+            ),
+          ],
+          selected: {state.draft.language},
+          onSelectionChanged: (selection) => context
+              .read<QuizBuilderBloc>()
+              .add(QuizBuilderLanguageChanged(selection.single)),
+        ),
+        const SizedBox(height: 18),
         StepProgressBar(current: selections.length, total: kQuizCategoryCount),
         const SizedBox(height: 18),
         if (canAddMore)

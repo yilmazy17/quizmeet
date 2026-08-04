@@ -151,6 +151,10 @@
   "zodiacPisces": "Pisces",
 
   "quizBuilderStep1Title": "Pick 5 interests",
+  "quizLanguageLabel": "Quiz Language",
+  "quizLanguageHelper": "Sample questions are shown in the language you select",
+  "quizLanguageTurkish": "Turkish",
+  "quizLanguageEnglish": "English",
   "quizBuilderSelectedCount": "{count} / 5 selected",
   "@quizBuilderSelectedCount": {
     "placeholders": {"count": {"type": "int"}}
@@ -317,6 +321,8 @@
     "placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}
   },
   "browseAgeFilterLabel": "Age",
+  "browseQuizLanguagesFilterLabel": "Quiz Languages",
+  "browseQuizLanguagesAll": "Turkish + English",
   "browseAgeValueYears": "{age}",
   "@browseAgeValueYears": {
     "placeholders": {"age": {"type": "int"}}
@@ -336,6 +342,8 @@
     "placeholders": {"name": {"type": "String"}}
   },
   "browseTryNextPersonAction": "Try next person",
+  "browseSolveQuizShortAction": "Solve Quiz",
+  "browseNextAction": "Next",
   "browseDistanceAwayLabel": "{km} km away",
   "@browseDistanceAwayLabel": {
     "placeholders": {"km": {"type": "int"}}

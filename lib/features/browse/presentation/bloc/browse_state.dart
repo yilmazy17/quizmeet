@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/browse_candidate.dart';
+import '../../../../shared/domain/quiz_language.dart';
 
 class BrowseState extends Equatable {
   const BrowseState({
@@ -13,6 +14,7 @@ class BrowseState extends Equatable {
     this.maxDistanceKm = kDefaultMaxDistanceKm,
     this.minAgeYears = kDefaultMinAgeYears,
     this.maxAgeYears = kDefaultMaxAgeYears,
+    this.quizLanguages = const {QuizLanguage.turkish, QuizLanguage.english},
   });
 
   final bool isLoading;
@@ -23,6 +25,7 @@ class BrowseState extends Equatable {
   final int maxDistanceKm;
   final int minAgeYears;
   final int maxAgeYears;
+  final Set<QuizLanguage> quizLanguages;
 
   BrowseState copyWith({
     bool? isLoading,
@@ -34,6 +37,7 @@ class BrowseState extends Equatable {
     int? maxDistanceKm,
     int? minAgeYears,
     int? maxAgeYears,
+    Set<QuizLanguage>? quizLanguages,
   }) {
     return BrowseState(
       isLoading: isLoading ?? this.isLoading,
@@ -45,6 +49,7 @@ class BrowseState extends Equatable {
       maxDistanceKm: maxDistanceKm ?? this.maxDistanceKm,
       minAgeYears: minAgeYears ?? this.minAgeYears,
       maxAgeYears: maxAgeYears ?? this.maxAgeYears,
+      quizLanguages: quizLanguages ?? this.quizLanguages,
     );
   }
 
@@ -58,5 +63,6 @@ class BrowseState extends Equatable {
     maxDistanceKm,
     minAgeYears,
     maxAgeYears,
+    quizLanguages,
   ];
 }

@@ -282,17 +282,29 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
           ),
           if (!widget.alreadyMatched) ...[
             const SizedBox(height: 12),
-            AppPrimaryButton(
-              label: l10n.browseSolveQuizAction(candidate.displayName),
-              onPressed: () => _handleSolveQuizTap(context),
-            ),
-            if (widget.onTryNextPerson != null) ...[
-              const SizedBox(height: 8),
-              AppSecondaryButton(
-                label: l10n.browseTryNextPersonAction,
-                onPressed: widget.onTryNextPerson,
+            if (widget.onTryNextPerson != null)
+              Row(
+                children: [
+                  Expanded(
+                    child: AppSecondaryButton(
+                      label: l10n.browseNextAction,
+                      onPressed: widget.onTryNextPerson,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: AppPrimaryButton(
+                      label: l10n.browseSolveQuizShortAction,
+                      onPressed: () => _handleSolveQuizTap(context),
+                    ),
+                  ),
+                ],
+              )
+            else
+              AppPrimaryButton(
+                label: l10n.browseSolveQuizShortAction,
+                onPressed: () => _handleSolveQuizTap(context),
               ),
-            ],
           ],
         ],
       ),

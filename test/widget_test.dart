@@ -30,6 +30,7 @@ import 'package:triviameet/features/quiz_builder/presentation/bloc/quiz_builder_
 import 'package:triviameet/features/quiz_builder/presentation/pages/quiz_builder_page.dart';
 import 'package:triviameet/services/purchases_service.dart';
 import 'package:triviameet/services/settings_service.dart';
+import 'package:triviameet/shared/domain/quiz_language.dart';
 
 class _FakeUnauthenticatedRepository implements AuthRepository {
   @override
@@ -210,7 +211,7 @@ class _FakeQuizBuilderRepository implements QuizBuilderRepository {
   Future<Result<List<SeedQuestionSuggestion>>> fetchSeedSuggestions({
     required String categoryId,
     String? subcategoryId,
-    required String languageCode,
+    required QuizLanguage language,
   }) async => const Ok([]);
 
   @override

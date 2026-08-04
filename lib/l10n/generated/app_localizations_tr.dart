@@ -305,6 +305,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get quizBuilderStep1Title => '5 ilgi alanı seç';
 
   @override
+  String get quizLanguageLabel => 'Quiz Dili';
+
+  @override
+  String get quizLanguageHelper => 'Örnek sorular seçtiğin dilde gösterilir';
+
+  @override
+  String get quizLanguageTurkish => 'Türkçe';
+
+  @override
+  String get quizLanguageEnglish => 'İngilizce';
+
+  @override
   String quizBuilderSelectedCount(int count) {
     return '$count / 5 seçildi';
   }
@@ -717,6 +729,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get browseAgeFilterLabel => 'Yaş';
 
   @override
+  String get browseQuizLanguagesFilterLabel => 'Quiz Dilleri';
+
+  @override
+  String get browseQuizLanguagesAll => 'Türkçe + İngilizce';
+
+  @override
   String browseAgeValueYears(int age) {
     return '$age';
   }
@@ -744,6 +762,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get browseTryNextPersonAction => 'Sıradaki kişiyi dene';
+
+  @override
+  String get browseSolveQuizShortAction => 'Quiz\'i Çöz';
+
+  @override
+  String get browseNextAction => 'Sonraki';
 
   @override
   String browseDistanceAwayLabel(int km) {
