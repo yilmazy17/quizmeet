@@ -1219,6 +1219,9 @@ PODS:
     - FirebaseAuth (~> 12.17.0)
   - Firebase/CoreOnly (12.17.0):
     - FirebaseCore (~> 12.17.0)
+  - Firebase/Crashlytics (12.17.0):
+    - Firebase/CoreOnly
+    - FirebaseCrashlytics (~> 12.17.0)
   - Firebase/Database (12.17.0):
     - Firebase/CoreOnly
     - FirebaseDatabase (~> 12.17.0)
@@ -1240,6 +1243,10 @@ PODS:
     - Flutter
   - firebase_core (4.13.0):
     - Firebase/CoreOnly (= 12.17.0)
+    - Flutter
+  - firebase_crashlytics (5.2.7):
+    - Firebase/Crashlytics (= 12.17.0)
+    - firebase_core
     - Flutter
   - firebase_database (12.4.6):
     - Firebase/Database (= 12.17.0)
@@ -1272,6 +1279,15 @@ PODS:
     - FirebaseCore (~> 12.17.0)
   - FirebaseCoreInternal (12.17.0):
     - "GoogleUtilities/NSData+zlib (~> 8.1)"
+  - FirebaseCrashlytics (12.17.0):
+    - FirebaseCore (~> 12.17.0)
+    - FirebaseInstallations (~> 12.17.0)
+    - FirebaseRemoteConfigInterop (~> 12.17.0)
+    - FirebaseSessions (~> 12.17.0)
+    - GoogleDataTransport (~> 10.1)
+    - GoogleUtilities/Environment (~> 8.1)
+    - nanopb (~> 3.30910.0)
+    - PromisesObjC (~> 2.4)
   - FirebaseDatabase (12.17.0):
     - FirebaseAppCheckInterop (~> 12.17.0)
     - FirebaseCore (~> 12.17.0)
@@ -1321,6 +1337,16 @@ PODS:
     - GoogleUtilities/UserDefaults (~> 8.1)
     - nanopb (~> 3.30910.0)
   - FirebaseMessagingInterop (12.17.0)
+  - FirebaseRemoteConfigInterop (12.17.0)
+  - FirebaseSessions (12.17.0):
+    - FirebaseCore (~> 12.17.0)
+    - FirebaseCoreExtension (~> 12.17.0)
+    - FirebaseInstallations (~> 12.17.0)
+    - GoogleDataTransport (~> 10.1)
+    - GoogleUtilities/Environment (~> 8.1)
+    - GoogleUtilities/UserDefaults (~> 8.1)
+    - nanopb (~> 3.30910.0)
+    - PromisesSwift (~> 2.1)
   - FirebaseSharedSwift (12.17.0)
   - FirebaseStorage (12.17.0):
     - FirebaseAppCheckInterop (~> 12.17.0)
@@ -1543,6 +1569,7 @@ DEPENDENCIES:
   - cloud_functions (from `.symlinks/plugins/cloud_functions/ios`)
   - firebase_auth (from `.symlinks/plugins/firebase_auth/ios`)
   - firebase_core (from `.symlinks/plugins/firebase_core/ios`)
+  - firebase_crashlytics (from `.symlinks/plugins/firebase_crashlytics/ios`)
   - firebase_database (from `.symlinks/plugins/firebase_database/ios`)
   - firebase_messaging (from `.symlinks/plugins/firebase_messaging/ios`)
   - firebase_storage (from `.symlinks/plugins/firebase_storage/ios`)
@@ -1574,6 +1601,7 @@ SPEC REPOS:
     - FirebaseCore
     - FirebaseCoreExtension
     - FirebaseCoreInternal
+    - FirebaseCrashlytics
     - FirebaseDatabase
     - FirebaseFirestore
     - FirebaseFirestoreInternal
@@ -1581,6 +1609,8 @@ SPEC REPOS:
     - FirebaseInstallations
     - FirebaseMessaging
     - FirebaseMessagingInterop
+    - FirebaseRemoteConfigInterop
+    - FirebaseSessions
     - FirebaseSharedSwift
     - FirebaseStorage
     - Google-Maps-iOS-Utils
@@ -1612,6 +1642,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/firebase_auth/ios"
   firebase_core:
     :path: ".symlinks/plugins/firebase_core/ios"
+  firebase_crashlytics:
+    :path: ".symlinks/plugins/firebase_crashlytics/ios"
   firebase_database:
     :path: ".symlinks/plugins/firebase_database/ios"
   firebase_messaging:
@@ -1657,6 +1689,7 @@ SPEC CHECKSUMS:
   Firebase: e8400c058702940d53f31fc0653e4e7a06332326
   firebase_auth: 032bb7ccfaf2775681c7a97c45e301b7a78c2df1
   firebase_core: c94f9efeed0ded590b7eecaf6110a374eb865d7a
+  firebase_crashlytics: 36d85edffd4bfd025c13025b0009f63754983536
   firebase_database: df8dddb75de457e68304899515d1155178387b39
   firebase_messaging: 00bcc97454f71d0dbe0a8adc6f2abf952320cfb2
   firebase_storage: 8c3a816d47a72260067da5cb54369f18904dcbfe
@@ -1666,6 +1699,7 @@ SPEC CHECKSUMS:
   FirebaseCore: 52d4512296984a44a8c8870c6494870fc7aeee2f
   FirebaseCoreExtension: be2d62bfcf339c7dd94646d43d910aaf37fe17c1
   FirebaseCoreInternal: 3b310521b34a51ce3a6c605e4618b9aef8f6c112
+  FirebaseCrashlytics: 33f4bb8b7140f1864a4db6b819edf36e6d2b1b0d
   FirebaseDatabase: 9b8c0e705a35612c2154c173cf4542e7c85462f5
   FirebaseFirestore: dfebd53ce603c93a8514102c9a0b688d2be2bfc2
   FirebaseFirestoreInternal: 99cccc955349efee1652cbe132cf206915e6923d
@@ -1673,6 +1707,8 @@ SPEC CHECKSUMS:
   FirebaseInstallations: bd8e80f51d4c8bdc6c872011dede0b800c5b49ea
   FirebaseMessaging: 313d69fe6529c8846813d1660b65d7d38bc16954
   FirebaseMessagingInterop: d4e6a61aae51b00e5964bd1361cc1848c7bdad05
+  FirebaseRemoteConfigInterop: 785e617ae4cbc778eea97dde952b88fb934e11ff
+  FirebaseSessions: 83cf567ddcef20303eb85e003dfdbe030343ef8d
   FirebaseSharedSwift: 983820e9aa55d2acd6af77f9a1f252ba0afb3150
   FirebaseStorage: 27f85a11050be78601509cb450a12823dc9f5764
   Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467

@@ -834,6 +834,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get quizSolveQuizUnavailableMessage => 'Bu quiz artık mevcut değil.';
 
   @override
+  String get quizSolveExitConfirmTitle => 'Quizden çıkmak istiyor musun?';
+
+  @override
+  String get quizSolveExitConfirmBody =>
+      'Şimdi çıkarsan bu çözme hakkını kaybedeceksin ve denemen başarısız sayılacak.';
+
+  @override
+  String get quizSolveExitConfirmAction => 'Çık ve hakkımı kullan';
+
+  @override
   String get locationPickerTitle => 'Neredesin?';
 
   @override

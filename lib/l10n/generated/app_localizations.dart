@@ -1586,6 +1586,24 @@ abstract class AppLocalizations {
   /// **'This quiz isn\'t available anymore.'**
   String get quizSolveQuizUnavailableMessage;
 
+  /// No description provided for @quizSolveExitConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this quiz?'**
+  String get quizSolveExitConfirmTitle;
+
+  /// No description provided for @quizSolveExitConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you leave now, you\'ll lose this quiz attempt and it will count as failed.'**
+  String get quizSolveExitConfirmBody;
+
+  /// No description provided for @quizSolveExitConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave and use attempt'**
+  String get quizSolveExitConfirmAction;
+
   /// No description provided for @locationPickerTitle.
   ///
   /// In en, this message translates to:

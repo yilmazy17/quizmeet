@@ -293,10 +293,19 @@ class ChatRepositoryImpl implements ChatRepository {
             }
           },
           onError: (Object e, StackTrace st) {
-            if (!controller.isClosed)
+            final signedOutPermissionError =
+                _authService.currentUser == null &&
+                e is FirebaseException &&
+                e.code == 'permission-denied';
+            if (signedOutPermissionError) {
+              if (!controller.isClosed) controller.close();
+              return;
+            }
+            if (!controller.isClosed) {
               controller.add(
                 Err(FriendlyError.from(e, st, context: 'watch-thread-detail')),
               );
+            }
           },
         );
 

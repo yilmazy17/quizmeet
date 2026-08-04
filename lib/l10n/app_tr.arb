@@ -259,6 +259,9 @@
   "quizSolveCooldownMessage": "Bu kişinin quizini daha sonra tekrar deneyebilirsin.",
   "quizSolveAlreadyMatchedMessage": "Bu kişiyle zaten eşleştin — Sohbet'e bak.",
   "quizSolveQuizUnavailableMessage": "Bu quiz artık mevcut değil.",
+  "quizSolveExitConfirmTitle": "Quizden çıkmak istiyor musun?",
+  "quizSolveExitConfirmBody": "Şimdi çıkarsan bu çözme hakkını kaybedeceksin ve denemen başarısız sayılacak.",
+  "quizSolveExitConfirmAction": "Çık ve hakkımı kullan",
 
   "locationPickerTitle": "Neredesin?",
   "locationSearchHint": "Bir yer ara...",

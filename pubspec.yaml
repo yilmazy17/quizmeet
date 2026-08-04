@@ -17,6 +17,7 @@ dependencies:
 
   # Firebase
   firebase_core: ^4.12.1
+  firebase_crashlytics: ^5.2.7
 
   # State management
   flutter_bloc: ^9.1.1

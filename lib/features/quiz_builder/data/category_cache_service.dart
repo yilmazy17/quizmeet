@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../../core/error/error_reporter.dart';
 import '../../../services/firestore_paths.dart';
 import '../domain/entities/category.dart';
 
@@ -34,6 +36,21 @@ class CategoryCacheService {
   final _seedQuestionsSubs =
       <String, StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>{};
 
+  /// Firestore can deliver one final `permission-denied` event to a live
+  /// listener right after sign-out (auth clears before this singleton's
+  /// listeners are torn down). That case is expected and silent; anything
+  /// else still gets reported. Same convention as `remote_config_service`
+  /// and `premium_repository_impl.watchStatus`.
+  void _handleWatchError(Object error, StackTrace stackTrace, String context) {
+    final signedOutPermissionError =
+        FirebaseAuth.instance.currentUser == null &&
+        error is FirebaseException &&
+        error.code == 'permission-denied';
+    if (!signedOutPermissionError) {
+      ErrorReporter.capture(error, stackTrace, context: context);
+    }
+  }
+
   Future<List<Category>> categories() {
     final cached = _categories;
     if (cached != null) return Future.value(cached);
@@ -53,12 +70,16 @@ class CategoryCacheService {
     _categoriesSub ??= _firestore
         .collection(FirestorePaths.categories)
         .snapshots()
-        .listen((s) {
-          _categories = s.docs.map(_categoryFromDoc).toList();
-          // debugPrint(
-          //   '[CategoryCache] categories updated: ${_categories!.length} doc(s) -> ${_categories!.map((c) => c.id).toList()}',
-          // );
-        });
+        .listen(
+          (s) {
+            _categories = s.docs.map(_categoryFromDoc).toList();
+            // debugPrint(
+            //   '[CategoryCache] categories updated: ${_categories!.length} doc(s) -> ${_categories!.map((c) => c.id).toList()}',
+            // );
+          },
+          onError: (Object e, StackTrace st) =>
+              _handleWatchError(e, st, 'watch-categories'),
+        );
 
     return categories;
   }
@@ -87,13 +108,17 @@ class CategoryCacheService {
 
     _subcategoriesSubs.putIfAbsent(
       categoryId,
-      () => collection.snapshots().listen((s) {
-        final subs = s.docs.map(_subcategoryFromDoc).toList();
-        _subcategories[categoryId] = subs;
-        // debugPrint(
-        //   '[CategoryCache] subcategories/$categoryId updated: ${subs.length} doc(s) -> ${subs.map((s) => s.id).toList()}',
-        // );
-      }),
+      () => collection.snapshots().listen(
+        (s) {
+          final subs = s.docs.map(_subcategoryFromDoc).toList();
+          _subcategories[categoryId] = subs;
+          // debugPrint(
+          //   '[CategoryCache] subcategories/$categoryId updated: ${subs.length} doc(s) -> ${subs.map((s) => s.id).toList()}',
+          // );
+        },
+        onError: (Object e, StackTrace st) =>
+            _handleWatchError(e, st, 'watch-subcategories'),
+      ),
     );
 
     return subcategories;
@@ -133,11 +158,15 @@ class CategoryCacheService {
 
     _seedQuestionsSubs.putIfAbsent(
       key,
-      () => collection.snapshots().listen((s) {
-        final updated = s.docs.map((d) => d.data()).toList();
-        _seedQuestionDocs[key] = updated;
-        // debugPrint('[CategoryCache] seedQuestions/$key updated: ${updated.length} doc(s)');
-      }),
+      () => collection.snapshots().listen(
+        (s) {
+          final updated = s.docs.map((d) => d.data()).toList();
+          _seedQuestionDocs[key] = updated;
+          // debugPrint('[CategoryCache] seedQuestions/$key updated: ${updated.length} doc(s)');
+        },
+        onError: (Object e, StackTrace st) =>
+            _handleWatchError(e, st, 'watch-seed-questions'),
+      ),
     );
 
     return docs;

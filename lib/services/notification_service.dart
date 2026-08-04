@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
@@ -139,7 +140,17 @@ class NotificationService {
         await _deviceDocument(previousUid).delete();
         await _unsubscribeFromAnnouncementTopics();
       } catch (error, stack) {
-        ErrorReporter.capture(error, stack, context: 'delete-fcm-token');
+        // This cleanup reacts to the auth state stream, so on sign-out it
+        // always runs after Firebase Auth has already cleared — Firestore
+        // rejects the delete with permission-denied every time. Expected
+        // and silent, same convention as the repositories' watch* streams.
+        final signedOutPermissionError =
+            FirebaseAuth.instance.currentUser == null &&
+            error is FirebaseException &&
+            error.code == 'permission-denied';
+        if (!signedOutPermissionError) {
+          ErrorReporter.capture(error, stack, context: 'delete-fcm-token');
+        }
       }
     }
     if (uid == null) return;

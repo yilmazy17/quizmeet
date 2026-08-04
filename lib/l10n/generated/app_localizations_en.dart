@@ -837,6 +837,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'This quiz isn\'t available anymore.';
 
   @override
+  String get quizSolveExitConfirmTitle => 'Leave this quiz?';
+
+  @override
+  String get quizSolveExitConfirmBody =>
+      'If you leave now, you\'ll lose this quiz attempt and it will count as failed.';
+
+  @override
+  String get quizSolveExitConfirmAction => 'Leave and use attempt';
+
+  @override
   String get locationPickerTitle => 'Where are you?';
 
   @override

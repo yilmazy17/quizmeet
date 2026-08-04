@@ -379,6 +379,9 @@
   "quizSolveCooldownMessage": "You can try this person's quiz again later.",
   "quizSolveAlreadyMatchedMessage": "You're already matched with this person — check Chat.",
   "quizSolveQuizUnavailableMessage": "This quiz isn't available anymore.",
+  "quizSolveExitConfirmTitle": "Leave this quiz?",
+  "quizSolveExitConfirmBody": "If you leave now, you'll lose this quiz attempt and it will count as failed.",
+  "quizSolveExitConfirmAction": "Leave and use attempt",
 
   "locationPickerTitle": "Where are you?",
   "locationSearchHint": "Search for a place...",

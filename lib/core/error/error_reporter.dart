@@ -1,11 +1,11 @@
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
 /// Single funnel for every error the app captures — every repository catch
 /// block (via [FriendlyError]) and the global handlers wired up in
-/// `main.dart` all report through here. Debug-prints for now; once
-/// `firebase_crashlytics` is added, swap the body for
-/// `FirebaseCrashlytics.instance.recordError(...)` — no call site anywhere
-/// else in the app needs to change.
+/// `main.dart` all report through here. Debug-prints locally and forwards
+/// to Crashlytics — no other call site in the app needs to know about
+/// either sink.
 class ErrorReporter {
   const ErrorReporter._();
 
@@ -14,7 +14,11 @@ class ErrorReporter {
       debugPrint('[ErrorReporter]${context != null ? ' ($context)' : ''}: $error');
       debugPrintStack(stackTrace: stackTrace);
     }
-    // TODO(crashlytics): once firebase_crashlytics is added —
-    // FirebaseCrashlytics.instance.recordError(error, stackTrace, reason: context, fatal: fatal);
+    FirebaseCrashlytics.instance.recordError(
+      error,
+      stackTrace,
+      reason: context,
+      fatal: fatal,
+    );
   }
 }
