@@ -1,6 +1,6 @@
-import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:phone_form_field/phone_form_field.dart';
 
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -18,19 +18,32 @@ class PhoneEntryStep extends StatefulWidget {
 }
 
 class _PhoneEntryStepState extends State<PhoneEntryStep> {
-  late final TextEditingController _phoneController;
+  late final PhoneController _phoneController;
 
-  /// Defaults to Turkey per spec. Must be a State field, not a local inside
-  /// `build()` — a local would reset to '+90' on every rebuild, silently
-  /// discarding whatever the user picked.
-  String _selectedCountryCode = '+90';
+  /// Gates the send button independently of the bloc's own (much looser)
+  /// `canSendCode` length check — real per-country validation is what
+  /// actually cuts down on wrong numbers reaching the SMS provider.
+  bool _isValid = false;
 
   @override
   void initState() {
     super.initState();
-    _phoneController = TextEditingController(
-      text: context.read<AuthFlowBloc>().state.phoneNumber,
+    _phoneController = PhoneController(
+      initialValue: _parseInitial(context.read<AuthFlowBloc>().state.phoneNumber),
     );
+    _isValid = _phoneController.value.isValid();
+  }
+
+  /// Defaults to Turkey per spec. Falls back to a blank TR number if the
+  /// bloc's stored value isn't parseable (e.g. left mid-edit before a
+  /// "back" navigation).
+  PhoneNumber _parseInitial(String raw) {
+    if (raw.isEmpty) return const PhoneNumber(isoCode: IsoCode.TR, nsn: '');
+    try {
+      return PhoneNumber.parse(raw);
+    } catch (_) {
+      return const PhoneNumber(isoCode: IsoCode.TR, nsn: '');
+    }
   }
 
   @override
@@ -39,9 +52,10 @@ class _PhoneEntryStepState extends State<PhoneEntryStep> {
     super.dispose();
   }
 
-  void _notifyPhoneNumberChanged() {
+  void _handleChanged(PhoneNumber phoneNumber) {
+    setState(() => _isValid = phoneNumber.isValid());
     context.read<AuthFlowBloc>().add(
-          AuthFlowPhoneNumberChanged('$_selectedCountryCode${_phoneController.text}'),
+          AuthFlowPhoneNumberChanged(phoneNumber.international),
         );
   }
 
@@ -50,6 +64,7 @@ class _PhoneEntryStepState extends State<PhoneEntryStep> {
     final l10n = AppLocalizations.of(context);
     final brand = context.quizmeetColors;
     final state = context.watch<AuthFlowBloc>().state;
+    final canSend = state.canSendCode && _isValid;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -62,29 +77,19 @@ class _PhoneEntryStepState extends State<PhoneEntryStep> {
           ).textTheme.labelSmall?.copyWith(color: brand.muted),
         ),
         const SizedBox(height: 6),
-        TextField(
+        PhoneFormField(
           controller: _phoneController,
+          countryButtonStyle: const CountryButtonStyle(showIsoCode: false),
+          validator: PhoneValidator.compose([
+            PhoneValidator.required(context),
+            PhoneValidator.valid(context),
+          ]),
+          decoration: const InputDecoration(hintText: '555 123 4567'),
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.done,
-          decoration: InputDecoration(
-            hintText: '555 123 4567',
-            prefixIcon: CountryCodePicker(
-              onChanged: (country) {
-                setState(() => _selectedCountryCode = country.dialCode ?? '+90');
-                _notifyPhoneNumberChanged();
-              },
-              initialSelection: 'TR',
-              favorite: const ['+90', 'TR'],
-              showCountryOnly: false,
-              showOnlyCountryWhenClosed: false,
-              alignLeft: false,
-              padding: EdgeInsets.zero,
-              textStyle: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ),
-          onChanged: (_) => _notifyPhoneNumberChanged(),
+          onChanged: _handleChanged,
           onSubmitted: (_) {
-            if (state.canSendCode) {
+            if (canSend) {
               context.read<AuthFlowBloc>().add(
                 const AuthFlowSendCodeRequested(),
               );
@@ -95,7 +100,7 @@ class _PhoneEntryStepState extends State<PhoneEntryStep> {
         AppPrimaryButton(
           label: l10n.sendCodeAction,
           isLoading: state.isSubmitting,
-          onPressed: state.canSendCode
+          onPressed: canSend
               ? () => context.read<AuthFlowBloc>().add(
                   const AuthFlowSendCodeRequested(),
                 )

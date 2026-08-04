@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phone_form_field/phone_form_field.dart';
 import 'app_gate_cubit.dart';
 import 'core/di/injector.dart';
 import 'core/theme/app_theme.dart';
@@ -111,7 +112,10 @@ class _QuizmeetAppState extends State<QuizmeetApp> with WidgetsBindingObserver {
           darkTheme: AppTheme.dark,
           themeMode: settings.themeMode,
           locale: settings.locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...PhoneFieldLocalization.delegates,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: _router,
         ),
