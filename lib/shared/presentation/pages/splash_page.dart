@@ -41,9 +41,9 @@ class _SplashPageState extends State<SplashPage> {
     if (!mounted) return;
     result.when(
       ok: (profile) {
-        for (final url in profile.photos) {
-          if (url != null && url.isNotEmpty) {
-            precacheImage(NetworkImage(url), context, onError: (_, _) {});
+        for (final photo in profile.photos) {
+          if (photo != null) {
+            precacheImage(NetworkImage(photo.url), context, onError: (_, _) {});
           }
         }
       },
@@ -57,7 +57,8 @@ class _SplashPageState extends State<SplashPage> {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return BlocListener<AuthBloc, AuthState>(
-      listenWhen: (previous, current) => current.status == AuthStatus.authenticated && current.user != null,
+      listenWhen: (previous, current) =>
+          current.status == AuthStatus.authenticated && current.user != null,
       listener: (context, state) => _precacheOwnPhotos(state.user!.uid),
       child: Scaffold(
         body: SafeArea(
@@ -71,7 +72,9 @@ class _SplashPageState extends State<SplashPage> {
                 Text(
                   l10n.appTagline,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: muted),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: muted),
                 ),
                 const SizedBox(height: 40),
                 const AppLoadingIndicator(),

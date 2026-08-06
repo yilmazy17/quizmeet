@@ -43,7 +43,8 @@ class _OnboardingView extends StatelessWidget {
       body: SafeArea(
         child: BlocConsumer<OnboardingBloc, OnboardingState>(
           listenWhen: (previous, current) =>
-              current.actionFailure != null || (current.isComplete && !previous.isComplete),
+              current.actionFailure != null ||
+              (current.isComplete && !previous.isComplete),
           listener: (context, state) {
             if (state.isComplete) {
               context.read<AppGateCubit>().refresh();
@@ -71,16 +72,25 @@ class _OnboardingView extends StatelessWidget {
                                 ? IconButton(
                                     padding: EdgeInsets.zero,
                                     onPressed: () =>
-                                        context.read<OnboardingBloc>().add(const OnboardingStepBackRequested()),
-                                    icon: const Icon(Icons.arrow_back_ios_new, size: 16),
+                                        context.read<OnboardingBloc>().add(
+                                          const OnboardingStepBackRequested(),
+                                        ),
+                                    icon: const Icon(
+                                      Icons.arrow_back_ios_new,
+                                      size: 16,
+                                    ),
                                   )
                                 : null,
                           ),
                           Expanded(
                             child: Text(
-                              l10n.onboardingStepIndicator(state.currentStep + 1, kOnboardingStepCount),
+                              l10n.onboardingStepIndicator(
+                                state.currentStep + 1,
+                                kOnboardingStepCount,
+                              ),
                               textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: brand.muted),
+                              style: Theme.of(context).textTheme.labelMedium
+                                  ?.copyWith(color: brand.muted),
                             ),
                           ),
                           SizedBox(
@@ -88,10 +98,16 @@ class _OnboardingView extends StatelessWidget {
                             child: state.isLastStep
                                 ? TextButton(
                                     onPressed: () =>
-                                        context.read<OnboardingBloc>().add(const OnboardingStepNextRequested()),
+                                        context.read<OnboardingBloc>().add(
+                                          const OnboardingStepNextRequested(),
+                                        ),
                                     child: Text(
                                       l10n.skipAction,
-                                      style: TextStyle(color: Theme.of(context).colorScheme.primary),
+                                      style: TextStyle(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                      ),
                                     ),
                                   )
                                 : null,
@@ -99,9 +115,15 @@ class _OnboardingView extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Text(_titleFor(state.currentStep, l10n), style: Theme.of(context).textTheme.headlineSmall),
+                      Text(
+                        _titleFor(state.currentStep, l10n),
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
                       const SizedBox(height: 12),
-                      StepProgressBar(current: state.currentStep, total: kOnboardingStepCount),
+                      StepProgressBar(
+                        current: state.currentStep,
+                        total: kOnboardingStepCount,
+                      ),
                     ],
                   ),
                 ),
@@ -119,10 +141,14 @@ class _OnboardingView extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
                   child: AppPrimaryButton(
-                    label: state.isLastStep ? l10n.saveAndContinueAction : l10n.continueAction,
+                    label: state.isLastStep
+                        ? l10n.saveAndContinueAction
+                        : l10n.continueAction,
                     isLoading: state.isSubmitting,
                     onPressed: state.canProceedFromCurrentStep
-                        ? () => context.read<OnboardingBloc>().add(const OnboardingStepNextRequested())
+                        ? () => context.read<OnboardingBloc>().add(
+                            const OnboardingStepNextRequested(),
+                          )
                         : null,
                   ),
                 ),
@@ -135,9 +161,9 @@ class _OnboardingView extends StatelessWidget {
   }
 
   String _titleFor(int step, AppLocalizations l10n) => switch (step) {
-        0 => l10n.onboardingStep1Title,
-        1 => l10n.onboardingStep2Title,
-        2 => l10n.onboardingStep3Title,
-        _ => l10n.onboardingStep4Title,
-      };
+    0 => l10n.onboardingStep1Title,
+    1 => l10n.onboardingStep2Title,
+    2 => l10n.onboardingStep3Title,
+    _ => l10n.onboardingStep4Title,
+  };
 }

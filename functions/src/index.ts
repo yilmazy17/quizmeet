@@ -35,6 +35,7 @@ const DAILY_SOLVE_WINDOW_MS = 24 * 60 * 60 * 1000; // rolling 24h, not calendar-
 // Granted once when users/{uid} is first created. Change this value and
 // redeploy `initializeNewUserCredits` to adjust the welcome retry balance.
 const DEFAULT_NEW_USER_RETRY_CREDITS = 1;
+const MAX_USER_PHOTOS = 5;
 
 const INVALID_TOKEN_CODES = new Set([
   "messaging/invalid-registration-token",
@@ -116,6 +117,146 @@ export const initializeNewUserCredits = onDocumentCreated(
         extraRetryCredits: DEFAULT_NEW_USER_RETRY_CREDITS,
       });
     });
+  },
+);
+
+interface UserPhotoRecord {
+  id: string;
+  url: string;
+  isVerified: boolean;
+  status: "pending" | "approved" | "rejected";
+  order: number;
+  [key: string]: unknown;
+}
+
+/**
+ * The only mobile-client path for changing photos after onboarding. Existing
+ * moderation fields are preserved by photo id; a new/replaced photo always
+ * starts pending and unverified. Firestore rules deny direct client updates
+ * to `users/{uid}.photos`, so a modified app cannot self-approve a photo.
+ */
+export const updateUserPhotos = onCall(async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "sign-in-required");
+
+  const rawPhotos = request.data?.photos;
+  if (!Array.isArray(rawPhotos) || rawPhotos.length < 1 || rawPhotos.length > MAX_USER_PHOTOS) {
+    throw new HttpsError("invalid-argument", "photo-count-must-be-between-1-and-5");
+  }
+
+  const userRef = db.collection("users").doc(uid);
+  const snapshot = await userRef.get();
+  if (!snapshot.exists) throw new HttpsError("not-found", "profile-not-found");
+
+  const existingRaw = snapshot.data()?.photos;
+  const existing = new Map<string, UserPhotoRecord>();
+  if (Array.isArray(existingRaw)) {
+    existingRaw.forEach((value, index) => {
+      if (typeof value === "string" && value.trim().length > 0) {
+        existing.set(`legacy_${index}`, {
+          id: `legacy_${index}`,
+          url: value.trim(),
+          isVerified: false,
+          status: "pending",
+          order: index,
+        });
+      } else if (value && typeof value === "object") {
+        const record = value as Partial<UserPhotoRecord>;
+        if (typeof record.id === "string" && typeof record.url === "string") {
+          existing.set(record.id, {
+            ...record,
+            id: record.id,
+            url: record.url,
+            isVerified: record.isVerified === true,
+            status: record.status === "approved" || record.status === "rejected" ? record.status : "pending",
+            order: Number.isInteger(record.order) ? record.order! : index,
+          });
+        }
+      }
+    });
+  }
+
+  const ids = new Set<string>();
+  const orders = new Set<number>();
+  const nextPhotos: UserPhotoRecord[] = rawPhotos.map((value: unknown) => {
+    if (!value || typeof value !== "object") {
+      throw new HttpsError("invalid-argument", "invalid-photo");
+    }
+    const input = value as { id?: unknown; url?: unknown; order?: unknown };
+    if (
+      typeof input.id !== "string" ||
+      !/^[A-Za-z0-9_-]{1,128}$/.test(input.id) ||
+      typeof input.url !== "string" ||
+      input.url.length === 0 ||
+      !Number.isInteger(input.order) ||
+      (input.order as number) < 0 ||
+      (input.order as number) >= MAX_USER_PHOTOS ||
+      ids.has(input.id) ||
+      orders.has(input.order as number)
+    ) {
+      throw new HttpsError("invalid-argument", "invalid-photo");
+    }
+    ids.add(input.id);
+    orders.add(input.order as number);
+
+    const previous = existing.get(input.id);
+    if (previous?.url === input.url) {
+      return { ...previous, order: input.order as number };
+    }
+
+    let decodedPath = "";
+    try {
+      const parsed = new URL(input.url);
+      if (parsed.protocol !== "https:") throw new Error("invalid protocol");
+      decodedPath = decodeURIComponent(parsed.pathname);
+    } catch (_) {
+      throw new HttpsError("invalid-argument", "invalid-photo-url");
+    }
+    const expectedPath = `/users/${uid}/photos/${input.id}.jpg`;
+    if (!decodedPath.includes(expectedPath)) {
+      throw new HttpsError("permission-denied", "photo-must-belong-to-user");
+    }
+
+    return {
+      id: input.id,
+      url: input.url,
+      isVerified: false,
+      status: "pending",
+      order: input.order as number,
+    };
+  });
+
+  nextPhotos.sort((a, b) => a.order - b.order);
+  await userRef.update({ photos: nextPhotos });
+  return { photos: nextPhotos };
+});
+
+/** Removes Storage objects after either the mobile callable or an admin
+ * removes/replaces a photo record. Moderation can therefore delete the map
+ * in Firestore without leaving the uploaded file behind. */
+export const cleanupRemovedUserPhotos = onDocumentUpdated(
+  { document: "users/{uid}", database: "default" },
+  async (event) => {
+    const before = event.data?.before.data()?.photos;
+    const after = event.data?.after.data()?.photos;
+    if (!Array.isArray(before)) return;
+
+    const afterIds = new Set(
+      Array.isArray(after)
+        ? after
+          .map((value) => value && typeof value === "object" ? (value as { id?: unknown }).id : null)
+          .filter((id): id is string => typeof id === "string")
+        : [],
+    );
+    const removedIds = before
+      .map((value) => value && typeof value === "object" ? (value as { id?: unknown }).id : null)
+      .filter((id): id is string => typeof id === "string" && !id.startsWith("legacy_") && !afterIds.has(id));
+
+    await Promise.all(
+      removedIds.map((id) =>
+        getStorage().bucket().file(`users/${event.params.uid}/photos/${id}.jpg`).delete({ ignoreNotFound: true }),
+      ),
+    );
   },
 );
 

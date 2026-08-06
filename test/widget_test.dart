@@ -31,6 +31,7 @@ import 'package:triviameet/features/quiz_builder/presentation/pages/quiz_builder
 import 'package:triviameet/services/purchases_service.dart';
 import 'package:triviameet/services/settings_service.dart';
 import 'package:triviameet/shared/domain/quiz_language.dart';
+import 'package:triviameet/shared/domain/user_photo.dart';
 
 class _FakeUnauthenticatedRepository implements AuthRepository {
   @override
@@ -159,7 +160,7 @@ class _FakeOnboardingRepository implements OnboardingRepository {
       const Ok(null);
 
   @override
-  Future<Result<String>> uploadPhoto({
+  Future<Result<UserPhoto>> uploadPhoto({
     required File file,
     required int slotIndex,
   }) async => throw UnimplementedError();
@@ -225,6 +226,9 @@ class _FakeQuizBuilderRepository implements QuizBuilderRepository {
 
 class _FakeProfileRepository implements ProfileRepository {
   @override
+  Stream<Result<Profile>> watchProfile() => Stream.fromFuture(fetchProfile());
+
+  @override
   Future<Result<Profile>> fetchProfile() async => const Ok(
     Profile(
       name: '',
@@ -249,14 +253,15 @@ class _FakeProfileRepository implements ProfileRepository {
       throw UnimplementedError();
 
   @override
-  Future<Result<String>> uploadPhoto({
+  Future<Result<UserPhoto>> uploadPhoto({
     required File file,
     required int slotIndex,
   }) async => throw UnimplementedError();
 
   @override
-  Future<Result<void>> updatePhotos(List<String?> photos) async =>
-      throw UnimplementedError();
+  Future<Result<List<UserPhoto?>>> updatePhotos(
+    List<UserPhoto?> photos,
+  ) async => throw UnimplementedError();
 
   @override
   Future<Result<void>> signOut() async => throw UnimplementedError();

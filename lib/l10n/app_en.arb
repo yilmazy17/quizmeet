@@ -110,8 +110,8 @@
   "interestedInGenderLabel": "Who do you want to see",
   "meetableByGenderLabel": "Who can see you",
 
-  "onboardingStep3Title": "Add 5 photos",
-  "onboardingStep3Subtitle": "Your first photo will be your main photo",
+  "onboardingStep3Title": "Add your photos",
+  "onboardingStep3Subtitle": "Add 1 to 5 photos. Your first photo will be your main photo.",
   "mainPhotoLabel": "Main photo",
 
   "onboardingStep4Title": "Tell us about yourself",
@@ -245,6 +245,8 @@
     "placeholders": {"threshold": {"type": "int"}, "count": {"type": "int"}}
   },
   "profileTabLabel": "Profile",
+  "profileEditAction": "Edit profile",
+  "profileEditPageTitle": "Edit profile",
   "profileAboutSectionTitle": "About",
   "profileLocationLabel": "Location",
   "profileNoLocationSet": "Not set",
@@ -269,6 +271,19 @@
   "profileDeleteAccountAction": "Delete account",
   "profileDeleteAccountConfirmTitle": "Delete your account?",
   "profileDeleteAccountConfirmBody": "This permanently deletes your profile, quizzes, matches, messages, and photos. This can't be undone.",
+  "profilePhotosPendingMessage": "Your photos are being reviewed. Once at least one is approved, other people can discover your profile.",
+  "profilePhotosVisibleMessage": "{verifiedCount} approved photo(s) are visible to other people.",
+  "@profilePhotosVisibleMessage": {
+    "placeholders": {"verifiedCount": {"type": "int"}}
+  },
+  "profilePhotosVisibleWithPendingMessage": "{verifiedCount} approved photo(s) are visible. {pendingCount} photo(s) are still being reviewed.",
+  "@profilePhotosVisibleWithPendingMessage": {
+    "placeholders": {
+      "verifiedCount": {"type": "int"},
+      "pendingCount": {"type": "int"}
+    }
+  },
+  "photoStatusPending": "Under review",
   "profileSendFeedbackAction": "Send feedback",
   "feedbackModalTitle": "Send feedback",
   "feedbackCategoryLabel": "Category",
@@ -394,10 +409,23 @@
   "notNowAction": "Not now",
   "paywallUnavailableMessage": "Plans aren't available right now — try again later.",
   "restorePurchasesAction": "Restore purchases",
+  "subscriptionRenewalNote": "Auto-renewable • Cancel anytime",
   "planMonthlyTitle": "1 Month",
+  "planMonthlyPriceLabel": "{price} / month",
+  "@planMonthlyPriceLabel": {
+    "placeholders": {"price": {"type": "String"}}
+  },
   "planSemiAnnualTitle": "6 Months",
+  "planSemiAnnualPriceLabel": "{price} / 6 months",
+  "@planSemiAnnualPriceLabel": {
+    "placeholders": {"price": {"type": "String"}}
+  },
   "planSemiAnnualBadge": "SAVE 33%",
   "planAnnualTitle": "12 Months",
+  "planAnnualPriceLabel": "{price} / year",
+  "@planAnnualPriceLabel": {
+    "placeholders": {"price": {"type": "String"}}
+  },
   "planAnnualBadge": "SAVE 50%",
   "subscribeAction": "Subscribe",
 

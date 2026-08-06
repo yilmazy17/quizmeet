@@ -7,7 +7,10 @@ import 'presentation/bloc/profile_bloc.dart';
 
 Future<void> setupProfileInjector() async {
   sl.registerLazySingleton<ProfileRepository>(
-    () => ProfileRepositoryImpl(authService: sl<AuthService>(), storageService: sl<StorageService>()),
+    () => ProfileRepositoryImpl(
+      authService: sl<AuthService>(),
+      storageService: sl<StorageService>(),
+    ),
   );
   sl.registerFactory<ProfileBloc>(() => ProfileBloc(sl<ProfileRepository>()));
 }

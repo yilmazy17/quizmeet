@@ -19,8 +19,8 @@ class PhotosStep extends StatelessWidget {
   /// one tap at a time.
   Future<void> _pick(BuildContext context, int slotIndex) async {
     final bloc = context.read<OnboardingBloc>();
-    final photoUrls = bloc.state.draft.photoUrls;
-    final isFilled = (photoUrls[slotIndex] ?? '').isNotEmpty;
+    final photos = bloc.state.draft.photos;
+    final isFilled = photos[slotIndex] != null;
 
     if (isFilled) {
       final picked = await ImagePicker().pickImage(
@@ -35,8 +35,8 @@ class PhotosStep extends StatelessWidget {
     }
 
     final emptySlots = [
-      for (var i = 0; i < photoUrls.length; i++)
-        if ((photoUrls[i] ?? '').isEmpty) i,
+      for (var i = 0; i < photos.length; i++)
+        if (photos[i] == null) i,
     ];
     if (emptySlots.isEmpty) return;
 
@@ -168,12 +168,12 @@ class _ReorderablePhotoSlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final brand = context.quizmeetColors;
     final state = context.watch<OnboardingBloc>().state;
-    final url = state.draft.photoUrls[index];
-    final filled = url != null && url.isNotEmpty;
+    final photo = state.draft.photos[index];
+    final filled = photo != null;
 
     final slot = _PhotoSlot(
       index: index,
-      url: url,
+      url: photo?.url,
       isUploading: state.uploadingSlots.contains(index),
       isMain: isMain,
       onTap: () => onTap(context, index),

@@ -10,6 +10,7 @@ import '../../../../services/auth_service.dart';
 import '../../../../services/cloud_functions_service.dart';
 import '../../../../services/firestore_paths.dart';
 import '../../../../services/storage_service.dart';
+import '../../../../shared/domain/user_photo.dart';
 import '../../../onboarding/domain/entities/extended_info_options.dart';
 import '../../../onboarding/domain/entities/gender.dart';
 import '../../../onboarding/domain/entities/onboarding_draft.dart';
@@ -38,43 +39,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
   Future<Result<Profile>> fetchProfile() async {
     try {
       final snapshot = await FirestorePaths.userDoc(_firestore, _uid).get();
-      final data = snapshot.data() ?? const {};
-      final extendedInfoData =
-          data['extendedInfo'] as Map<String, dynamic>? ?? const {};
-      final photos = List<String?>.from(
-        (data['photos'] as List<dynamic>?) ?? const [],
-      );
-      // Defensively pad/truncate to the fixed 5-slot shape onboarding
-      // writes — the UI indexes slots 0-4 directly.
-      while (photos.length < kOnboardingPhotoCount) {
-        photos.add(null);
-      }
-
-      return Ok(
-        Profile(
-          name: data['name'] as String? ?? '',
-          birthday: (data['birthday'] as Timestamp?)?.toDate(),
-          gender: _genderFromName(data['gender'] as String?),
-          photos: photos.take(kOnboardingPhotoCount).toList(),
-          extendedInfo: ExtendedInfoDraft(
-            job: extendedInfoData['job'] as String? ?? '',
-            school: extendedInfoData['school'] as String? ?? '',
-            height: (extendedInfoData['height'] as num?)?.toInt(),
-            relationshipGoal: _relationshipGoalFromName(
-              extendedInfoData['relationshipGoal'] as String?,
-            ),
-            smoking: _smokingFromName(extendedInfoData['smoking'] as String?),
-            drinking: _drinkingFromName(
-              extendedInfoData['drinking'] as String?,
-            ),
-            religion: extendedInfoData['religion'] as String? ?? '',
-            zodiacSign: _zodiacSignFromName(
-              extendedInfoData['zodiacSign'] as String?,
-            ),
-          ),
-          locationDisplayName: data['locationDisplayName'] as String?,
-        ),
-      );
+      return Ok(_profileFromData(snapshot.data() ?? const {}));
     } on FirebaseException catch (e, st) {
       return Err(
         FriendlyError.from(
@@ -86,6 +51,29 @@ class ProfileRepositoryImpl implements ProfileRepository {
       );
     } catch (e, st) {
       return Err(FriendlyError.from(e, st, context: 'fetch-profile-failed'));
+    }
+  }
+
+  @override
+  Stream<Result<Profile>> watchProfile() async* {
+    try {
+      await for (final snapshot in FirestorePaths.userDoc(
+        _firestore,
+        _uid,
+      ).snapshots()) {
+        yield Ok(_profileFromData(snapshot.data() ?? const {}));
+      }
+    } on FirebaseException catch (e, st) {
+      yield Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'watch-profile',
+          fallback: UnknownFailure(e.message ?? e.code),
+        ),
+      );
+    } catch (e, st) {
+      yield Err(FriendlyError.from(e, st, context: 'watch-profile-failed'));
     }
   }
 
@@ -113,17 +101,19 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }, context: 'update-extended-info');
 
   @override
-  Future<Result<String>> uploadPhoto({
+  Future<Result<UserPhoto>> uploadPhoto({
     required File file,
     required int slotIndex,
   }) async {
     try {
+      final photoId =
+          'photo_${DateTime.now().microsecondsSinceEpoch}_$slotIndex';
       final url = await _storageService.uploadUserPhoto(
         uid: _uid,
-        slotIndex: slotIndex,
+        photoId: photoId,
         file: file,
       );
-      return Ok(url);
+      return Ok(UserPhoto.pending(id: photoId, url: url, order: slotIndex));
     } catch (e, st) {
       return Err(
         FriendlyError.from(e, st, context: 'profile-photo-upload-failed'),
@@ -132,8 +122,51 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
-  Future<Result<void>> updatePhotos(List<String?> photos) =>
-      _update({'photos': photos}, context: 'update-photos');
+  Future<Result<List<UserPhoto?>>> updatePhotos(List<UserPhoto?> photos) async {
+    try {
+      final userRef = FirestorePaths.userDoc(_firestore, _uid);
+      final savedPhotos = await _firestore.runTransaction((transaction) async {
+        final snapshot = await transaction.get(userRef);
+        final existingPhotos = userPhotoSlotsFromFirestore(
+          snapshot.data()?['photos'],
+        );
+        final existingById = {
+          for (final photo in existingPhotos.whereType<UserPhoto>())
+            photo.id: photo,
+        };
+        final mergedPhotos = <UserPhoto?>[
+          for (var index = 0; index < photos.length; index++)
+            if (photos[index] case final requested?)
+              existingById[requested.id]?.url == requested.url
+                  ? existingById[requested.id]!.copyWith(order: index)
+                  : UserPhoto.pending(
+                      id: requested.id,
+                      url: requested.url,
+                      order: index,
+                    )
+            else
+              null,
+        ];
+
+        transaction.update(userRef, {
+          'photos': userPhotoSlotsToFirestore(mergedPhotos),
+        });
+        return mergedPhotos;
+      });
+      return Ok(savedPhotos);
+    } on FirebaseException catch (e, st) {
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'update-photos',
+          fallback: UnknownFailure(e.message ?? e.code),
+        ),
+      );
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'update-photos-failed'));
+    }
+  }
 
   @override
   Future<Result<void>> signOut() async {
@@ -192,6 +225,32 @@ class ProfileRepositoryImpl implements ProfileRepository {
     } catch (e, st) {
       return Err(FriendlyError.from(e, st, context: '$context-failed'));
     }
+  }
+
+  Profile _profileFromData(Map<String, dynamic> data) {
+    final extendedInfoData =
+        data['extendedInfo'] as Map<String, dynamic>? ?? const {};
+    return Profile(
+      name: data['name'] as String? ?? '',
+      birthday: (data['birthday'] as Timestamp?)?.toDate(),
+      gender: _genderFromName(data['gender'] as String?),
+      photos: userPhotoSlotsFromFirestore(data['photos']),
+      extendedInfo: ExtendedInfoDraft(
+        job: extendedInfoData['job'] as String? ?? '',
+        school: extendedInfoData['school'] as String? ?? '',
+        height: (extendedInfoData['height'] as num?)?.toInt(),
+        relationshipGoal: _relationshipGoalFromName(
+          extendedInfoData['relationshipGoal'] as String?,
+        ),
+        smoking: _smokingFromName(extendedInfoData['smoking'] as String?),
+        drinking: _drinkingFromName(extendedInfoData['drinking'] as String?),
+        religion: extendedInfoData['religion'] as String? ?? '',
+        zodiacSign: _zodiacSignFromName(
+          extendedInfoData['zodiacSign'] as String?,
+        ),
+      ),
+      locationDisplayName: data['locationDisplayName'] as String?,
+    );
   }
 
   String? _orNull(String value) => value.trim().isEmpty ? null : value.trim();

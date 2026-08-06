@@ -21,6 +21,7 @@ import '../../../../shared/widgets/app_secondary_button.dart';
 import '../../../../shared/widgets/feedback_modal.dart';
 import '../../../../shared/widgets/premium_app_bar.dart';
 import '../../../../shared/widgets/premium_status_builder.dart';
+import '../../../../shared/domain/user_photo.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../auth/presentation/cubit/link_accounts_cubit.dart';
 import '../../../auth/presentation/cubit/link_accounts_state.dart';
@@ -35,6 +36,7 @@ import '../../../premium/presentation/pages/quiz_credits_paywall_page.dart';
 import '../../../premium/presentation/pages/retry_credits_paywall_page.dart';
 import '../../../premium/presentation/widgets/paywall_sheet.dart';
 import '../../../../settings_cubit.dart';
+import '../../domain/entities/profile.dart';
 import '../bloc/profile_bloc.dart';
 import '../bloc/profile_event.dart';
 import '../bloc/profile_state.dart';
@@ -98,115 +100,25 @@ class _ProfileView extends StatelessWidget {
               return ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  _SectionLabel(l10n.fullNameLabel),
-                  _ReadOnlyTextRow(value: profile.name),
-                  const SizedBox(height: 16),
-                  _PhotoGrid(
-                    photos: profile.photos,
-                    uploadingSlots: state.uploadingSlots,
+                  _ProfileHeader(
+                    profile: profile,
+                    onTap: () => Navigator.of(context).push(
+                      FadePageRoute(
+                        builder: (_) => BlocProvider.value(
+                          value: context.read<ProfileBloc>(),
+                          child: const _ProfileEditPage(),
+                        ),
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
+                  AppSecondaryButton(
+                    label: l10n.profileSendFeedbackAction,
+                    leading: const Icon(Icons.feedback_outlined, size: 20),
+                    onPressed: () => _showFeedback(context),
+                  ),
+                  const SizedBox(height: 28),
                   const _PremiumSection(),
-                  const SizedBox(height: 24),
-                  _SectionLabel(l10n.birthdayLabel),
-                  _BirthdayRow(birthday: profile.birthday),
-                  const SizedBox(height: 16),
-                  _SectionLabel(l10n.genderLabel),
-                  const SizedBox(height: 8),
-                  _GenderChips(gender: profile.gender),
-                  const SizedBox(height: 28),
-                  Text(
-                    l10n.profileAboutSectionTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  _SectionLabel(l10n.jobLabel),
-                  _EditableTextRow(
-                    value: profile.extendedInfo.job,
-                    placeholder: l10n.jobPlaceholder,
-                    onEdit: () => _editText(
-                      context,
-                      title: l10n.jobLabel,
-                      initialValue: profile.extendedInfo.job,
-                      hintText: l10n.jobPlaceholder,
-                      onSave: (value) => context.read<ProfileBloc>().add(
-                        ProfileExtendedInfoChanged(job: value),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _SectionLabel(l10n.schoolLabel),
-                  _EditableTextRow(
-                    value: profile.extendedInfo.school,
-                    placeholder: l10n.schoolPlaceholder,
-                    onEdit: () => _editText(
-                      context,
-                      title: l10n.schoolLabel,
-                      initialValue: profile.extendedInfo.school,
-                      hintText: l10n.schoolPlaceholder,
-                      onSave: (value) => context.read<ProfileBloc>().add(
-                        ProfileExtendedInfoChanged(school: value),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _SectionLabel(l10n.heightLabel),
-                  _EditableTextRow(
-                    value: profile.extendedInfo.height?.toString() ?? '',
-                    placeholder: l10n.heightPlaceholder,
-                    onEdit: () => _editText(
-                      context,
-                      title: l10n.heightLabel,
-                      initialValue:
-                          profile.extendedInfo.height?.toString() ?? '',
-                      hintText: l10n.heightPlaceholder,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      onSave: (value) => context.read<ProfileBloc>().add(
-                        ProfileExtendedInfoChanged(height: int.tryParse(value)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _SectionLabel(l10n.relationshipGoalLabel),
-                  const SizedBox(height: 8),
-                  _RelationshipGoalChips(
-                    selected: profile.extendedInfo.relationshipGoal,
-                  ),
-                  const SizedBox(height: 16),
-                  _SectionLabel(l10n.smokingLabel),
-                  const SizedBox(height: 8),
-                  _SmokingChips(selected: profile.extendedInfo.smoking),
-                  const SizedBox(height: 16),
-                  _SectionLabel(l10n.drinkingLabel),
-                  const SizedBox(height: 8),
-                  _DrinkingChips(selected: profile.extendedInfo.drinking),
-                  const SizedBox(height: 16),
-                  _SectionLabel(l10n.religionLabel),
-                  _EditableTextRow(
-                    value: profile.extendedInfo.religion,
-                    placeholder: l10n.religionPlaceholder,
-                    onEdit: () => _editText(
-                      context,
-                      title: l10n.religionLabel,
-                      initialValue: profile.extendedInfo.religion,
-                      hintText: l10n.religionPlaceholder,
-                      onSave: (value) => context.read<ProfileBloc>().add(
-                        ProfileExtendedInfoChanged(religion: value),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _SectionLabel(l10n.zodiacSignLabel),
-                  const SizedBox(height: 8),
-                  _ZodiacChips(selected: profile.extendedInfo.zodiacSign),
-                  const SizedBox(height: 28),
-                  Text(
-                    l10n.profileLocationLabel,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  _LocationRow(displayName: profile.locationDisplayName),
                   const SizedBox(height: 28),
                   const _AccountConnectionsSection(),
                   const SizedBox(height: 28),
@@ -217,23 +129,6 @@ class _ProfileView extends StatelessWidget {
                   _SectionLabel(l10n.profileLanguageLabel),
                   const SizedBox(height: 8),
                   const _LanguageChips(),
-                  const SizedBox(height: 32),
-                  AppSecondaryButton(
-                    label: l10n.profileSendFeedbackAction,
-                    leading: const Icon(Icons.feedback_outlined, size: 20),
-                    onPressed: () async {
-                      final submitted = await FeedbackModal.show(context);
-                      if (submitted == true && context.mounted) {
-                        ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(
-                              content: Text(l10n.feedbackSuccessMessage),
-                            ),
-                          );
-                      }
-                    },
-                  ),
                   const SizedBox(height: 20),
                   const Divider(),
                   const SizedBox(height: 16),
@@ -251,27 +146,295 @@ class _ProfileView extends StatelessWidget {
     );
   }
 
-  Future<void> _editText(
-    BuildContext context, {
-    required String title,
-    required String initialValue,
-    required ValueChanged<String> onSave,
-    String? hintText,
-    TextInputType? keyboardType,
-    List<TextInputFormatter>? inputFormatters,
-  }) async {
-    final result = await showDialog<String>(
-      context: context,
-      builder: (_) => _EditTextDialog(
-        title: title,
-        initialValue: initialValue,
-        hintText: hintText,
-        keyboardType: keyboardType,
-        inputFormatters: inputFormatters,
+  Future<void> _showFeedback(BuildContext context) async {
+    final submitted = await FeedbackModal.show(context);
+    if (submitted == true && context.mounted) {
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.feedbackSuccessMessage)));
+    }
+  }
+}
+
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({required this.profile, required this.onTap});
+
+  final Profile profile;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.quizmeetColors;
+    final primary = Theme.of(context).colorScheme.primary;
+    final mainPhoto = profile.photos.isEmpty ? null : profile.photos.first;
+    final photoUrl = mainPhoto?.url;
+
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context).profileEditAction,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(80),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 116,
+                    height: 116,
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: primary, width: 2.5),
+                    ),
+                    child: ClipOval(
+                      child: photoUrl == null
+                          ? ColoredBox(
+                              color: brand.elevatedSurface,
+                              child: Icon(
+                                Icons.person_outline,
+                                size: 52,
+                                color: brand.muted,
+                              ),
+                            )
+                          : Image.network(
+                              photoUrl,
+                              fit: BoxFit.cover,
+                              gaplessPlayback: true,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  ColoredBox(
+                                    color: brand.elevatedSurface,
+                                    child: Icon(
+                                      Icons.person_outline,
+                                      size: 52,
+                                      color: brand.muted,
+                                    ),
+                                  ),
+                            ),
+                    ),
+                  ),
+                  Positioned(
+                    right: -2,
+                    bottom: 3,
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Theme.of(context).scaffoldBackgroundColor,
+                          width: 3,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.edit_outlined,
+                        size: 17,
+                        color: brand.onGradient,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                profile.name,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                AppLocalizations.of(context).profileEditAction,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: brand.muted),
+              ),
+              const SizedBox(height: 8),
+              _PhotoModerationNotice(photos: profile.photos),
+            ],
+          ),
+        ),
       ),
     );
-    if (result != null) onSave(result.trim());
   }
+}
+
+class _ProfileEditPage extends StatelessWidget {
+  const _ProfileEditPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.profileEditPageTitle)),
+      body: SafeArea(
+        child: BlocConsumer<ProfileBloc, ProfileState>(
+          listenWhen: (previous, current) =>
+              current.actionFailure != null &&
+              current.actionFailure != previous.actionFailure,
+          listener: (context, _) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
+          },
+          builder: (context, state) {
+            final profile = state.profile;
+            if (profile == null) return const AppLoadingIndicator();
+            return _ProfileEditFields(profile: profile, state: state);
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileEditFields extends StatelessWidget {
+  const _ProfileEditFields({required this.profile, required this.state});
+
+  final Profile profile;
+  final ProfileState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        _SectionLabel(l10n.fullNameLabel),
+        _ReadOnlyTextRow(value: profile.name),
+        const SizedBox(height: 16),
+        _PhotoGrid(
+          photos: profile.photos,
+          uploadingSlots: state.uploadingSlots,
+        ),
+        const SizedBox(height: 10),
+        _PhotoModerationNotice(photos: profile.photos),
+        const SizedBox(height: 24),
+        _SectionLabel(l10n.birthdayLabel),
+        _BirthdayRow(birthday: profile.birthday),
+        const SizedBox(height: 16),
+        _SectionLabel(l10n.genderLabel),
+        const SizedBox(height: 8),
+        _GenderChips(gender: profile.gender),
+        const SizedBox(height: 28),
+        Text(
+          l10n.profileAboutSectionTitle,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 16),
+        _SectionLabel(l10n.jobLabel),
+        _EditableTextRow(
+          value: profile.extendedInfo.job,
+          placeholder: l10n.jobPlaceholder,
+          onEdit: () => _editProfileText(
+            context,
+            title: l10n.jobLabel,
+            initialValue: profile.extendedInfo.job,
+            hintText: l10n.jobPlaceholder,
+            onSave: (value) => context.read<ProfileBloc>().add(
+              ProfileExtendedInfoChanged(job: value),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        _SectionLabel(l10n.schoolLabel),
+        _EditableTextRow(
+          value: profile.extendedInfo.school,
+          placeholder: l10n.schoolPlaceholder,
+          onEdit: () => _editProfileText(
+            context,
+            title: l10n.schoolLabel,
+            initialValue: profile.extendedInfo.school,
+            hintText: l10n.schoolPlaceholder,
+            onSave: (value) => context.read<ProfileBloc>().add(
+              ProfileExtendedInfoChanged(school: value),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        _SectionLabel(l10n.heightLabel),
+        _EditableTextRow(
+          value: profile.extendedInfo.height?.toString() ?? '',
+          placeholder: l10n.heightPlaceholder,
+          onEdit: () => _editProfileText(
+            context,
+            title: l10n.heightLabel,
+            initialValue: profile.extendedInfo.height?.toString() ?? '',
+            hintText: l10n.heightPlaceholder,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onSave: (value) => context.read<ProfileBloc>().add(
+              ProfileExtendedInfoChanged(height: int.tryParse(value)),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        _SectionLabel(l10n.relationshipGoalLabel),
+        const SizedBox(height: 8),
+        _RelationshipGoalChips(selected: profile.extendedInfo.relationshipGoal),
+        const SizedBox(height: 16),
+        _SectionLabel(l10n.smokingLabel),
+        const SizedBox(height: 8),
+        _SmokingChips(selected: profile.extendedInfo.smoking),
+        const SizedBox(height: 16),
+        _SectionLabel(l10n.drinkingLabel),
+        const SizedBox(height: 8),
+        _DrinkingChips(selected: profile.extendedInfo.drinking),
+        const SizedBox(height: 16),
+        _SectionLabel(l10n.religionLabel),
+        _EditableTextRow(
+          value: profile.extendedInfo.religion,
+          placeholder: l10n.religionPlaceholder,
+          onEdit: () => _editProfileText(
+            context,
+            title: l10n.religionLabel,
+            initialValue: profile.extendedInfo.religion,
+            hintText: l10n.religionPlaceholder,
+            onSave: (value) => context.read<ProfileBloc>().add(
+              ProfileExtendedInfoChanged(religion: value),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        _SectionLabel(l10n.zodiacSignLabel),
+        const SizedBox(height: 8),
+        _ZodiacChips(selected: profile.extendedInfo.zodiacSign),
+        const SizedBox(height: 28),
+        Text(
+          l10n.profileLocationLabel,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 12),
+        _LocationRow(displayName: profile.locationDisplayName),
+      ],
+    );
+  }
+}
+
+Future<void> _editProfileText(
+  BuildContext context, {
+  required String title,
+  required String initialValue,
+  required ValueChanged<String> onSave,
+  String? hintText,
+  TextInputType? keyboardType,
+  List<TextInputFormatter>? inputFormatters,
+}) async {
+  final result = await showDialog<String>(
+    context: context,
+    builder: (_) => _EditTextDialog(
+      title: title,
+      initialValue: initialValue,
+      hintText: hintText,
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
+    ),
+  );
+  if (result != null) onSave(result.trim());
 }
 
 /// Owns and disposes its own [TextEditingController] via the [State]
@@ -1156,7 +1319,7 @@ class _DeleteAccountButton extends StatelessWidget {
 class _PhotoGrid extends StatefulWidget {
   const _PhotoGrid({required this.photos, required this.uploadingSlots});
 
-  final List<String?> photos;
+  final List<UserPhoto?> photos;
   final Set<int> uploadingSlots;
 
   @override
@@ -1176,14 +1339,44 @@ class _PhotoGridState extends State<_PhotoGrid>
   bool get wantKeepAlive => true;
 
   Future<void> _pick(BuildContext context, int slotIndex) async {
-    final picked = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
+    final bloc = context.read<ProfileBloc>();
+    final photos = bloc.state.profile?.photos;
+    if (photos == null) return;
+
+    if (photos[slotIndex] != null) {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+      );
+      if (picked == null || !context.mounted) return;
+      bloc.add(
+        ProfilePhotoPicked(slotIndex: slotIndex, file: File(picked.path)),
+      );
+      return;
+    }
+
+    final emptySlots = [
+      for (var index = 0; index < photos.length; index++)
+        if (photos[index] == null) index,
+    ];
+    final picked = await ImagePicker().pickMultiImage(
       imageQuality: 85,
+      limit: emptySlots.length,
     );
-    if (picked == null || !context.mounted) return;
-    context.read<ProfileBloc>().add(
-      ProfilePhotoPicked(slotIndex: slotIndex, file: File(picked.path)),
-    );
+    if (picked.isEmpty || !context.mounted) return;
+
+    for (
+      var index = 0;
+      index < picked.length && index < emptySlots.length;
+      index++
+    ) {
+      bloc.add(
+        ProfilePhotoPicked(
+          slotIndex: emptySlots[index],
+          file: File(picked[index].path),
+        ),
+      );
+    }
   }
 
   @override
@@ -1282,7 +1475,7 @@ class _PhotoSlot extends StatelessWidget {
   });
 
   final int index;
-  final List<String?> photos;
+  final List<UserPhoto?> photos;
   final Set<int> uploadingSlots;
   final bool isMain;
   final Future<void> Function(BuildContext context, int slotIndex) onTap;
@@ -1291,8 +1484,10 @@ class _PhotoSlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final brand = context.quizmeetColors;
-    final url = index < photos.length ? photos[index] : null;
-    final filled = url != null && url.isNotEmpty;
+    final photo = index < photos.length ? photos[index] : null;
+    final url = photo?.url;
+    final filled = photo != null;
+    final photoCount = photos.whereType<UserPhoto>().length;
     final isUploading = uploadingSlots.contains(index);
 
     return Material(
@@ -1305,7 +1500,7 @@ class _PhotoSlot extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (filled)
-              Image.network(url, fit: BoxFit.cover, gaplessPlayback: true)
+              Image.network(url!, fit: BoxFit.cover, gaplessPlayback: true)
             else
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -1328,7 +1523,9 @@ class _PhotoSlot extends StatelessWidget {
                   ),
                 ),
               ),
-            if (filled && !isUploading)
+            if (photo?.status == UserPhotoStatus.pending && !isUploading)
+              Positioned(left: 4, top: 4, child: const _PhotoPendingBadge()),
+            if (filled && !isUploading && photoCount > kMinimumUserPhotoCount)
               Positioned(
                 top: 4,
                 right: 4,
@@ -1372,6 +1569,97 @@ class _PhotoSlot extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _PhotoPendingBadge extends StatelessWidget {
+  const _PhotoPendingBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final label = l10n.photoStatusPending;
+
+    return Semantics(
+      label: label,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        decoration: BoxDecoration(
+          color: Colors.orange.shade800,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.hourglass_top_rounded,
+              size: 12,
+              color: Colors.white,
+            ),
+            const SizedBox(width: 3),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 10,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PhotoModerationNotice extends StatelessWidget {
+  const _PhotoModerationNotice({required this.photos});
+
+  final List<UserPhoto?> photos;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final brand = context.quizmeetColors;
+    final records = photos.whereType<UserPhoto>().toList();
+    final verifiedCount = records.where((photo) => photo.isVerified).length;
+    final pendingCount = records
+        .where((photo) => photo.status == UserPhotoStatus.pending)
+        .length;
+    final message = verifiedCount == 0
+        ? l10n.profilePhotosPendingMessage
+        : pendingCount > 0
+        ? l10n.profilePhotosVisibleWithPendingMessage(
+            verifiedCount,
+            pendingCount,
+          )
+        : l10n.profilePhotosVisibleMessage(verifiedCount);
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          verifiedCount == 0
+              ? Icons.hourglass_top_rounded
+              : Icons.verified_outlined,
+          size: 16,
+          color: verifiedCount == 0
+              ? Theme.of(context).colorScheme.tertiary
+              : Theme.of(context).colorScheme.primary,
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: brand.muted),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -11,6 +11,7 @@ import '../bloc/premium_event.dart';
 import '../bloc/premium_state.dart';
 import '../widgets/paywall_benefit_row.dart';
 import '../widgets/paywall_gradient_icon.dart';
+import '../widgets/subscription_purchase_footer.dart';
 import '../widgets/subscription_tier_picker.dart';
 
 /// Screen 1 — shown when tapping the blurred main photo on a candidate's
@@ -146,14 +147,12 @@ class _PhotoUnlockViewState extends State<_PhotoUnlockView> {
                         context,
                       ).textTheme.bodySmall?.copyWith(color: brand.muted),
                     ),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: state.isPurchasing
-                        ? null
-                        : () => context.read<PremiumBloc>().add(
-                            const PremiumRestoreRequested(),
-                          ),
-                    child: Text(l10n.restorePurchasesAction),
+                  const SizedBox(height: 6),
+                  SubscriptionPurchaseFooter(
+                    isLoading: state.isPurchasing,
+                    onRestore: () => context.read<PremiumBloc>().add(
+                      const PremiumRestoreRequested(),
+                    ),
                   ),
                 ],
               ),

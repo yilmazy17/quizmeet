@@ -8,6 +8,7 @@ import '../../../../core/error/friendly_error.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../services/firestore_paths.dart';
 import '../../../../services/cloud_functions_service.dart';
+import '../../../../shared/domain/user_photo.dart';
 import '../../domain/entities/quiz_attempt_result.dart';
 import '../../domain/entities/quiz_question.dart';
 import '../../domain/entities/quiz_to_solve.dart';
@@ -40,10 +41,9 @@ class QuizSolveRepositoryImpl implements QuizSolveRepository {
       if (activeQuizId == null || activeQuizId.isEmpty) {
         return const Err(NotFoundFailure('target-has-no-active-quiz'));
       }
-      final targetPhotos = (targetData?['photos'] as List<dynamic>? ?? const [])
-          .whereType<String>()
-          .where((s) => s.isNotEmpty)
-          .toList();
+      final targetPhotos = verifiedUserPhotosFromFirestore(
+        targetData?['photos'],
+      );
 
       final quizRef = _firestore
           .collection(FirestorePaths.quizzes)
@@ -85,7 +85,9 @@ class QuizSolveRepositoryImpl implements QuizSolveRepository {
           targetDisplayName: targetDisplayName,
           threshold: threshold,
           questions: picked,
-          targetMainPhotoUrl: targetPhotos.isEmpty ? null : targetPhotos.first,
+          targetMainPhotoUrl: targetPhotos.isEmpty
+              ? null
+              : targetPhotos.first.url,
         ),
       );
     } on FirebaseException catch (e, st) {

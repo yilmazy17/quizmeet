@@ -23,7 +23,10 @@ class OnboardingBasicInfoChanged extends OnboardingEvent {
 }
 
 class OnboardingPreferencesChanged extends OnboardingEvent {
-  const OnboardingPreferencesChanged({this.interestedInGender, this.meetableByGender});
+  const OnboardingPreferencesChanged({
+    this.interestedInGender,
+    this.meetableByGender,
+  });
   final GenderFilter? interestedInGender;
   final GenderFilter? meetableByGender;
 
@@ -52,7 +55,10 @@ class OnboardingPhotoCleared extends OnboardingEvent {
 /// drag-to-reorder is expressed, since a plain swap works whether the drop
 /// target is filled or empty.
 class OnboardingPhotosReordered extends OnboardingEvent {
-  const OnboardingPhotosReordered({required this.fromIndex, required this.toIndex});
+  const OnboardingPhotosReordered({
+    required this.fromIndex,
+    required this.toIndex,
+  });
   final int fromIndex;
   final int toIndex;
 
@@ -85,7 +91,16 @@ class OnboardingExtendedInfoChanged extends OnboardingEvent {
   final ZodiacSign? zodiacSign;
 
   @override
-  List<Object?> get props => [job, school, height, relationshipGoal, smoking,drinking, religion, zodiacSign];
+  List<Object?> get props => [
+    job,
+    school,
+    height,
+    relationshipGoal,
+    smoking,
+    drinking,
+    religion,
+    zodiacSign,
+  ];
 }
 
 class OnboardingStepBackRequested extends OnboardingEvent {

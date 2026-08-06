@@ -5,6 +5,73 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isValidPendingPhoto(photo) {
+      return photo is map
+        && photo.keys().hasAll(['id', 'url', 'isVerified', 'order'])
+        && photo.keys().hasOnly(['id', 'url', 'isVerified', 'status', 'order'])
+        && photo.id is string
+        && photo.id.size() > 0
+        && photo.url is string
+        && photo.url.size() > 0
+        && photo.isVerified == false
+        && photo.order is int
+        && photo.order >= 0
+        && photo.order < 5
+        && (!('status' in photo) || photo.status == 'pending');
+    }
+
+    function isValidInitialPhotoList(photos) {
+      return photos is list
+        && photos.size() >= 1
+        && photos.size() <= 5
+        && isValidPendingPhoto(photos[0])
+        && (photos.size() < 2 || isValidPendingPhoto(photos[1]))
+        && (photos.size() < 3 || isValidPendingPhoto(photos[2]))
+        && (photos.size() < 4 || isValidPendingPhoto(photos[3]))
+        && (photos.size() < 5 || isValidPendingPhoto(photos[4]));
+    }
+
+    function matchesApprovedPhoto(photo, existingPhotos, index) {
+      return existingPhotos.size() > index
+        && existingPhotos[index] is map
+        && existingPhotos[index].id == photo.id
+        && existingPhotos[index].url == photo.url
+        && existingPhotos[index].isVerified == true;
+    }
+
+    function isPreservedApprovedPhoto(photo, existingPhotos) {
+      return photo is map
+        && photo.keys().hasAll(['id', 'url', 'isVerified', 'order'])
+        && photo.keys().hasOnly(['id', 'url', 'isVerified', 'status', 'order'])
+        && photo.isVerified == true
+        && (!('status' in photo) || photo.status == 'approved')
+        && photo.order is int
+        && photo.order >= 0
+        && photo.order < 5
+        && (matchesApprovedPhoto(photo, existingPhotos, 0)
+          || matchesApprovedPhoto(photo, existingPhotos, 1)
+          || matchesApprovedPhoto(photo, existingPhotos, 2)
+          || matchesApprovedPhoto(photo, existingPhotos, 3)
+          || matchesApprovedPhoto(photo, existingPhotos, 4));
+    }
+
+    function isValidProfilePhoto(photo, existingPhotos) {
+      return isValidPendingPhoto(photo)
+        || isPreservedApprovedPhoto(photo, existingPhotos);
+    }
+
+    function isValidProfilePhotoList(photos, existingPhotos) {
+      return photos is list
+        && existingPhotos is list
+        && photos.size() >= 1
+        && photos.size() <= 5
+        && isValidProfilePhoto(photos[0], existingPhotos)
+        && (photos.size() < 2 || isValidProfilePhoto(photos[1], existingPhotos))
+        && (photos.size() < 3 || isValidProfilePhoto(photos[2], existingPhotos))
+        && (photos.size() < 4 || isValidProfilePhoto(photos[3], existingPhotos))
+        && (photos.size() < 5 || isValidProfilePhoto(photos[4], existingPhotos));
+    }
+
     // `isPremium`/`extraQuizCredits`/`extraRetryCredits`/`revenueCatAppUserId`
     // are written only by the `revenueCatWebhook` Cloud Function (Admin SDK,
     // bypasses these rules), driven by a RevenueCat-verified purchase event
@@ -17,10 +84,18 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if isSignedIn();
       allow create: if isSignedIn() && request.auth.uid == uid &&
+        isValidInitialPhotoList(request.resource.data.photos) &&
         !request.resource.data.keys().hasAny(['isPremium', 'extraQuizCredits', 'extraRetryCredits', 'revenueCatAppUserId']);
       allow update: if isSignedIn() && request.auth.uid == uid &&
         !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['isPremium', 'extraQuizCredits', 'extraRetryCredits', 'revenueCatAppUserId']);
+          .hasAny(['isPremium', 'extraQuizCredits', 'extraRetryCredits', 'revenueCatAppUserId']) &&
+        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['photos']) ||
+          (!('photos' in resource.data)
+            ? isValidInitialPhotoList(request.resource.data.photos)
+            : isValidProfilePhotoList(
+                request.resource.data.photos,
+                resource.data.photos
+              )));
       allow delete: if isSignedIn() && request.auth.uid == uid;
 
       match /devices/{deviceId} {

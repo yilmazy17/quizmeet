@@ -8,6 +8,7 @@ import '../../../../services/auth_service.dart';
 import '../../../../services/firestore_paths.dart';
 import '../../../../services/remote_config_service.dart';
 import '../../../../shared/domain/quiz_language.dart';
+import '../../../../shared/domain/user_photo.dart';
 import '../../domain/entities/browse_candidate.dart';
 import '../../domain/repositories/browse_repository.dart';
 import '../browse_candidate_mapper.dart';
@@ -127,6 +128,11 @@ class BrowseRepositoryImpl implements BrowseRepository {
         if (doc.id == uid) continue;
         if (matchedTargetIds.contains(doc.id)) continue;
         final data = doc.data();
+
+        // A profile enters Discover only after moderation approves at least
+        // one photo. Admin deletion naturally removes it again when no
+        // approved photo remains.
+        if (verifiedUserPhotosFromFirestore(data['photos']).isEmpty) continue;
 
         final activeQuizId = data['activeQuizId'] as String?;
         if (activeQuizId == null || activeQuizId.isEmpty) continue;

@@ -5,6 +5,7 @@ import '../../../../core/di/injector.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
+import '../../../../shared/widgets/app_legal_notice.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../bloc/premium_bloc.dart';
 import '../bloc/premium_event.dart';
@@ -150,6 +151,16 @@ class _QuizCreditsViewState extends State<_QuizCreditsView> {
                       ).textTheme.bodySmall?.copyWith(color: brand.muted),
                     ),
                   ],
+                  const SizedBox(height: 4),
+                  TextButton(
+                    onPressed: state.isPurchasing
+                        ? null
+                        : () => context.read<PremiumBloc>().add(
+                            const PremiumRestoreRequested(),
+                          ),
+                    child: Text(l10n.restorePurchasesAction),
+                  ),
+                  const AppLegalNotice(),
                 ],
               ),
             );

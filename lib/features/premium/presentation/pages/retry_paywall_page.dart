@@ -13,6 +13,7 @@ import '../bloc/premium_state.dart';
 import '../widgets/paywall_benefit_row.dart';
 import '../widgets/paywall_gradient_icon.dart';
 import '../widgets/paywall_sheet.dart';
+import '../widgets/subscription_purchase_footer.dart';
 import '../widgets/subscription_tier_picker.dart';
 import 'retry_credits_paywall_page.dart';
 
@@ -148,7 +149,10 @@ class _RetryPaywallViewState extends State<_RetryPaywallView> {
                                   child: SizedBox(
                                     width: 160,
                                     height: 160,
-                                    child: Image.network(widget.targetMainPhotoUrl!, fit: BoxFit.cover),
+                                    child: Image.network(
+                                      widget.targetMainPhotoUrl!,
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
                                 ),
                           const SizedBox(height: 16),
@@ -207,6 +211,13 @@ class _RetryPaywallViewState extends State<_RetryPaywallView> {
                         context,
                       ).textTheme.bodySmall?.copyWith(color: brand.muted),
                     ),
+                  const SizedBox(height: 6),
+                  SubscriptionPurchaseFooter(
+                    isLoading: state.isPurchasing,
+                    onRestore: () => context.read<PremiumBloc>().add(
+                      const PremiumRestoreRequested(),
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   TextButton(
                     onPressed: state.isPurchasing

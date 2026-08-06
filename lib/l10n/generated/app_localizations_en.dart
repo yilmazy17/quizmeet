@@ -187,11 +187,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meetableByGenderLabel => 'Who can see you';
 
   @override
-  String get onboardingStep3Title => 'Add 5 photos';
+  String get onboardingStep3Title => 'Add your photos';
 
   @override
   String get onboardingStep3Subtitle =>
-      'Your first photo will be your main photo';
+      'Add 1 to 5 photos. Your first photo will be your main photo.';
 
   @override
   String get mainPhotoLabel => 'Main photo';
@@ -518,6 +518,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileTabLabel => 'Profile';
 
   @override
+  String get profileEditAction => 'Edit profile';
+
+  @override
+  String get profileEditPageTitle => 'Edit profile';
+
+  @override
   String get profileAboutSectionTitle => 'About';
 
   @override
@@ -591,6 +597,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileDeleteAccountConfirmBody =>
       'This permanently deletes your profile, quizzes, matches, messages, and photos. This can\'t be undone.';
+
+  @override
+  String get profilePhotosPendingMessage =>
+      'Your photos are being reviewed. Once at least one is approved, other people can discover your profile.';
+
+  @override
+  String profilePhotosVisibleMessage(int verifiedCount) {
+    return '$verifiedCount approved photo(s) are visible to other people.';
+  }
+
+  @override
+  String profilePhotosVisibleWithPendingMessage(
+    int verifiedCount,
+    int pendingCount,
+  ) {
+    return '$verifiedCount approved photo(s) are visible. $pendingCount photo(s) are still being reviewed.';
+  }
+
+  @override
+  String get photoStatusPending => 'Under review';
 
   @override
   String get profileSendFeedbackAction => 'Send feedback';
@@ -880,16 +906,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restorePurchasesAction => 'Restore purchases';
 
   @override
+  String get subscriptionRenewalNote => 'Auto-renewable • Cancel anytime';
+
+  @override
   String get planMonthlyTitle => '1 Month';
 
   @override
+  String planMonthlyPriceLabel(String price) {
+    return '$price / month';
+  }
+
+  @override
   String get planSemiAnnualTitle => '6 Months';
+
+  @override
+  String planSemiAnnualPriceLabel(String price) {
+    return '$price / 6 months';
+  }
 
   @override
   String get planSemiAnnualBadge => 'SAVE 33%';
 
   @override
   String get planAnnualTitle => '12 Months';
+
+  @override
+  String planAnnualPriceLabel(String price) {
+    return '$price / year';
+  }
 
   @override
   String get planAnnualBadge => 'SAVE 50%';

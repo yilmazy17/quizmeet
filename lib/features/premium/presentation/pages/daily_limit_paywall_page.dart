@@ -16,6 +16,7 @@ import '../bloc/premium_state.dart';
 import '../widgets/paywall_benefit_row.dart';
 import '../widgets/paywall_gradient_icon.dart';
 import '../widgets/paywall_sheet.dart';
+import '../widgets/subscription_purchase_footer.dart';
 import '../widgets/subscription_tier_picker.dart';
 import 'quiz_credits_paywall_page.dart';
 
@@ -116,8 +117,9 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
           builder: (context, state) {
             if (state.isLoading) return const AppLoadingIndicator();
             final status = state.status;
-            if (!widget.standalone && status != null)
+            if (!widget.standalone && status != null) {
               _startTicker(status.timeUntilDailyReset);
+            }
 
             final plans = state.subscriptionPlans;
             final selectedIndex = _selectedIndex == -1
@@ -297,6 +299,13 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
                       ).textTheme.bodySmall?.copyWith(color: brand.muted),
                     ),
                   ],
+                  const SizedBox(height: 6),
+                  SubscriptionPurchaseFooter(
+                    isLoading: state.isPurchasing,
+                    onRestore: () => context.read<PremiumBloc>().add(
+                      const PremiumRestoreRequested(),
+                    ),
+                  ),
                   if (!widget.standalone) ...[
                     const SizedBox(height: 12),
                     TextButton(

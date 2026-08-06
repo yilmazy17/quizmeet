@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/entities/browse_candidate.dart';
 import '../../domain/repositories/browse_repository.dart';
 import 'browse_event.dart';
 import 'browse_state.dart';
@@ -219,16 +220,69 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
     );
   }
 
-  void _onNextCandidate(
+  Future<void> _onNextCandidate(
     BrowseNextCandidateRequested event,
     Emitter<BrowseState> emit,
-  ) {
-    if (state.candidates.isEmpty) return;
-    emit(
-      state.copyWith(
-        currentCandidateIndex:
-            (state.currentCandidateIndex + 1) % state.candidates.length,
-      ),
+  ) async {
+    if (state.candidates.isEmpty || state.isLoading) return;
+
+    final currentCandidate = state.candidates[state.currentCandidateIndex.clamp(
+      0,
+      state.candidates.length - 1,
+    )];
+    emit(state.copyWith(isLoading: true, clearFailure: true));
+
+    final result = await _repository.fetchCandidates(
+      minDistanceKm: state.minDistanceKm,
+      maxDistanceKm: state.maxDistanceKm,
+      minAgeYears: state.minAgeYears,
+      maxAgeYears: state.maxAgeYears,
+      quizLanguages: state.quizLanguages,
+    );
+
+    result.when(
+      ok: (freshCandidates) {
+        // Keep the current rotation stable, but append candidates that became
+        // eligible since the last fetch (for example after photo approval).
+        // Existing entries are replaced with their freshly fetched versions.
+        final freshByUid = {
+          for (final candidate in freshCandidates) candidate.uid: candidate,
+        };
+        final mergedCandidates = <BrowseCandidate>[
+          for (final candidate in state.candidates)
+            if (freshByUid.containsKey(candidate.uid))
+              freshByUid.remove(candidate.uid)!,
+          ...freshByUid.values,
+        ];
+
+        final currentIndex = mergedCandidates.indexWhere(
+          (candidate) => candidate.uid == currentCandidate.uid,
+        );
+        final nextIndex = mergedCandidates.isEmpty
+            ? 0
+            : currentIndex < 0
+            ? 0
+            : (currentIndex + 1) % mergedCandidates.length;
+
+        emit(
+          state.copyWith(
+            candidates: mergedCandidates,
+            currentCandidateIndex: nextIndex,
+            isLoading: false,
+          ),
+        );
+      },
+      err: (failure) {
+        // A temporary refresh failure should not make Next unusable.
+        emit(
+          state.copyWith(
+            currentCandidateIndex:
+                (state.currentCandidateIndex + 1) % state.candidates.length,
+            isLoading: false,
+            failure: failure,
+          ),
+        );
+      },
     );
   }
 }

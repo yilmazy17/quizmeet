@@ -29,7 +29,9 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
     final info = context.read<OnboardingBloc>().state.draft.extendedInfo;
     _jobController = TextEditingController(text: info.job);
     _schoolController = TextEditingController(text: info.school);
-    _heightController = TextEditingController(text: info.height?.toString() ?? '');
+    _heightController = TextEditingController(
+      text: info.height?.toString() ?? '',
+    );
     _religionController = TextEditingController(text: info.religion);
   }
 
@@ -42,13 +44,16 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
     super.dispose();
   }
 
-  void _emit(OnboardingExtendedInfoChanged event) => context.read<OnboardingBloc>().add(event);
+  void _emit(OnboardingExtendedInfoChanged event) =>
+      context.read<OnboardingBloc>().add(event);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final brand = context.quizmeetColors;
-    final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(color: brand.muted);
+    final labelStyle = Theme.of(
+      context,
+    ).textTheme.labelSmall?.copyWith(color: brand.muted);
     final draft = context.watch<OnboardingBloc>().state.draft.extendedInfo;
 
     return ListView(
@@ -58,7 +63,8 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
         TextField(
           controller: _jobController,
           decoration: InputDecoration(hintText: l10n.jobPlaceholder),
-          onChanged: (value) => _emit(OnboardingExtendedInfoChanged(job: value)),
+          onChanged: (value) =>
+              _emit(OnboardingExtendedInfoChanged(job: value)),
         ),
         const SizedBox(height: 16),
         Text(l10n.schoolLabel, style: labelStyle),
@@ -66,7 +72,8 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
         TextField(
           controller: _schoolController,
           decoration: InputDecoration(hintText: l10n.schoolPlaceholder),
-          onChanged: (value) => _emit(OnboardingExtendedInfoChanged(school: value)),
+          onChanged: (value) =>
+              _emit(OnboardingExtendedInfoChanged(school: value)),
         ),
         const SizedBox(height: 16),
         Text(l10n.heightLabel, style: labelStyle),
@@ -76,7 +83,8 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: InputDecoration(hintText: l10n.heightPlaceholder),
-          onChanged: (value) => _emit(OnboardingExtendedInfoChanged(height: int.tryParse(value))),
+          onChanged: (value) =>
+              _emit(OnboardingExtendedInfoChanged(height: int.tryParse(value))),
         ),
         const SizedBox(height: 16),
         Text(l10n.relationshipGoalLabel, style: labelStyle),
@@ -88,17 +96,29 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
             AppChip(
               label: l10n.relationshipGoalSerious,
               selected: draft.relationshipGoal == RelationshipGoal.serious,
-              onTap: () => _emit(const OnboardingExtendedInfoChanged(relationshipGoal: RelationshipGoal.serious)),
+              onTap: () => _emit(
+                const OnboardingExtendedInfoChanged(
+                  relationshipGoal: RelationshipGoal.serious,
+                ),
+              ),
             ),
             AppChip(
               label: l10n.relationshipGoalCasual,
               selected: draft.relationshipGoal == RelationshipGoal.casual,
-              onTap: () => _emit(const OnboardingExtendedInfoChanged(relationshipGoal: RelationshipGoal.casual)),
+              onTap: () => _emit(
+                const OnboardingExtendedInfoChanged(
+                  relationshipGoal: RelationshipGoal.casual,
+                ),
+              ),
             ),
             AppChip(
               label: l10n.relationshipGoalNotSureYet,
               selected: draft.relationshipGoal == RelationshipGoal.notSureYet,
-              onTap: () => _emit(const OnboardingExtendedInfoChanged(relationshipGoal: RelationshipGoal.notSureYet)),
+              onTap: () => _emit(
+                const OnboardingExtendedInfoChanged(
+                  relationshipGoal: RelationshipGoal.notSureYet,
+                ),
+              ),
             ),
           ],
         ),
@@ -112,18 +132,29 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
             AppChip(
               label: l10n.smokingNotUsing,
               selected: draft.smoking == SmokingStatus.notUsing,
-              onTap: () =>
-                  _emit(const OnboardingExtendedInfoChanged(smoking: SmokingStatus.notUsing)),
+              onTap: () => _emit(
+                const OnboardingExtendedInfoChanged(
+                  smoking: SmokingStatus.notUsing,
+                ),
+              ),
             ),
             AppChip(
               label: l10n.smokingSocial,
               selected: draft.smoking == SmokingStatus.social,
-              onTap: () => _emit(const OnboardingExtendedInfoChanged(smoking: SmokingStatus.social)),
+              onTap: () => _emit(
+                const OnboardingExtendedInfoChanged(
+                  smoking: SmokingStatus.social,
+                ),
+              ),
             ),
             AppChip(
               label: l10n.smokingRegular,
               selected: draft.smoking == SmokingStatus.regular,
-              onTap: () => _emit(const OnboardingExtendedInfoChanged(smoking: SmokingStatus.regular)),
+              onTap: () => _emit(
+                const OnboardingExtendedInfoChanged(
+                  smoking: SmokingStatus.regular,
+                ),
+              ),
             ),
           ],
         ),
@@ -137,18 +168,29 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
             AppChip(
               label: l10n.drinkingNotUsing,
               selected: draft.drinking == DrinkingStatus.notUsing,
-              onTap: () =>
-                  _emit(const OnboardingExtendedInfoChanged(drinking: DrinkingStatus.notUsing)),
+              onTap: () => _emit(
+                const OnboardingExtendedInfoChanged(
+                  drinking: DrinkingStatus.notUsing,
+                ),
+              ),
             ),
             AppChip(
               label: l10n.drinkingSocial,
               selected: draft.drinking == DrinkingStatus.social,
-              onTap: () => _emit(const OnboardingExtendedInfoChanged(drinking: DrinkingStatus.social)),
+              onTap: () => _emit(
+                const OnboardingExtendedInfoChanged(
+                  drinking: DrinkingStatus.social,
+                ),
+              ),
             ),
             AppChip(
               label: l10n.drinkingRegular,
               selected: draft.drinking == DrinkingStatus.regular,
-              onTap: () => _emit(const OnboardingExtendedInfoChanged(drinking: DrinkingStatus.regular)),
+              onTap: () => _emit(
+                const OnboardingExtendedInfoChanged(
+                  drinking: DrinkingStatus.regular,
+                ),
+              ),
             ),
           ],
         ),
@@ -158,7 +200,8 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
         TextField(
           controller: _religionController,
           decoration: InputDecoration(hintText: l10n.religionPlaceholder),
-          onChanged: (value) => _emit(OnboardingExtendedInfoChanged(religion: value)),
+          onChanged: (value) =>
+              _emit(OnboardingExtendedInfoChanged(religion: value)),
         ),
         const SizedBox(height: 16),
         Text(l10n.zodiacSignLabel, style: labelStyle),
@@ -170,7 +213,8 @@ class _ExtendedInfoStepState extends State<ExtendedInfoStep> {
             return AppChip(
               label: zodiacSignLabel(l10n, sign),
               selected: draft.zodiacSign == sign,
-              onTap: () => _emit(OnboardingExtendedInfoChanged(zodiacSign: sign)),
+              onTap: () =>
+                  _emit(OnboardingExtendedInfoChanged(zodiacSign: sign)),
             );
           }).toList(),
         ),

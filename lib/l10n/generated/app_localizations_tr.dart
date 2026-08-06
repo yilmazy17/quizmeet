@@ -187,10 +187,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get meetableByGenderLabel => 'Seni kimler görebilsin';
 
   @override
-  String get onboardingStep3Title => '5 fotoğraf ekle';
+  String get onboardingStep3Title => 'Fotoğraflarını ekle';
 
   @override
-  String get onboardingStep3Subtitle => 'İlk fotoğraf ana fotoğrafın olacak';
+  String get onboardingStep3Subtitle =>
+      '1 ile 5 fotoğraf ekle. İlk fotoğraf ana fotoğrafın olacak.';
 
   @override
   String get mainPhotoLabel => 'Ana Fotoğraf';
@@ -515,6 +516,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileTabLabel => 'Profil';
 
   @override
+  String get profileEditAction => 'Profili düzenle';
+
+  @override
+  String get profileEditPageTitle => 'Profili düzenle';
+
+  @override
   String get profileAboutSectionTitle => 'Hakkında';
 
   @override
@@ -588,6 +595,26 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get profileDeleteAccountConfirmBody =>
       'Bu işlem profilini, quizlerini, eşleşmelerini, mesajlarını ve fotoğraflarını kalıcı olarak siler. Bu işlem geri alınamaz.';
+
+  @override
+  String get profilePhotosPendingMessage =>
+      'Fotoğrafların onay sürecinde. En az bir fotoğrafın onaylandığında diğer kişiler profilini keşfedebilir.';
+
+  @override
+  String profilePhotosVisibleMessage(int verifiedCount) {
+    return 'Onaylanan $verifiedCount fotoğrafın diğer kişilere gösteriliyor.';
+  }
+
+  @override
+  String profilePhotosVisibleWithPendingMessage(
+    int verifiedCount,
+    int pendingCount,
+  ) {
+    return 'Onaylanan $verifiedCount fotoğrafın gösteriliyor. $pendingCount fotoğrafın hâlâ onay sürecinde.';
+  }
+
+  @override
+  String get photoStatusPending => 'Onay bekliyor';
 
   @override
   String get profileSendFeedbackAction => 'Geri bildirim gönder';
@@ -877,16 +904,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get restorePurchasesAction => 'Satın alımı geri yükle';
 
   @override
+  String get subscriptionRenewalNote =>
+      'Otomatik yenilenir • İstediğin zaman iptal et';
+
+  @override
   String get planMonthlyTitle => '1 Ay';
 
   @override
+  String planMonthlyPriceLabel(String price) {
+    return '$price / ay';
+  }
+
+  @override
   String get planSemiAnnualTitle => '6 Ay';
+
+  @override
+  String planSemiAnnualPriceLabel(String price) {
+    return '$price / 6 ay';
+  }
 
   @override
   String get planSemiAnnualBadge => '%33 TASARRUF';
 
   @override
   String get planAnnualTitle => '12 Ay';
+
+  @override
+  String planAnnualPriceLabel(String price) {
+    return '$price / yıl';
+  }
 
   @override
   String get planAnnualBadge => '%50 TASARRUF';

@@ -4,6 +4,7 @@
 enum RelationshipGoal { serious, casual, notSureYet }
 
 enum SmokingStatus { notUsing, social, regular }
+
 enum DrinkingStatus { notUsing, social, regular }
 
 enum ZodiacSign {

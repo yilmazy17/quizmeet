@@ -431,13 +431,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingStep3Title.
   ///
   /// In en, this message translates to:
-  /// **'Add 5 photos'**
+  /// **'Add your photos'**
   String get onboardingStep3Title;
 
   /// No description provided for @onboardingStep3Subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your first photo will be your main photo'**
+  /// **'Add 1 to 5 photos. Your first photo will be your main photo.'**
   String get onboardingStep3Subtitle;
 
   /// No description provided for @mainPhotoLabel.
@@ -1022,6 +1022,18 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get profileTabLabel;
 
+  /// No description provided for @profileEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEditAction;
+
+  /// No description provided for @profileEditPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEditPageTitle;
+
   /// No description provided for @profileAboutSectionTitle.
   ///
   /// In en, this message translates to:
@@ -1165,6 +1177,33 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This permanently deletes your profile, quizzes, matches, messages, and photos. This can\'t be undone.'**
   String get profileDeleteAccountConfirmBody;
+
+  /// No description provided for @profilePhotosPendingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos are being reviewed. Once at least one is approved, other people can discover your profile.'**
+  String get profilePhotosPendingMessage;
+
+  /// No description provided for @profilePhotosVisibleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{verifiedCount} approved photo(s) are visible to other people.'**
+  String profilePhotosVisibleMessage(int verifiedCount);
+
+  /// No description provided for @profilePhotosVisibleWithPendingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{verifiedCount} approved photo(s) are visible. {pendingCount} photo(s) are still being reviewed.'**
+  String profilePhotosVisibleWithPendingMessage(
+    int verifiedCount,
+    int pendingCount,
+  );
+
+  /// No description provided for @photoStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get photoStatusPending;
 
   /// No description provided for @profileSendFeedbackAction.
   ///
@@ -1664,17 +1703,35 @@ abstract class AppLocalizations {
   /// **'Restore purchases'**
   String get restorePurchasesAction;
 
+  /// No description provided for @subscriptionRenewalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-renewable • Cancel anytime'**
+  String get subscriptionRenewalNote;
+
   /// No description provided for @planMonthlyTitle.
   ///
   /// In en, this message translates to:
   /// **'1 Month'**
   String get planMonthlyTitle;
 
+  /// No description provided for @planMonthlyPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / month'**
+  String planMonthlyPriceLabel(String price);
+
   /// No description provided for @planSemiAnnualTitle.
   ///
   /// In en, this message translates to:
   /// **'6 Months'**
   String get planSemiAnnualTitle;
+
+  /// No description provided for @planSemiAnnualPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / 6 months'**
+  String planSemiAnnualPriceLabel(String price);
 
   /// No description provided for @planSemiAnnualBadge.
   ///
@@ -1687,6 +1744,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'12 Months'**
   String get planAnnualTitle;
+
+  /// No description provided for @planAnnualPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / year'**
+  String planAnnualPriceLabel(String price);
 
   /// No description provided for @planAnnualBadge.
   ///

@@ -14,6 +14,7 @@ import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/app_secondary_button.dart';
 import '../../../../shared/widgets/step_progress_bar.dart';
+import '../../../../shared/widgets/zoomable_photo_viewer.dart';
 import '../../../onboarding/presentation/extended_info_labels.dart';
 import '../../../premium/domain/entities/premium_status.dart';
 import '../../../premium/domain/repositories/premium_repository.dart';
@@ -211,7 +212,15 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
                               ? ColoredBox(color: brand.elevatedSurface)
                               : ((widget.alreadyMatched || _isPremium) &&
                                     candidate.photoUrls.length > 1)
-                              ? _PhotoGallery(photoUrls: candidate.photoUrls)
+                              ? _PhotoGallery(
+                                  photoUrls: candidate.photoUrls,
+                                  onPhotoTap: (index) =>
+                                      showZoomablePhotoViewer(
+                                        context,
+                                        photoUrls: candidate.photoUrls,
+                                        initialIndex: index,
+                                      ),
+                                )
                               : _buildMaybeBlurredPhoto(context, brand),
                         ),
                       ),
@@ -336,7 +345,16 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
         );
       },
     );
-    if (widget.alreadyMatched || _isPremium) return photo;
+    if (widget.alreadyMatched || _isPremium) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => showZoomablePhotoViewer(
+          context,
+          photoUrls: widget.candidate.photoUrls,
+        ),
+        child: photo,
+      );
+    }
 
     final l10n = AppLocalizations.of(context);
     return Stack(
@@ -456,13 +474,14 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
   }
 }
 
-/// Swipeable gallery for the already-matched case — only ever shown when
-/// `photoUrls.length > 1`, so there's always at least 2 segments in the
-/// progress bar.
+/// Swipeable gallery for visible photos (premium Discover or an existing
+/// match). Only shown when `photoUrls.length > 1`, so there are always at
+/// least two segments in the progress bar.
 class _PhotoGallery extends StatefulWidget {
-  const _PhotoGallery({required this.photoUrls});
+  const _PhotoGallery({required this.photoUrls, required this.onPhotoTap});
 
   final List<String> photoUrls;
+  final ValueChanged<int> onPhotoTap;
 
   @override
   State<_PhotoGallery> createState() => _PhotoGalleryState();
@@ -513,29 +532,33 @@ class _PhotoGalleryState extends State<_PhotoGallery> {
           // lifetime instead, so once a photo has loaded once, it stays
           // loaded — Instagram-post style.
           itemBuilder: (context, index) => _KeepAlivePage(
-            child: Image.network(
-              widget.photoUrls[index],
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-              // No `loadingBuilder` here used to mean a blank/white frame
-              // while each photo fetched — this swaps it for a tinted
-              // placeholder with a spinner, then fades the photo in once
-              // it's actually decoded.
-              loadingBuilder: (context, child, progress) => progress == null
-                  ? child
-                  : ColoredBox(
-                      color: brand.elevatedSurface,
-                      child: const AppLoadingIndicator(),
-                    ),
-              frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                if (wasSynchronouslyLoaded) return child;
-                return AnimatedOpacity(
-                  opacity: frame == null ? 0 : 1,
-                  duration: const Duration(milliseconds: 200),
-                  child: child,
-                );
-              },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => widget.onPhotoTap(index),
+              child: Image.network(
+                widget.photoUrls[index],
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+                // No `loadingBuilder` here used to mean a blank/white frame
+                // while each photo fetched — this swaps it for a tinted
+                // placeholder with a spinner, then fades the photo in once
+                // it's actually decoded.
+                loadingBuilder: (context, child, progress) => progress == null
+                    ? child
+                    : ColoredBox(
+                        color: brand.elevatedSurface,
+                        child: const AppLoadingIndicator(),
+                      ),
+                frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                  if (wasSynchronouslyLoaded) return child;
+                  return AnimatedOpacity(
+                    opacity: frame == null ? 0 : 1,
+                    duration: const Duration(milliseconds: 200),
+                    child: child,
+                  );
+                },
+              ),
             ),
           ),
         ),
