@@ -68,14 +68,12 @@ class QuizQuestionDraft extends Equatable {
 class QuizDraft extends Equatable {
   const QuizDraft({
     this.language = QuizLanguage.turkish,
-    this.categorySelections = const [],
     this.questions = const [],
     this.threshold = 1,
     this.editingQuizId,
   });
 
   final QuizLanguage language;
-  final List<QuizCategorySelection> categorySelections;
   final List<QuizQuestionDraft> questions;
   final int threshold;
 
@@ -87,26 +85,30 @@ class QuizDraft extends Equatable {
 
   int get totalQuestionCount => questions.length;
 
-  bool get hasAllCategorySelected =>
-      categorySelections.length == kQuizCategoryCount;
+  /// Each question is authored together with its own interest
+  /// (category+subcategory) — see the interest+question combined flow —
+  /// so the quiz's category list is just each question's category, in
+  /// order. The same top-level category may appear more than once (e.g.
+  /// two different subcategories of the same interest).
+  List<QuizCategorySelection> get categorySelections => questions
+      .map(
+        (q) => QuizCategorySelection(
+          categoryId: q.categoryId,
+          subcategoryId: q.subcategoryId,
+        ),
+      )
+      .toList();
 
-  int questionCountFor(String categoryId) =>
-      questions.where((q) => q.categoryId == categoryId).length;
-
-  bool get everyCategoryHasAtLeastOneQuestion =>
-      hasAllCategorySelected &&
-      categorySelections.every((c) => questionCountFor(c.categoryId) > 0);
+  bool get hasAllFiveQuestions => questions.length == kQuizCategoryCount;
 
   QuizDraft copyWith({
     QuizLanguage? language,
-    List<QuizCategorySelection>? categorySelections,
     List<QuizQuestionDraft>? questions,
     int? threshold,
     String? editingQuizId,
   }) {
     return QuizDraft(
       language: language ?? this.language,
-      categorySelections: categorySelections ?? this.categorySelections,
       questions: questions ?? this.questions,
       threshold: threshold ?? this.threshold,
       editingQuizId: editingQuizId ?? this.editingQuizId,
@@ -114,11 +116,5 @@ class QuizDraft extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
-    language,
-    categorySelections,
-    questions,
-    threshold,
-    editingQuizId,
-  ];
+  List<Object?> get props => [language, questions, threshold, editingQuizId];
 }

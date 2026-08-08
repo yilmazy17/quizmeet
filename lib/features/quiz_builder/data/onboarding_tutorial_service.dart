@@ -74,9 +74,9 @@ class OnboardingTutorialService {
     OnboardingTutorialStep.categorySelection: OnboardingTutorialContent(
       title: 'Kendi Quiz\'ini Oluştur! 🎯',
       body:
-          'Seninle eşleşmek isteyenlerin yanıtlayacağı 5 ilgi alanını seçerek başla.\n\n'
+          'Seninle eşleşmek isteyenlerin yanıtlayacağı 5 ilgi alanını, her birinin sorusuyla birlikte ekleyerek başla.\n\n'
           'Biz senin için “Genel” kategorisini ekledik. Burada “Sevgilin telefonunun şifresini istedi, ne yaparsın?” gibi tamamen sana özel durum soruları sorabilir, eşleşeceğin kişinin senin sınırlarına veya Red Flag’lerine nasıl tepki vereceğini ölçebilirsin.\n\n'
-          'Unutma, buradaki sorular tamamen senin tarzını yansıtıyor ve özgürsün. Şimdi ilgi alanlarını seç bakalım!',
+          'Unutma, buradaki sorular tamamen senin tarzını yansıtıyor ve özgürsün. Şimdi ilk ilgi alanını ve sorusunu ekle!',
     ),
     OnboardingTutorialStep.categoryList: OnboardingTutorialContent(
       title: 'Kategorilerini Hazırla',
@@ -86,7 +86,7 @@ class OnboardingTutorialService {
     OnboardingTutorialStep.addQuestion: OnboardingTutorialContent(
       title: 'Sorunu Oluştur',
       body:
-          'Senin için örnek bir soru hazırladık, dilersen değiştirebilirsin. Sorunu ve 3 seçeneğini yazdıktan sonra, doğru olan şıkkın solundaki kutucuğu işaretlemeyi unutma.\n\nHazır olduğunda “Kaydet” diyerek diğer kategorilere geçebilir veya bu kategoriye yeni bir soru ekleyebilirsin.',
+          'Senin için örnek bir soru hazırladık, dilersen değiştirebilirsin. Sorunu ve 3 seçeneğini yazdıktan sonra, doğru olan şıkkın solundaki kutucuğu işaretlemeyi unutma.\n\nHazır olduğunda “Kaydet” diyerek sıradaki ilgi alanına ve sorusuna geçebilirsin.',
     ),
     OnboardingTutorialStep.thresholdReview: OnboardingTutorialContent(
       title: 'Eşleşme Eşiğini Belirle',
@@ -99,9 +99,9 @@ class OnboardingTutorialService {
     OnboardingTutorialStep.categorySelection: OnboardingTutorialContent(
       title: 'Create Your Own Quiz! 🎯',
       body:
-          'Start by choosing 5 interests that people who want to match with you will answer questions about.\n\n'
+          'Start by adding 5 interests, each together with its own question, that people who want to match with you will answer.\n\n'
           'We added the “General” category for you. Here, you can ask personal scenario questions such as “Your partner asked for your phone password. What do you do?” and see how a potential match responds to your boundaries or red flags.\n\n'
-          'Remember, these questions are completely yours and you are free to express your style. Now choose your interests!',
+          'Remember, these questions are completely yours and you are free to express your style. Now add your first interest and its question!',
     ),
     OnboardingTutorialStep.categoryList: OnboardingTutorialContent(
       title: 'Prepare Your Categories',
@@ -111,7 +111,7 @@ class OnboardingTutorialService {
     OnboardingTutorialStep.addQuestion: OnboardingTutorialContent(
       title: 'Create Your Question',
       body:
-          'We prepared a sample question for you, and you can change it if you like. After entering your question and 3 choices, remember to select the box to the left of the correct answer.\n\nWhen you are ready, tap “Save” to move to the other categories or add another question to this category.',
+          'We prepared a sample question for you, and you can change it if you like. After entering your question and 3 choices, remember to select the box to the left of the correct answer.\n\nWhen you are ready, tap “Save” to move to the next interest and its question.',
     ),
     OnboardingTutorialStep.thresholdReview: OnboardingTutorialContent(
       title: 'Set Your Match Threshold',

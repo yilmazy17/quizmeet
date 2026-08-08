@@ -659,7 +659,7 @@ abstract class AppLocalizations {
   /// No description provided for @quizBuilderStep1Title.
   ///
   /// In en, this message translates to:
-  /// **'Pick 5 interests'**
+  /// **'Add an interest & its question'**
   String get quizBuilderStep1Title;
 
   /// No description provided for @quizLanguageLabel.
@@ -689,13 +689,13 @@ abstract class AppLocalizations {
   /// No description provided for @quizBuilderSelectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} / 5 selected'**
+  /// **'{count} / 5 added'**
   String quizBuilderSelectedCount(int count);
 
   /// No description provided for @quizBuilderPickCategoryHint.
   ///
   /// In en, this message translates to:
-  /// **'Use the menu above to add a category'**
+  /// **'Pick a category above to write its question'**
   String get quizBuilderPickCategoryHint;
 
   /// No description provided for @quizBuilderCategoryDropdownHint.
@@ -704,53 +704,17 @@ abstract class AppLocalizations {
   /// **'Please select...'**
   String get quizBuilderCategoryDropdownHint;
 
-  /// No description provided for @quizBuilderDetailAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Details'**
-  String get quizBuilderDetailAction;
-
   /// No description provided for @quizBuilderSelectedLabel.
   ///
   /// In en, this message translates to:
   /// **'Selected: {category}'**
   String quizBuilderSelectedLabel(String category);
 
-  /// No description provided for @quizBuilderStep2Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your questions'**
-  String get quizBuilderStep2Title;
-
   /// No description provided for @quizBuilderStep2Subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Every category needs at least 1 question — feel free to add more than one to any category'**
+  /// **'Pick a category (and subcategory) and write its question together — repeat for all 5 interests'**
   String get quizBuilderStep2Subtitle;
-
-  /// No description provided for @questionsAddedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} questions added'**
-  String questionsAddedCount(int count);
-
-  /// No description provided for @addQuestionAction.
-  ///
-  /// In en, this message translates to:
-  /// **'+ Add'**
-  String get addQuestionAction;
-
-  /// No description provided for @noQuestionsYetWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'No questions yet — at least 1 required'**
-  String get noQuestionsYetWarning;
-
-  /// No description provided for @addQuestionPageTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a question'**
-  String get addQuestionPageTitle;
 
   /// No description provided for @editQuestionPageTitle.
   ///
@@ -794,12 +758,6 @@ abstract class AppLocalizations {
   /// **'Save question'**
   String get saveQuestionAction;
 
-  /// No description provided for @saveAndAddAnotherAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Save and add another to {category}'**
-  String saveAndAddAnotherAction(String category);
-
   /// No description provided for @quizBuilderStep3Title.
   ///
   /// In en, this message translates to:
@@ -829,12 +787,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Publish your quiz'**
   String get publishQuizAction;
-
-  /// No description provided for @questionCountForCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} questions'**
-  String questionCountForCategory(int count);
 
   /// No description provided for @deleteAction.
   ///

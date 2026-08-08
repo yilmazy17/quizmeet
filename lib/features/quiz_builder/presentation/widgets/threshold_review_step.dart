@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/router/fade_page_route.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -10,7 +9,6 @@ import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/category.dart';
 import '../bloc/quiz_builder_bloc.dart';
 import '../bloc/quiz_builder_event.dart';
-import '../pages/category_questions_review_page.dart';
 
 class ThresholdReviewStep extends StatelessWidget {
   const ThresholdReviewStep({super.key});
@@ -82,33 +80,23 @@ class ThresholdReviewStep extends StatelessWidget {
           ).textTheme.labelSmall?.copyWith(color: brand.muted),
         ),
         const SizedBox(height: 9),
-        ...state.draft.categorySelections.map((selection) {
+        ...state.draft.questions.map((question) {
           Category? category;
           for (final candidate in state.categories) {
-            if (candidate.id == selection.categoryId) {
+            if (candidate.id == question.categoryId) {
               category = candidate;
               break;
             }
           }
           final categoryName =
-              category?.localizedName(locale) ?? selection.categoryId;
-          final count = state.draft.questionCountFor(selection.categoryId);
+              category?.localizedName(locale) ?? question.categoryId;
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 9),
             child: AppCard(
               borderRadius: AppRadii.listRow,
-              onTap: () => Navigator.of(context).push(
-                FadePageRoute(
-                  builder: (_) => BlocProvider.value(
-                    value: bloc,
-                    child: CategoryQuestionsReviewPage(
-                      categorySelection: selection,
-                      categoryDisplayName: categoryName,
-                    ),
-                  ),
-                ),
-              ),
+              onTap: () =>
+                  bloc.add(QuizBuilderSlotEditRequested(question.localId)),
               child: Row(
                 children: [
                   AppAvatar(
@@ -128,7 +116,9 @@ class ThresholdReviewStep extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          l10n.questionCountForCategory(count),
+                          question.questionText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: Theme.of(
                             context,
                           ).textTheme.bodySmall?.copyWith(color: brand.muted),

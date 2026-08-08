@@ -5,16 +5,18 @@ import '../../domain/entities/category.dart';
 import '../../domain/entities/quiz_draft.dart';
 import '../../domain/entities/seed_question_suggestion.dart';
 
-enum QuizBuilderStep { categorySelection, categoryList, review }
+enum QuizBuilderStep { interestQuestion, review }
 
 class QuizBuilderState extends Equatable {
   const QuizBuilderState({
-    this.step = QuizBuilderStep.categorySelection,
+    this.step = QuizBuilderStep.interestQuestion,
     this.categories = const [],
     this.isLoadingCategories = false,
     this.subcategoriesByCategory = const {},
     this.loadingSubcategoriesFor,
-    this.focusedCategoryId,
+    this.pendingCategoryId,
+    this.pendingSubcategoryId,
+    this.editingLocalId,
     this.draft = const QuizDraft(),
     this.isPublishing = false,
     this.actionFailure,
@@ -28,20 +30,28 @@ class QuizBuilderState extends Equatable {
   final bool isLoadingCategories;
   final Map<String, List<Subcategory>> subcategoriesByCategory;
   final String? loadingSubcategoriesFor;
-  final String? focusedCategoryId;
+
+  /// The category (and, below, subcategory) chosen for the interest+
+  /// question slot currently being filled in — cleared once that slot's
+  /// question is saved and the next slot starts.
+  final String? pendingCategoryId;
+  final String? pendingSubcategoryId;
+
+  /// Non-null while editing an already-saved slot (see the review step's
+  /// "edit" entry point) instead of authoring a brand-new one.
+  final String? editingLocalId;
+
   final QuizDraft draft;
   final bool isPublishing;
   final Failure? actionFailure;
   final bool isComplete;
 
-  /// Transient, only used while the add-question screen is open — not part
-  /// of the persisted draft.
+  /// Transient, only used while the interest+question step has a category
+  /// picked — not part of the persisted draft.
   final List<SeedQuestionSuggestion> seedSuggestions;
   final bool isLoadingSeedSuggestions;
 
-  bool get canProceedFromCategorySelection => draft.hasAllCategorySelected;
-  bool get canProceedFromCategoryList =>
-      draft.everyCategoryHasAtLeastOneQuestion;
+  bool get canProceedFromInterestQuestion => draft.hasAllFiveQuestions;
 
   QuizBuilderState copyWith({
     QuizBuilderStep? step,
@@ -50,8 +60,12 @@ class QuizBuilderState extends Equatable {
     Map<String, List<Subcategory>>? subcategoriesByCategory,
     String? loadingSubcategoriesFor,
     bool clearLoadingSubcategoriesFor = false,
-    String? focusedCategoryId,
-    bool clearFocusedCategoryId = false,
+    String? pendingCategoryId,
+    bool clearPendingCategoryId = false,
+    String? pendingSubcategoryId,
+    bool clearPendingSubcategoryId = false,
+    String? editingLocalId,
+    bool clearEditingLocalId = false,
     QuizDraft? draft,
     bool? isPublishing,
     Failure? actionFailure,
@@ -69,9 +83,15 @@ class QuizBuilderState extends Equatable {
       loadingSubcategoriesFor: clearLoadingSubcategoriesFor
           ? null
           : (loadingSubcategoriesFor ?? this.loadingSubcategoriesFor),
-      focusedCategoryId: clearFocusedCategoryId
+      pendingCategoryId: clearPendingCategoryId
           ? null
-          : (focusedCategoryId ?? this.focusedCategoryId),
+          : (pendingCategoryId ?? this.pendingCategoryId),
+      pendingSubcategoryId: clearPendingSubcategoryId
+          ? null
+          : (pendingSubcategoryId ?? this.pendingSubcategoryId),
+      editingLocalId: clearEditingLocalId
+          ? null
+          : (editingLocalId ?? this.editingLocalId),
       draft: draft ?? this.draft,
       isPublishing: isPublishing ?? this.isPublishing,
       actionFailure: clearActionFailure
@@ -91,7 +111,9 @@ class QuizBuilderState extends Equatable {
     isLoadingCategories,
     subcategoriesByCategory,
     loadingSubcategoriesFor,
-    focusedCategoryId,
+    pendingCategoryId,
+    pendingSubcategoryId,
+    editingLocalId,
     draft,
     isPublishing,
     actionFailure,

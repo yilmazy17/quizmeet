@@ -226,6 +226,7 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
           'activeQuizId': quizRef.id,
           'activeQuizCategoryIds': draft.categorySelections
               .map((c) => c.categoryId)
+              .toSet()
               .toList(),
           'activeQuizLanguage': draft.language.code,
         }, SetOptions(merge: true));
@@ -271,14 +272,6 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
       final quizData = quizSnapshot.data();
       if (quizData == null) return const Err(NotFoundFailure('quiz-not-found'));
 
-      final categorySelections =
-          (quizData['categories'] as List<dynamic>? ?? const []).map((raw) {
-            final entry = raw as Map<String, dynamic>;
-            return QuizCategorySelection(
-              categoryId: entry['categoryId'] as String,
-              subcategoryId: entry['subcategoryId'] as String?,
-            );
-          }).toList();
       final threshold = (quizData['threshold'] as num?)?.toInt() ?? 1;
 
       final questionsSnapshot = await quizRef.collection('questions').get();
@@ -312,7 +305,6 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
       return Ok(
         QuizDraft(
           language: QuizLanguage.fromCode(quizData['language']),
-          categorySelections: categorySelections,
           questions: questions,
           threshold: threshold,
           editingQuizId: quizId,

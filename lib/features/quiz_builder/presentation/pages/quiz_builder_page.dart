@@ -11,15 +11,14 @@ import '../bloc/quiz_builder_event.dart';
 import '../bloc/quiz_builder_state.dart';
 import '../../data/onboarding_tutorial_service.dart';
 import '../../domain/entities/onboarding_tutorial_content.dart';
-import '../widgets/category_list_step.dart';
-import '../widgets/category_selection_step.dart';
+import '../widgets/interest_question_step.dart';
 import '../widgets/onboarding_tutorial_sheet.dart';
 import '../widgets/threshold_review_step.dart';
 
-/// `3. Quiz Oluşturma` in the design system: category selection ->
-/// category/question overview -> threshold & publish. One `QuizBuilderBloc`
-/// for the whole flow; `3.3 Soru Ekle` is a separate pushed page (see
-/// `AddQuestionPage`) sharing the same bloc instance.
+/// `3. Quiz Oluşturma` in the design system: add each interest+question
+/// together, one at a time (5x) -> threshold & publish. One
+/// `QuizBuilderBloc` for the whole flow, including editing an already-saved
+/// slot from the review step (see `InterestQuestionStep`).
 class QuizBuilderPage extends StatelessWidget {
   const QuizBuilderPage({super.key, this.onPublished, this.editingQuizId});
 
@@ -98,10 +97,8 @@ class _QuizBuilderViewState extends State<_QuizBuilderView> {
               (current.isComplete && !previous.isComplete),
           listener: (context, state) {
             _showTutorial(switch (state.step) {
-              QuizBuilderStep.categorySelection =>
+              QuizBuilderStep.interestQuestion =>
                 OnboardingTutorialStep.categorySelection,
-              QuizBuilderStep.categoryList =>
-                OnboardingTutorialStep.categoryList,
               QuizBuilderStep.review => OnboardingTutorialStep.thresholdReview,
             });
             if (state.isComplete) {
@@ -128,8 +125,7 @@ class _QuizBuilderViewState extends State<_QuizBuilderView> {
                         children: [
                           SizedBox(
                             width: 40,
-                            child:
-                                state.step != QuizBuilderStep.categorySelection
+                            child: state.step == QuizBuilderStep.review
                                 ? IconButton(
                                     padding: EdgeInsets.zero,
                                     onPressed: () =>
@@ -159,7 +155,8 @@ class _QuizBuilderViewState extends State<_QuizBuilderView> {
                         _titleFor(state.step, l10n),
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
-                      if (state.step == QuizBuilderStep.categoryList) ...[
+                      if (state.step == QuizBuilderStep.interestQuestion &&
+                          state.editingLocalId == null) ...[
                         const SizedBox(height: 4),
                         Text(
                           l10n.quizBuilderStep2Subtitle,
@@ -175,19 +172,22 @@ class _QuizBuilderViewState extends State<_QuizBuilderView> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: switch (state.step) {
-                      QuizBuilderStep.categorySelection =>
-                        const CategorySelectionStep(),
-                      QuizBuilderStep.categoryList => CategoryListStep(
+                      QuizBuilderStep.interestQuestion => InterestQuestionStep(
+                        key: ValueKey(
+                          state.editingLocalId ??
+                              'slot-${state.draft.questions.length}',
+                        ),
                         tutorialsEnabled: widget.tutorialsEnabled,
                       ),
                       QuizBuilderStep.review => const ThresholdReviewStep(),
                     },
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
-                  child: _PrimaryAction(state: state),
-                ),
+                if (state.step == QuizBuilderStep.review)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+                    child: _PrimaryAction(state: state),
+                  ),
               ],
             );
           },
@@ -198,18 +198,14 @@ class _QuizBuilderViewState extends State<_QuizBuilderView> {
 
   String _titleFor(QuizBuilderStep step, AppLocalizations l10n) =>
       switch (step) {
-        QuizBuilderStep.categorySelection => l10n.quizBuilderStep1Title,
-        QuizBuilderStep.categoryList => l10n.quizBuilderStep2Title,
+        QuizBuilderStep.interestQuestion => l10n.quizBuilderStep1Title,
         QuizBuilderStep.review => l10n.quizBuilderStep3Title,
       };
 
   String _subtitleFor(QuizBuilderState state, AppLocalizations l10n) =>
       switch (state.step) {
-        QuizBuilderStep.categorySelection => l10n.quizBuilderSelectedCount(
-          state.draft.categorySelections.length,
-        ),
-        QuizBuilderStep.categoryList => l10n.questionsAddedCount(
-          state.draft.totalQuestionCount,
+        QuizBuilderStep.interestQuestion => l10n.quizBuilderSelectedCount(
+          state.draft.questions.length,
         ),
         QuizBuilderStep.review => l10n.totalQuestionsIndicator(
           state.draft.totalQuestionCount,
@@ -217,6 +213,8 @@ class _QuizBuilderViewState extends State<_QuizBuilderView> {
       };
 }
 
+/// Only ever built for [QuizBuilderStep.review] — the interest+question
+/// step has its own save/cancel buttons built into `InterestQuestionStep`.
 class _PrimaryAction extends StatelessWidget {
   const _PrimaryAction({required this.state});
 
@@ -227,24 +225,10 @@ class _PrimaryAction extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<QuizBuilderBloc>();
 
-    return switch (state.step) {
-      QuizBuilderStep.categorySelection => AppPrimaryButton(
-        label: l10n.continueAction,
-        onPressed: state.canProceedFromCategorySelection
-            ? () => bloc.add(const QuizBuilderStepNextRequested())
-            : null,
-      ),
-      QuizBuilderStep.categoryList => AppPrimaryButton(
-        label: l10n.continueAction,
-        onPressed: state.canProceedFromCategoryList
-            ? () => bloc.add(const QuizBuilderStepNextRequested())
-            : null,
-      ),
-      QuizBuilderStep.review => AppPrimaryButton(
-        label: l10n.publishQuizAction,
-        isLoading: state.isPublishing,
-        onPressed: () => bloc.add(const QuizBuilderPublishRequested()),
-      ),
-    };
+    return AppPrimaryButton(
+      label: l10n.publishQuizAction,
+      isLoading: state.isPublishing,
+      onPressed: () => bloc.add(const QuizBuilderPublishRequested()),
+    );
   }
 }

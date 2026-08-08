@@ -303,7 +303,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get zodiacPisces => 'Balık';
 
   @override
-  String get quizBuilderStep1Title => '5 ilgi alanı seç';
+  String get quizBuilderStep1Title => 'İlgi alanı ve sorusunu ekle';
 
   @override
   String get quizLanguageLabel => 'Quiz Dili';
@@ -319,18 +319,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String quizBuilderSelectedCount(int count) {
-    return '$count / 5 seçildi';
+    return '$count / 5 eklendi';
   }
 
   @override
   String get quizBuilderPickCategoryHint =>
-      'Kategori eklemek için yukarıdaki menüyü kullan';
+      'Sorusunu yazmak için yukarıdan bir kategori seç';
 
   @override
   String get quizBuilderCategoryDropdownHint => 'Lütfen seçiniz...';
-
-  @override
-  String get quizBuilderDetailAction => 'Detaylandır';
 
   @override
   String quizBuilderSelectedLabel(String category) {
@@ -338,25 +335,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get quizBuilderStep2Title => 'Sorularını ekle';
-
-  @override
   String get quizBuilderStep2Subtitle =>
-      'Her kategoriye en az 1 soru şart — istersen bir kategoriye birden fazla soru ekleyebilirsin';
-
-  @override
-  String questionsAddedCount(int count) {
-    return '$count soru eklendi';
-  }
-
-  @override
-  String get addQuestionAction => '+ Ekle';
-
-  @override
-  String get noQuestionsYetWarning => 'Henüz soru eklenmedi — en az 1 gerekli';
-
-  @override
-  String get addQuestionPageTitle => 'Soru ekle';
+      'Bir kategori (ve varsa alt kategori) seç ve sorusunu birlikte yaz — bunu 5 ilgi alanı için tekrarla';
 
   @override
   String get editQuestionPageTitle => 'Soruyu düzenle';
@@ -383,11 +363,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get saveQuestionAction => 'Soruyu Kaydet';
 
   @override
-  String saveAndAddAnotherAction(String category) {
-    return 'Kaydet ve $category\'e başka soru ekle';
-  }
-
-  @override
   String get quizBuilderStep3Title => 'Geçme eşiğini belirle';
 
   @override
@@ -405,11 +380,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get publishQuizAction => 'Quizini Yayınla';
-
-  @override
-  String questionCountForCategory(int count) {
-    return '$count soru';
-  }
 
   @override
   String get deleteAction => 'Sil';

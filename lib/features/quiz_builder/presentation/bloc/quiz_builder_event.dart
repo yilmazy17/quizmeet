@@ -21,14 +21,6 @@ class QuizBuilderStarted extends QuizBuilderEvent {
   List<Object?> get props => [editingQuizId];
 }
 
-class QuizBuilderCategoryToggled extends QuizBuilderEvent {
-  const QuizBuilderCategoryToggled(this.categoryId);
-  final String categoryId;
-
-  @override
-  List<Object?> get props => [categoryId];
-}
-
 class QuizBuilderLanguageChanged extends QuizBuilderEvent {
   const QuizBuilderLanguageChanged(this.language);
 
@@ -38,44 +30,39 @@ class QuizBuilderLanguageChanged extends QuizBuilderEvent {
   List<Object?> get props => [language];
 }
 
-class QuizBuilderCategoryRemoved extends QuizBuilderEvent {
-  const QuizBuilderCategoryRemoved(this.categoryId);
+/// Picks the category for the interest+question slot currently being
+/// filled in (or being edited, when [QuizBuilderState.editingLocalId] is
+/// set) — see the combined interest+question step. Fetches its
+/// subcategories if they haven't been loaded yet.
+class QuizBuilderPendingCategoryChosen extends QuizBuilderEvent {
+  const QuizBuilderPendingCategoryChosen(this.categoryId);
   final String categoryId;
 
   @override
   List<Object?> get props => [categoryId];
 }
 
-class QuizBuilderCategoryFocused extends QuizBuilderEvent {
-  const QuizBuilderCategoryFocused(this.categoryId);
-  final String categoryId;
-
-  @override
-  List<Object?> get props => [categoryId];
-}
-
-class QuizBuilderSubcategoryChosen extends QuizBuilderEvent {
-  const QuizBuilderSubcategoryChosen({
-    required this.categoryId,
-    this.subcategoryId,
-  });
-  final String categoryId;
+class QuizBuilderPendingSubcategoryChosen extends QuizBuilderEvent {
+  const QuizBuilderPendingSubcategoryChosen(this.subcategoryId);
   final String? subcategoryId;
 
   @override
-  List<Object?> get props => [categoryId, subcategoryId];
+  List<Object?> get props => [subcategoryId];
 }
 
-class QuizBuilderSubcategoryRemoved extends QuizBuilderEvent {
-  const QuizBuilderSubcategoryRemoved({required this.categoryId});
-  final String categoryId;
+/// Loads an already-saved slot's category+subcategory back into the
+/// pending selection so it can be edited — see the review step's "edit"
+/// entry point.
+class QuizBuilderSlotEditRequested extends QuizBuilderEvent {
+  const QuizBuilderSlotEditRequested(this.localId);
+  final String localId;
 
   @override
-  List<Object?> get props => [categoryId];
+  List<Object?> get props => [localId];
 }
 
-class QuizBuilderStepNextRequested extends QuizBuilderEvent {
-  const QuizBuilderStepNextRequested();
+class QuizBuilderSlotEditCancelled extends QuizBuilderEvent {
+  const QuizBuilderSlotEditCancelled();
 }
 
 class QuizBuilderStepBackRequested extends QuizBuilderEvent {

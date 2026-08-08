@@ -303,7 +303,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zodiacPisces => 'Pisces';
 
   @override
-  String get quizBuilderStep1Title => 'Pick 5 interests';
+  String get quizBuilderStep1Title => 'Add an interest & its question';
 
   @override
   String get quizLanguageLabel => 'Quiz Language';
@@ -320,18 +320,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String quizBuilderSelectedCount(int count) {
-    return '$count / 5 selected';
+    return '$count / 5 added';
   }
 
   @override
   String get quizBuilderPickCategoryHint =>
-      'Use the menu above to add a category';
+      'Pick a category above to write its question';
 
   @override
   String get quizBuilderCategoryDropdownHint => 'Please select...';
-
-  @override
-  String get quizBuilderDetailAction => 'Details';
 
   @override
   String quizBuilderSelectedLabel(String category) {
@@ -339,25 +336,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quizBuilderStep2Title => 'Add your questions';
-
-  @override
   String get quizBuilderStep2Subtitle =>
-      'Every category needs at least 1 question — feel free to add more than one to any category';
-
-  @override
-  String questionsAddedCount(int count) {
-    return '$count questions added';
-  }
-
-  @override
-  String get addQuestionAction => '+ Add';
-
-  @override
-  String get noQuestionsYetWarning => 'No questions yet — at least 1 required';
-
-  @override
-  String get addQuestionPageTitle => 'Add a question';
+      'Pick a category (and subcategory) and write its question together — repeat for all 5 interests';
 
   @override
   String get editQuestionPageTitle => 'Edit question';
@@ -385,11 +365,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveQuestionAction => 'Save question';
 
   @override
-  String saveAndAddAnotherAction(String category) {
-    return 'Save and add another to $category';
-  }
-
-  @override
   String get quizBuilderStep3Title => 'Set your passing threshold';
 
   @override
@@ -407,11 +382,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publishQuizAction => 'Publish your quiz';
-
-  @override
-  String questionCountForCategory(int count) {
-    return '$count questions';
-  }
 
   @override
   String get deleteAction => 'Delete';

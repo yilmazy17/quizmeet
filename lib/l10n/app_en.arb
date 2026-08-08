@@ -150,33 +150,23 @@
   "zodiacAquarius": "Aquarius",
   "zodiacPisces": "Pisces",
 
-  "quizBuilderStep1Title": "Pick 5 interests",
+  "quizBuilderStep1Title": "Add an interest & its question",
   "quizLanguageLabel": "Quiz Language",
   "quizLanguageHelper": "Sample questions are shown in the language you select",
   "quizLanguageTurkish": "Turkish",
   "quizLanguageEnglish": "English",
-  "quizBuilderSelectedCount": "{count} / 5 selected",
+  "quizBuilderSelectedCount": "{count} / 5 added",
   "@quizBuilderSelectedCount": {
     "placeholders": {"count": {"type": "int"}}
   },
-  "quizBuilderPickCategoryHint": "Use the menu above to add a category",
+  "quizBuilderPickCategoryHint": "Pick a category above to write its question",
   "quizBuilderCategoryDropdownHint": "Please select...",
-  "quizBuilderDetailAction": "Details",
   "quizBuilderSelectedLabel": "Selected: {category}",
   "@quizBuilderSelectedLabel": {
     "placeholders": {"category": {"type": "String"}}
   },
 
-  "quizBuilderStep2Title": "Add your questions",
-  "quizBuilderStep2Subtitle": "Every category needs at least 1 question — feel free to add more than one to any category",
-  "questionsAddedCount": "{count} questions added",
-  "@questionsAddedCount": {
-    "placeholders": {"count": {"type": "int"}}
-  },
-  "addQuestionAction": "+ Add",
-  "noQuestionsYetWarning": "No questions yet — at least 1 required",
-
-  "addQuestionPageTitle": "Add a question",
+  "quizBuilderStep2Subtitle": "Pick a category (and subcategory) and write its question together — repeat for all 5 interests",
   "editQuestionPageTitle": "Edit question",
   "suggestAnotherQuestion": "↻ Suggest another question",
   "writeYourOwnQuestionHint": "No suggestion yet — write your own question",
@@ -187,10 +177,6 @@
   },
   "markCorrectAnswerHint": "Tap an option to mark it as the correct answer",
   "saveQuestionAction": "Save question",
-  "saveAndAddAnotherAction": "Save and add another to {category}",
-  "@saveAndAddAnotherAction": {
-    "placeholders": {"category": {"type": "String"}}
-  },
 
   "quizBuilderStep3Title": "Set your passing threshold",
   "quizBuilderStep3Subtitle": "The other person needs to get at least this many out of {total} right",
@@ -203,10 +189,6 @@
     "placeholders": {"count": {"type": "int"}}
   },
   "publishQuizAction": "Publish your quiz",
-  "questionCountForCategory": "{count} questions",
-  "@questionCountForCategory": {
-    "placeholders": {"count": {"type": "int"}}
-  },
   "deleteAction": "Delete",
 
   "browsePageTitle": "Discover",
