@@ -22,7 +22,9 @@ class AuthService {
     'GOOGLE_SIGN_IN_SERVER_CLIENT_ID',
   );
 
-  Stream<fb_auth.User?> authStateChanges() => _firebaseAuth.authStateChanges();
+  Stream<fb_auth.User?> authStateChanges() {
+    return _firebaseAuth.authStateChanges();
+  }
 
   fb_auth.User? get currentUser => _firebaseAuth.currentUser;
 

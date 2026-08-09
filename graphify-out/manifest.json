@@ -7,12 +7,12 @@
   "android/app/build.gradle.kts": {
     "mtime": 1785965593.3568997,
     "ast_hash": "f351bb776edce8c9886bbc7b311a9924",
-    "semantic_hash": ""
+    "semantic_hash": "f351bb776edce8c9886bbc7b311a9924"
   },
   "android/app/google-services.json": {
     "mtime": 1785766427.9545171,
     "ast_hash": "50f61945b456a3fa2c538a1a78629c39",
-    "semantic_hash": ""
+    "semantic_hash": "50f61945b456a3fa2c538a1a78629c39"
   },
   "android/app/src/main/kotlin/com/example/quizmeet/MainActivity.kt": {
     "mtime": 1785322390.3781633,
@@ -27,17 +27,17 @@
   "android/settings.gradle.kts": {
     "mtime": 1785846810.8523679,
     "ast_hash": "9aff3e8f2602090081821353dc3a9747",
-    "semantic_hash": ""
+    "semantic_hash": "9aff3e8f2602090081821353dc3a9747"
   },
   "database.rules.json": {
     "mtime": 1785785097.7401233,
     "ast_hash": "c6381e85f330b26d37f57e38ec2c5194",
-    "semantic_hash": ""
+    "semantic_hash": "c6381e85f330b26d37f57e38ec2c5194"
   },
   "env.example.json": {
     "mtime": 1785767883.7132325,
     "ast_hash": "645624006c3a695e890f3513a39247c3",
-    "semantic_hash": ""
+    "semantic_hash": "645624006c3a695e890f3513a39247c3"
   },
   "firebase.json": {
     "mtime": 1785583984.7216103,
@@ -52,12 +52,12 @@
   "functions/package.json": {
     "mtime": 1785779974.0374413,
     "ast_hash": "10fcc09d347f308936b9e782c9ea08ae",
-    "semantic_hash": ""
+    "semantic_hash": "10fcc09d347f308936b9e782c9ea08ae"
   },
   "functions/src/index.ts": {
     "mtime": 1786012746.081744,
     "ast_hash": "ba0675ba4ff43e571e99d31dafd8ccf4",
-    "semantic_hash": ""
+    "semantic_hash": "ba0675ba4ff43e571e99d31dafd8ccf4"
   },
   "functions/tsconfig.json": {
     "mtime": 1785481420.8298614,
@@ -97,7 +97,7 @@
   "lib/app.dart": {
     "mtime": 1785849921.6360474,
     "ast_hash": "3f9b697242ae138a2aaf99476234b70b",
-    "semantic_hash": ""
+    "semantic_hash": "3f9b697242ae138a2aaf99476234b70b"
   },
   "lib/app_gate_cubit.dart": {
     "mtime": 1785439758.78824,
@@ -107,12 +107,12 @@
   "lib/core/di/injector.dart": {
     "mtime": 1785770041.1264136,
     "ast_hash": "27bffabc0a76a3e4c23ec12a278370aa",
-    "semantic_hash": ""
+    "semantic_hash": "27bffabc0a76a3e4c23ec12a278370aa"
   },
   "lib/core/error/error_reporter.dart": {
     "mtime": 1785846821.2171783,
     "ast_hash": "c0d00e2441a5912855a92e13b59d6c7b",
-    "semantic_hash": ""
+    "semantic_hash": "c0d00e2441a5912855a92e13b59d6c7b"
   },
   "lib/core/error/failure.dart": {
     "mtime": 1784579551.518253,
@@ -177,7 +177,7 @@
   "lib/features/auth/data/repositories/auth_repository_impl.dart": {
     "mtime": 1785751419.255909,
     "ast_hash": "6183e15a8e8f4d19c000c0a6d46d6286",
-    "semantic_hash": ""
+    "semantic_hash": "6183e15a8e8f4d19c000c0a6d46d6286"
   },
   "lib/features/auth/domain/entities/app_user.dart": {
     "mtime": 1785404111.2369568,
@@ -192,7 +192,7 @@
   "lib/features/auth/domain/repositories/auth_repository.dart": {
     "mtime": 1785751309.94141,
     "ast_hash": "1da728f4beee81386e4dab390246115d",
-    "semantic_hash": ""
+    "semantic_hash": "1da728f4beee81386e4dab390246115d"
   },
   "lib/features/auth/presentation/bloc/auth_bloc.dart": {
     "mtime": 1785511691.01356,
@@ -227,7 +227,7 @@
   "lib/features/auth/presentation/cubit/link_accounts_cubit.dart": {
     "mtime": 1785751399.6146183,
     "ast_hash": "fb6ee5ea1b995ae860885ec1f5a4ea7b",
-    "semantic_hash": ""
+    "semantic_hash": "fb6ee5ea1b995ae860885ec1f5a4ea7b"
   },
   "lib/features/auth/presentation/cubit/link_accounts_state.dart": {
     "mtime": 1785404678.3470962,
@@ -242,12 +242,12 @@
   "lib/features/auth/presentation/pages/link_accounts_page.dart": {
     "mtime": 1785744422.1816118,
     "ast_hash": "fd156709ae2871a188a33bc3dc8a7048",
-    "semantic_hash": ""
+    "semantic_hash": "fd156709ae2871a188a33bc3dc8a7048"
   },
   "lib/features/auth/presentation/widgets/landing_step.dart": {
     "mtime": 1785954939.7185757,
     "ast_hash": "9a63ad5fa0526142700eb758bd0ffd67",
-    "semantic_hash": ""
+    "semantic_hash": "9a63ad5fa0526142700eb758bd0ffd67"
   },
   "lib/features/auth/presentation/widgets/otp_entry_step.dart": {
     "mtime": 1785418208.5512125,
@@ -257,27 +257,27 @@
   "lib/features/auth/presentation/widgets/phone_entry_step.dart": {
     "mtime": 1785849935.5988169,
     "ast_hash": "cf05847c81eebd8562cecb0c92f88d2c",
-    "semantic_hash": ""
+    "semantic_hash": "cf05847c81eebd8562cecb0c92f88d2c"
   },
   "lib/features/auth/presentation/widgets/sign_in_choice_step.dart": {
     "mtime": 1785744841.6671925,
     "ast_hash": "225aff16ec0fda708cb4196e10eb4faf",
-    "semantic_hash": ""
+    "semantic_hash": "225aff16ec0fda708cb4196e10eb4faf"
   },
   "lib/features/browse/browse_injector.dart": {
     "mtime": 1785707022.6628616,
     "ast_hash": "bf855e7e4206a1472d78bb6e79ecca01",
-    "semantic_hash": ""
+    "semantic_hash": "bf855e7e4206a1472d78bb6e79ecca01"
   },
   "lib/features/browse/data/browse_candidate_mapper.dart": {
     "mtime": 1786012686.6767259,
     "ast_hash": "cf8953e2de4074521b86691e5a654343",
-    "semantic_hash": ""
+    "semantic_hash": "cf8953e2de4074521b86691e5a654343"
   },
   "lib/features/browse/data/repositories/browse_repository_impl.dart": {
     "mtime": 1786012566.6068425,
     "ast_hash": "cc28ef5c25fc51a92247d045c40429c4",
-    "semantic_hash": ""
+    "semantic_hash": "cc28ef5c25fc51a92247d045c40429c4"
   },
   "lib/features/browse/domain/entities/browse_candidate.dart": {
     "mtime": 1785619814.897384,
@@ -287,42 +287,42 @@
   "lib/features/browse/domain/repositories/browse_repository.dart": {
     "mtime": 1785831053.1485798,
     "ast_hash": "0add9a3a4c38be51f267f91bbbf8ec0c",
-    "semantic_hash": ""
+    "semantic_hash": "0add9a3a4c38be51f267f91bbbf8ec0c"
   },
   "lib/features/browse/presentation/bloc/browse_bloc.dart": {
     "mtime": 1786033689.0526264,
     "ast_hash": "ce88295153d35bfd7a0f8153e7342a5b",
-    "semantic_hash": ""
+    "semantic_hash": "ce88295153d35bfd7a0f8153e7342a5b"
   },
   "lib/features/browse/presentation/bloc/browse_event.dart": {
     "mtime": 1785830964.483629,
     "ast_hash": "cb35aaf7c44a07f0b8d83107cf15ba1b",
-    "semantic_hash": ""
+    "semantic_hash": "cb35aaf7c44a07f0b8d83107cf15ba1b"
   },
   "lib/features/browse/presentation/bloc/browse_state.dart": {
     "mtime": 1785831053.1536422,
     "ast_hash": "2529b2eedf9938c0201caf1e781824a0",
-    "semantic_hash": ""
+    "semantic_hash": "2529b2eedf9938c0201caf1e781824a0"
   },
   "lib/features/browse/presentation/pages/browse_page.dart": {
     "mtime": 1785831053.1623757,
     "ast_hash": "c6a36cb36b5e6f67d3e242fab6f5e8e5",
-    "semantic_hash": ""
+    "semantic_hash": "c6a36cb36b5e6f67d3e242fab6f5e8e5"
   },
   "lib/features/browse/presentation/pages/candidate_profile_preview_page.dart": {
     "mtime": 1785967265.7566938,
     "ast_hash": "31edfded05c84314026cddc34cfce74e",
-    "semantic_hash": ""
+    "semantic_hash": "31edfded05c84314026cddc34cfce74e"
   },
   "lib/features/chat/chat_injector.dart": {
     "mtime": 1785785154.3364618,
     "ast_hash": "9c3bd9b8037af77723cd9891f5e7b296",
-    "semantic_hash": ""
+    "semantic_hash": "9c3bd9b8037af77723cd9891f5e7b296"
   },
   "lib/features/chat/data/repositories/chat_repository_impl.dart": {
     "mtime": 1785848223.1955678,
     "ast_hash": "e0c0eb0d9cd69a8d45d372a04988e866",
-    "semantic_hash": ""
+    "semantic_hash": "e0c0eb0d9cd69a8d45d372a04988e866"
   },
   "lib/features/chat/domain/entities/chat_bucket.dart": {
     "mtime": 1785590709.3411224,
@@ -332,7 +332,7 @@
   "lib/features/chat/domain/entities/chat_message.dart": {
     "mtime": 1785785154.3443177,
     "ast_hash": "b4e4588702b55b7db951b14ec6a668a3",
-    "semantic_hash": ""
+    "semantic_hash": "b4e4588702b55b7db951b14ec6a668a3"
   },
   "lib/features/chat/domain/entities/chat_thread_detail.dart": {
     "mtime": 1785590715.9244587,
@@ -342,17 +342,17 @@
   "lib/features/chat/domain/entities/chat_thread_summary.dart": {
     "mtime": 1785785154.3451855,
     "ast_hash": "f14aac1efe5602d4a5b1c5f875867baf",
-    "semantic_hash": ""
+    "semantic_hash": "f14aac1efe5602d4a5b1c5f875867baf"
   },
   "lib/features/chat/domain/repositories/chat_repository.dart": {
     "mtime": 1785785097.3939893,
     "ast_hash": "ee4b335613c02f2f537b7ad25de93a09",
-    "semantic_hash": ""
+    "semantic_hash": "ee4b335613c02f2f537b7ad25de93a09"
   },
   "lib/features/chat/presentation/bloc/chat_list_bloc.dart": {
     "mtime": 1785785154.3489463,
     "ast_hash": "b406cc9c0bb22524fe1ef786072e440d",
-    "semantic_hash": ""
+    "semantic_hash": "b406cc9c0bb22524fe1ef786072e440d"
   },
   "lib/features/chat/presentation/bloc/chat_list_event.dart": {
     "mtime": 1785496839.3017836,
@@ -362,22 +362,22 @@
   "lib/features/chat/presentation/bloc/chat_list_state.dart": {
     "mtime": 1785785154.3498476,
     "ast_hash": "4b43e128e48094335f75485c5be93342",
-    "semantic_hash": ""
+    "semantic_hash": "4b43e128e48094335f75485c5be93342"
   },
   "lib/features/chat/presentation/bloc/chat_thread_bloc.dart": {
     "mtime": 1785785154.3533757,
     "ast_hash": "063993257c791603754ea95bfd3a0788",
-    "semantic_hash": ""
+    "semantic_hash": "063993257c791603754ea95bfd3a0788"
   },
   "lib/features/chat/presentation/bloc/chat_thread_event.dart": {
     "mtime": 1785785163.606118,
     "ast_hash": "674e2d3fe4396da31440fc5f24d6b27d",
-    "semantic_hash": ""
+    "semantic_hash": "674e2d3fe4396da31440fc5f24d6b27d"
   },
   "lib/features/chat/presentation/bloc/chat_thread_state.dart": {
     "mtime": 1785785097.6550207,
     "ast_hash": "e566124cbc8ebfe612acefa6cb15db73",
-    "semantic_hash": ""
+    "semantic_hash": "e566124cbc8ebfe612acefa6cb15db73"
   },
   "lib/features/chat/presentation/bloc/pending_chat_message.dart": {
     "mtime": 1785567305.657285,
@@ -387,12 +387,12 @@
   "lib/features/chat/presentation/pages/chat_list_page.dart": {
     "mtime": 1785784537.4409974,
     "ast_hash": "9dba8d65fab27c5de0712484762bb86a",
-    "semantic_hash": ""
+    "semantic_hash": "9dba8d65fab27c5de0712484762bb86a"
   },
   "lib/features/chat/presentation/pages/chat_thread_page.dart": {
     "mtime": 1785786773.688443,
     "ast_hash": "069ff665f30d4018db4eb0e004bd8e7b",
-    "semantic_hash": ""
+    "semantic_hash": "069ff665f30d4018db4eb0e004bd8e7b"
   },
   "lib/features/location/data/repositories/location_repository_impl.dart": {
     "mtime": 1785441538.3415406,
@@ -442,12 +442,12 @@
   "lib/features/my_quizzes/data/repositories/my_quizzes_repository_impl.dart": {
     "mtime": 1785831135.8082135,
     "ast_hash": "f5845e286512ed06930fa6c58e320de0",
-    "semantic_hash": ""
+    "semantic_hash": "f5845e286512ed06930fa6c58e320de0"
   },
   "lib/features/my_quizzes/domain/entities/my_quiz_summary.dart": {
     "mtime": 1785831135.8041356,
     "ast_hash": "d94ddd61361c4b43e30dd4a481c036cb",
-    "semantic_hash": ""
+    "semantic_hash": "d94ddd61361c4b43e30dd4a481c036cb"
   },
   "lib/features/my_quizzes/domain/repositories/my_quizzes_repository.dart": {
     "mtime": 1785506699.7557764,
@@ -477,17 +477,17 @@
   "lib/features/my_quizzes/presentation/pages/my_quizzes_page.dart": {
     "mtime": 1785834040.8470879,
     "ast_hash": "e9b101b09c41ce5e1f6753ca695106f2",
-    "semantic_hash": ""
+    "semantic_hash": "e9b101b09c41ce5e1f6753ca695106f2"
   },
   "lib/features/onboarding/data/repositories/onboarding_repository_impl.dart": {
     "mtime": 1786012686.60875,
     "ast_hash": "5a1dcccf31fd02ab94fbde89914fb828",
-    "semantic_hash": ""
+    "semantic_hash": "5a1dcccf31fd02ab94fbde89914fb828"
   },
   "lib/features/onboarding/domain/entities/extended_info_options.dart": {
     "mtime": 1786012686.6110234,
     "ast_hash": "8376c58cd6e2395191e6fb05db627bd7",
-    "semantic_hash": ""
+    "semantic_hash": "8376c58cd6e2395191e6fb05db627bd7"
   },
   "lib/features/onboarding/domain/entities/gender.dart": {
     "mtime": 1784583823.9863088,
@@ -497,67 +497,67 @@
   "lib/features/onboarding/domain/entities/onboarding_draft.dart": {
     "mtime": 1786012686.612054,
     "ast_hash": "f8154da6c232b926843cbda2042a65fd",
-    "semantic_hash": ""
+    "semantic_hash": "f8154da6c232b926843cbda2042a65fd"
   },
   "lib/features/onboarding/domain/repositories/onboarding_repository.dart": {
     "mtime": 1786012470.6309261,
     "ast_hash": "a5f0245b4f5c35546d171793af364a47",
-    "semantic_hash": ""
+    "semantic_hash": "a5f0245b4f5c35546d171793af364a47"
   },
   "lib/features/onboarding/onboarding_injector.dart": {
     "mtime": 1786012686.615409,
     "ast_hash": "9794722e4b9de3bd4bfaff172cd12f83",
-    "semantic_hash": ""
+    "semantic_hash": "9794722e4b9de3bd4bfaff172cd12f83"
   },
   "lib/features/onboarding/presentation/bloc/onboarding_bloc.dart": {
     "mtime": 1786012686.6190474,
     "ast_hash": "57a6567d41f6e2d78df21b8920cadd97",
-    "semantic_hash": ""
+    "semantic_hash": "57a6567d41f6e2d78df21b8920cadd97"
   },
   "lib/features/onboarding/presentation/bloc/onboarding_event.dart": {
     "mtime": 1786012686.6197767,
     "ast_hash": "65f7cf618127a2ba4e671e98fd2dfe38",
-    "semantic_hash": ""
+    "semantic_hash": "65f7cf618127a2ba4e671e98fd2dfe38"
   },
   "lib/features/onboarding/presentation/bloc/onboarding_state.dart": {
     "mtime": 1786012686.6203475,
     "ast_hash": "4f8b4b7d22a1c83bceb8da1d7a8aa9dc",
-    "semantic_hash": ""
+    "semantic_hash": "4f8b4b7d22a1c83bceb8da1d7a8aa9dc"
   },
   "lib/features/onboarding/presentation/extended_info_labels.dart": {
     "mtime": 1786012686.6221676,
     "ast_hash": "14325048f6cb6cc5039345e268e55991",
-    "semantic_hash": ""
+    "semantic_hash": "14325048f6cb6cc5039345e268e55991"
   },
   "lib/features/onboarding/presentation/pages/onboarding_page.dart": {
     "mtime": 1786012686.6281884,
     "ast_hash": "b25555e5626a1c4976de0dc1c3e1fb1e",
-    "semantic_hash": ""
+    "semantic_hash": "b25555e5626a1c4976de0dc1c3e1fb1e"
   },
   "lib/features/onboarding/presentation/widgets/basic_info_step.dart": {
     "mtime": 1786012686.6326396,
     "ast_hash": "0b328247a0c5334017d4176c93116abb",
-    "semantic_hash": ""
+    "semantic_hash": "0b328247a0c5334017d4176c93116abb"
   },
   "lib/features/onboarding/presentation/widgets/extended_info_step.dart": {
     "mtime": 1786012686.6353002,
     "ast_hash": "dfa142510e724c6a523c2ab4e067eb79",
-    "semantic_hash": ""
+    "semantic_hash": "dfa142510e724c6a523c2ab4e067eb79"
   },
   "lib/features/onboarding/presentation/widgets/photos_step.dart": {
     "mtime": 1786012470.900364,
     "ast_hash": "6d336bda587f646da61c1abec85d6122",
-    "semantic_hash": ""
+    "semantic_hash": "6d336bda587f646da61c1abec85d6122"
   },
   "lib/features/onboarding/presentation/widgets/preferences_step.dart": {
     "mtime": 1786012686.6406465,
     "ast_hash": "9a6ba6e7c546ab37d55b53ef8f3649ae",
-    "semantic_hash": ""
+    "semantic_hash": "9a6ba6e7c546ab37d55b53ef8f3649ae"
   },
   "lib/features/premium/data/repositories/premium_repository_impl.dart": {
     "mtime": 1785779973.8472435,
     "ast_hash": "bc7e681da02152e61ea2c359697a4332",
-    "semantic_hash": ""
+    "semantic_hash": "bc7e681da02152e61ea2c359697a4332"
   },
   "lib/features/premium/domain/entities/premium_status.dart": {
     "mtime": 1785514099.4707992,
@@ -597,27 +597,27 @@
   "lib/features/premium/presentation/pages/daily_limit_paywall_page.dart": {
     "mtime": 1785954507.308794,
     "ast_hash": "cbc82082fbf2cc8cbe31308a818e499b",
-    "semantic_hash": ""
+    "semantic_hash": "cbc82082fbf2cc8cbe31308a818e499b"
   },
   "lib/features/premium/presentation/pages/photo_unlock_paywall_page.dart": {
     "mtime": 1785954314.3384635,
     "ast_hash": "363e9af434bf9cb82083395b37480728",
-    "semantic_hash": ""
+    "semantic_hash": "363e9af434bf9cb82083395b37480728"
   },
   "lib/features/premium/presentation/pages/quiz_credits_paywall_page.dart": {
     "mtime": 1785954939.8806574,
     "ast_hash": "75aabf7f5a9fcf5cf233c7e75984e8ed",
-    "semantic_hash": ""
+    "semantic_hash": "75aabf7f5a9fcf5cf233c7e75984e8ed"
   },
   "lib/features/premium/presentation/pages/retry_credits_paywall_page.dart": {
     "mtime": 1785954939.969475,
     "ast_hash": "c67e726196903ffaf926adf29152cfbd",
-    "semantic_hash": ""
+    "semantic_hash": "c67e726196903ffaf926adf29152cfbd"
   },
   "lib/features/premium/presentation/pages/retry_paywall_page.dart": {
     "mtime": 1785954423.441507,
     "ast_hash": "2e2e26d245754f6f6cb1e14e74235f4c",
-    "semantic_hash": ""
+    "semantic_hash": "2e2e26d245754f6f6cb1e14e74235f4c"
   },
   "lib/features/premium/presentation/widgets/paywall_benefit_row.dart": {
     "mtime": 1785528389.902985,
@@ -640,139 +640,119 @@
     "semantic_hash": "ae720e76a62143f9acd91921b4762d40"
   },
   "lib/features/premium/presentation/widgets/plan_tile.dart": {
-    "mtime": 1785955380.5072808,
+    "mtime": 1786213112.8017442,
     "ast_hash": "3aa01fbd09103a1ead2c9309d0857750",
-    "semantic_hash": ""
+    "semantic_hash": "3aa01fbd09103a1ead2c9309d0857750"
   },
   "lib/features/premium/presentation/widgets/subscription_tier_picker.dart": {
     "mtime": 1785955380.5056698,
     "ast_hash": "eff3a21abe0a75c3d05ad91b2724a32e",
-    "semantic_hash": ""
+    "semantic_hash": "eff3a21abe0a75c3d05ad91b2724a32e"
   },
   "lib/features/profile/data/repositories/profile_repository_impl.dart": {
     "mtime": 1786035593.1849377,
     "ast_hash": "531a651ed9dab64c6c9390f4efc39e47",
-    "semantic_hash": ""
+    "semantic_hash": "531a651ed9dab64c6c9390f4efc39e47"
   },
   "lib/features/profile/domain/entities/profile.dart": {
     "mtime": 1786012686.6460261,
     "ast_hash": "658a408d52185bb75214dd9a6bf93c0e",
-    "semantic_hash": ""
+    "semantic_hash": "658a408d52185bb75214dd9a6bf93c0e"
   },
   "lib/features/profile/domain/repositories/profile_repository.dart": {
     "mtime": 1786033842.532147,
     "ast_hash": "9703219524efab155ee3d516d46c9ab3",
-    "semantic_hash": ""
+    "semantic_hash": "9703219524efab155ee3d516d46c9ab3"
   },
   "lib/features/profile/presentation/bloc/profile_bloc.dart": {
     "mtime": 1786033842.7911537,
     "ast_hash": "0e62e00c64687758ff9db7362175815f",
-    "semantic_hash": ""
+    "semantic_hash": "0e62e00c64687758ff9db7362175815f"
   },
   "lib/features/profile/presentation/bloc/profile_event.dart": {
     "mtime": 1786033842.7044692,
     "ast_hash": "2d96c9051cf1f465d69fc243b6433060",
-    "semantic_hash": ""
+    "semantic_hash": "2d96c9051cf1f465d69fc243b6433060"
   },
   "lib/features/profile/presentation/bloc/profile_state.dart": {
     "mtime": 1786012686.652916,
     "ast_hash": "edf6155c7076a11fd705e670709b8cde",
-    "semantic_hash": ""
+    "semantic_hash": "edf6155c7076a11fd705e670709b8cde"
   },
   "lib/features/profile/presentation/pages/profile_page.dart": {
     "mtime": 1786034907.9182634,
     "ast_hash": "af6aefaf85a19b14382e0da25dae9dc1",
-    "semantic_hash": ""
+    "semantic_hash": "af6aefaf85a19b14382e0da25dae9dc1"
   },
   "lib/features/profile/profile_injector.dart": {
     "mtime": 1786012686.6743932,
     "ast_hash": "72852d38ae36b0a69eac186c0d7cc919",
-    "semantic_hash": ""
+    "semantic_hash": "72852d38ae36b0a69eac186c0d7cc919"
   },
   "lib/features/quiz_builder/data/category_cache_service.dart": {
     "mtime": 1785848216.1046836,
     "ast_hash": "4daf801c07430fa53c9a73849f3a7afb",
-    "semantic_hash": ""
+    "semantic_hash": "4daf801c07430fa53c9a73849f3a7afb"
   },
   "lib/features/quiz_builder/data/repositories/quiz_builder_repository_impl.dart": {
-    "mtime": 1785830914.2288415,
-    "ast_hash": "ae895c033ce63c63ad159eab444ca112",
-    "semantic_hash": ""
+    "mtime": 1786213108.3411374,
+    "ast_hash": "8d945e163b91efeedadc444db308ff21",
+    "semantic_hash": "8d945e163b91efeedadc444db308ff21"
   },
   "lib/features/quiz_builder/domain/entities/category.dart": {
     "mtime": 1785792058.2652664,
     "ast_hash": "88ac10aaa9004afe802d68c9e0d39047",
-    "semantic_hash": ""
+    "semantic_hash": "88ac10aaa9004afe802d68c9e0d39047"
   },
   "lib/features/quiz_builder/domain/entities/quiz_draft.dart": {
-    "mtime": 1785830897.893051,
-    "ast_hash": "d0b62da755414671b1151397f255c074",
-    "semantic_hash": ""
+    "mtime": 1786213108.3415139,
+    "ast_hash": "41dcd2bb376c109523aacb1f5173f307",
+    "semantic_hash": "41dcd2bb376c109523aacb1f5173f307"
   },
   "lib/features/quiz_builder/domain/entities/seed_question_suggestion.dart": {
     "mtime": 1785792058.2666392,
     "ast_hash": "2936a8469eb4f2e4fd5b6f8953df282d",
-    "semantic_hash": ""
+    "semantic_hash": "2936a8469eb4f2e4fd5b6f8953df282d"
   },
   "lib/features/quiz_builder/domain/repositories/quiz_builder_repository.dart": {
     "mtime": 1785830914.1472871,
     "ast_hash": "8d1efd69450d046d72b4213cb74aaaf1",
-    "semantic_hash": ""
+    "semantic_hash": "8d1efd69450d046d72b4213cb74aaaf1"
   },
   "lib/features/quiz_builder/presentation/bloc/quiz_builder_bloc.dart": {
-    "mtime": 1785830914.0662072,
-    "ast_hash": "19d0eee06cf1f70208807ff9b42e46d0",
-    "semantic_hash": ""
+    "mtime": 1786213108.3420815,
+    "ast_hash": "8238e31e0889d1ee0c2077a2d70fa807",
+    "semantic_hash": "8238e31e0889d1ee0c2077a2d70fa807"
   },
   "lib/features/quiz_builder/presentation/bloc/quiz_builder_event.dart": {
-    "mtime": 1785830897.9733264,
-    "ast_hash": "6df17bda70a29098b40ab5f7ca554520",
-    "semantic_hash": ""
+    "mtime": 1786213108.342307,
+    "ast_hash": "06f5c70fd826bc07fb958b9cdfb43f81",
+    "semantic_hash": "06f5c70fd826bc07fb958b9cdfb43f81"
   },
   "lib/features/quiz_builder/presentation/bloc/quiz_builder_state.dart": {
-    "mtime": 1785792058.2733343,
-    "ast_hash": "cca7dbda6cdd6b7c55297afc4243ab6f",
-    "semantic_hash": ""
-  },
-  "lib/features/quiz_builder/presentation/pages/add_question_page.dart": {
-    "mtime": 1785830914.3145893,
-    "ast_hash": "efb0f226b2152e1b3863212de9a96816",
-    "semantic_hash": ""
-  },
-  "lib/features/quiz_builder/presentation/pages/category_questions_review_page.dart": {
-    "mtime": 1785792058.2847502,
-    "ast_hash": "9316f393478e0788d39156d0465e4ce5",
-    "semantic_hash": ""
+    "mtime": 1786213108.3428564,
+    "ast_hash": "ffbe6b9f3c0813f3ad2d535b04928d7d",
+    "semantic_hash": "ffbe6b9f3c0813f3ad2d535b04928d7d"
   },
   "lib/features/quiz_builder/presentation/pages/quiz_builder_page.dart": {
-    "mtime": 1785792082.2781706,
-    "ast_hash": "94584d389e09100f9d5bc562a073704c",
-    "semantic_hash": ""
-  },
-  "lib/features/quiz_builder/presentation/widgets/category_list_step.dart": {
-    "mtime": 1785834028.6712334,
-    "ast_hash": "dfcfec983ff492be4fa0870e8b74f94b",
-    "semantic_hash": ""
-  },
-  "lib/features/quiz_builder/presentation/widgets/category_selection_step.dart": {
-    "mtime": 1785834028.5869603,
-    "ast_hash": "4b9f206c08127d95004b24cfc08a4f42",
-    "semantic_hash": ""
+    "mtime": 1786213108.3431728,
+    "ast_hash": "b4b3fce8cf67e002b82fed3637f4117c",
+    "semantic_hash": "b4b3fce8cf67e002b82fed3637f4117c"
   },
   "lib/features/quiz_builder/presentation/widgets/threshold_review_step.dart": {
-    "mtime": 1785834028.7924533,
-    "ast_hash": "606105f62e55cd20b1695e8315b6f490",
-    "semantic_hash": ""
+    "mtime": 1786213108.3439202,
+    "ast_hash": "069468228e9ee09892c9d99d59104bfe",
+    "semantic_hash": "069468228e9ee09892c9d99d59104bfe"
   },
   "lib/features/quiz_builder/quiz_builder_injector.dart": {
     "mtime": 1785792058.3006315,
     "ast_hash": "9cbc20769a498a6ca01e1c5e7a68c816",
-    "semantic_hash": ""
+    "semantic_hash": "9cbc20769a498a6ca01e1c5e7a68c816"
   },
   "lib/features/quiz_solve/data/repositories/quiz_solve_repository_impl.dart": {
     "mtime": 1786012991.170436,
     "ast_hash": "15272f8fc86b8237e964e2e9f595aeaa",
-    "semantic_hash": ""
+    "semantic_hash": "15272f8fc86b8237e964e2e9f595aeaa"
   },
   "lib/features/quiz_solve/domain/entities/quiz_attempt_result.dart": {
     "mtime": 1785481731.9477506,
@@ -802,67 +782,67 @@
   "lib/features/quiz_solve/presentation/bloc/quiz_solve_bloc.dart": {
     "mtime": 1785836138.0973918,
     "ast_hash": "9be6cfc5b2b84fe023730abb22e77fa1",
-    "semantic_hash": ""
+    "semantic_hash": "9be6cfc5b2b84fe023730abb22e77fa1"
   },
   "lib/features/quiz_solve/presentation/bloc/quiz_solve_event.dart": {
     "mtime": 1785836138.0949214,
     "ast_hash": "b868b9ab87685ed11cf4a9552989364f",
-    "semantic_hash": ""
+    "semantic_hash": "b868b9ab87685ed11cf4a9552989364f"
   },
   "lib/features/quiz_solve/presentation/bloc/quiz_solve_state.dart": {
     "mtime": 1785707058.532399,
     "ast_hash": "139a4326c9882f78f95db0d9d5a0f61c",
-    "semantic_hash": ""
+    "semantic_hash": "139a4326c9882f78f95db0d9d5a0f61c"
   },
   "lib/features/quiz_solve/presentation/pages/quiz_solve_page.dart": {
     "mtime": 1785836138.1049542,
     "ast_hash": "9605d52ceb0a8226ad0a6bb621a7c298",
-    "semantic_hash": ""
+    "semantic_hash": "9605d52ceb0a8226ad0a6bb621a7c298"
   },
   "lib/features/quiz_solve/quiz_solve_injector.dart": {
     "mtime": 1785707089.2168508,
     "ast_hash": "8cba90d3799a14467c6613140aed95a6",
-    "semantic_hash": ""
+    "semantic_hash": "8cba90d3799a14467c6613140aed95a6"
   },
   "lib/firebase_options.dart": {
     "mtime": 1785766431.2733786,
     "ast_hash": "5b4f6d8e2292fa86af4d6bb5baffbf50",
-    "semantic_hash": ""
+    "semantic_hash": "5b4f6d8e2292fa86af4d6bb5baffbf50"
   },
   "lib/l10n/generated/app_localizations.dart": {
-    "mtime": 1786034674.6872683,
-    "ast_hash": "ba27d2e924230ea26efaeec039a3fc23",
-    "semantic_hash": ""
+    "mtime": 1786213151.859993,
+    "ast_hash": "b6ec15755623e5fa2d2a7e9ebd57f3ee",
+    "semantic_hash": "b6ec15755623e5fa2d2a7e9ebd57f3ee"
   },
   "lib/l10n/generated/app_localizations_en.dart": {
-    "mtime": 1786034674.6813796,
-    "ast_hash": "1d3532c4c312500edb04c9f733c43a2a",
-    "semantic_hash": ""
+    "mtime": 1786213151.8520417,
+    "ast_hash": "3975fb4018708525ec51fbfea6ec6512",
+    "semantic_hash": "3975fb4018708525ec51fbfea6ec6512"
   },
   "lib/l10n/generated/app_localizations_tr.dart": {
-    "mtime": 1786034674.6843956,
-    "ast_hash": "35b28e510b22c98ddccd5aad06f67b77",
-    "semantic_hash": ""
+    "mtime": 1786213151.8563676,
+    "ast_hash": "91398cef82b8b88d5eaec4e59977b37d",
+    "semantic_hash": "91398cef82b8b88d5eaec4e59977b37d"
   },
   "lib/main.dart": {
-    "mtime": 1786010875.4021468,
+    "mtime": 1786163788.5708628,
     "ast_hash": "da6987aca784c02d22c51851f32214a2",
-    "semantic_hash": ""
+    "semantic_hash": "da6987aca784c02d22c51851f32214a2"
   },
   "lib/routes.dart": {
     "mtime": 1785784522.5136082,
     "ast_hash": "fb8d75f84466f5555a5851d4f57a8721",
-    "semantic_hash": ""
+    "semantic_hash": "fb8d75f84466f5555a5851d4f57a8721"
   },
   "lib/services/auth_service.dart": {
     "mtime": 1785929869.502464,
     "ast_hash": "b30424be6147b24c0970035b597f35ac",
-    "semantic_hash": ""
+    "semantic_hash": "b30424be6147b24c0970035b597f35ac"
   },
   "lib/services/firestore_paths.dart": {
     "mtime": 1785770097.8186092,
     "ast_hash": "e73324018ab3f5e6d3c688f9d0b7fec4",
-    "semantic_hash": ""
+    "semantic_hash": "e73324018ab3f5e6d3c688f9d0b7fec4"
   },
   "lib/services/phone_otp_service.dart": {
     "mtime": 1785404056.7024148,
@@ -872,12 +852,12 @@
   "lib/services/purchases_service.dart": {
     "mtime": 1785765363.6419673,
     "ast_hash": "62f219dbfa0bf926d8cbe9dc003cb271",
-    "semantic_hash": ""
+    "semantic_hash": "62f219dbfa0bf926d8cbe9dc003cb271"
   },
   "lib/services/remote_config_service.dart": {
     "mtime": 1785791957.1569374,
     "ast_hash": "cf0755a5cff0dbd30071cdc9c4e1f905",
-    "semantic_hash": ""
+    "semantic_hash": "cf0755a5cff0dbd30071cdc9c4e1f905"
   },
   "lib/services/settings_service.dart": {
     "mtime": 1785596557.8053067,
@@ -887,7 +867,7 @@
   "lib/services/storage_service.dart": {
     "mtime": 1786012807.261715,
     "ast_hash": "46ee48da95e2e3392b83bbcd5d3d156a",
-    "semantic_hash": ""
+    "semantic_hash": "46ee48da95e2e3392b83bbcd5d3d156a"
   },
   "lib/settings_cubit.dart": {
     "mtime": 1785596574.9240906,
@@ -902,12 +882,12 @@
   "lib/shared/presentation/pages/root_shell_page.dart": {
     "mtime": 1785786773.681417,
     "ast_hash": "5f2be8a341a6fba6e085ba991e6375db",
-    "semantic_hash": ""
+    "semantic_hash": "5f2be8a341a6fba6e085ba991e6375db"
   },
   "lib/shared/presentation/pages/splash_page.dart": {
     "mtime": 1786012686.6823256,
     "ast_hash": "c874e3a6011c36ea6644c4dc6caa4987",
-    "semantic_hash": ""
+    "semantic_hash": "c874e3a6011c36ea6644c4dc6caa4987"
   },
   "lib/shared/widgets/app_avatar.dart": {
     "mtime": 1784579529.9133968,
@@ -967,7 +947,7 @@
   "test/widget_test.dart": {
     "mtime": 1786033866.8939042,
     "ast_hash": "cca682ecb07d63792c58f9f35ebcb9bb",
-    "semantic_hash": ""
+    "semantic_hash": "cca682ecb07d63792c58f9f35ebcb9bb"
   },
   "README.md": {
     "mtime": 1784577755.482224,
@@ -1062,7 +1042,7 @@
   ".codex/hooks.json": {
     "mtime": 1785743914.9952621,
     "ast_hash": "4463e143c50ad360d9d457477dd2854c",
-    "semantic_hash": ""
+    "semantic_hash": "4463e143c50ad360d9d457477dd2854c"
   },
   "AGENTS.md": {
     "mtime": 1785743914.9950695,
@@ -1252,32 +1232,32 @@
   "lib/shared/data/moderation_repository_impl.dart": {
     "mtime": 1785757207.1848893,
     "ast_hash": "81f6c369f50ef6fe35bfc51e8a1edf28",
-    "semantic_hash": ""
+    "semantic_hash": "81f6c369f50ef6fe35bfc51e8a1edf28"
   },
   "lib/shared/domain/moderation_types.dart": {
     "mtime": 1785756941.4569898,
     "ast_hash": "e43431ba130ccf6bce62a665d688fa4a",
-    "semantic_hash": ""
+    "semantic_hash": "e43431ba130ccf6bce62a665d688fa4a"
   },
   "lib/shared/domain/repositories/moderation_repository.dart": {
     "mtime": 1785756941.5935676,
     "ast_hash": "405360f000d87d841486514e96c1dda8",
-    "semantic_hash": ""
+    "semantic_hash": "405360f000d87d841486514e96c1dda8"
   },
   "lib/shared/widgets/feedback_modal.dart": {
     "mtime": 1785758497.1146133,
     "ast_hash": "9f076f635baf63b53177fe7af9b5a407",
-    "semantic_hash": ""
+    "semantic_hash": "9f076f635baf63b53177fe7af9b5a407"
   },
   "lib/shared/widgets/report_modal.dart": {
     "mtime": 1785761094.5306203,
     "ast_hash": "0ed6e561cd74b530c87a677f017b7308",
-    "semantic_hash": ""
+    "semantic_hash": "0ed6e561cd74b530c87a677f017b7308"
   },
   "lib/services/notification_service.dart": {
     "mtime": 1785848244.3948455,
     "ast_hash": "dff08f5ea3c4c173b9124f437e618ff0",
-    "semantic_hash": ""
+    "semantic_hash": "dff08f5ea3c4c173b9124f437e618ff0"
   },
   "PUSH_NOTIFICATION_SPEC.md": {
     "mtime": 1785835363.9576018,
@@ -1287,27 +1267,27 @@
   "lib/services/cloud_functions_service.dart": {
     "mtime": 1785779973.3749042,
     "ast_hash": "a62f235a349a73cc6fd2d20d04037993",
-    "semantic_hash": ""
+    "semantic_hash": "a62f235a349a73cc6fd2d20d04037993"
   },
   "lib/features/chat/domain/entities/chat_message_page.dart": {
     "mtime": 1785785097.3173745,
     "ast_hash": "b119a221b6611799b445c019d5b7361a",
-    "semantic_hash": ""
+    "semantic_hash": "b119a221b6611799b445c019d5b7361a"
   },
   "lib/features/quiz_builder/data/onboarding_tutorial_service.dart": {
-    "mtime": 1785792058.2596605,
-    "ast_hash": "389c67424c24435aaec7b7f687898a0c",
-    "semantic_hash": ""
+    "mtime": 1786213108.3405514,
+    "ast_hash": "5fa817c3db7323e6d30d908258783687",
+    "semantic_hash": "5fa817c3db7323e6d30d908258783687"
   },
   "lib/features/quiz_builder/domain/entities/onboarding_tutorial_content.dart": {
     "mtime": 1785791957.2368188,
     "ast_hash": "2d869a49b8c031c08a11c8946ff620d8",
-    "semantic_hash": ""
+    "semantic_hash": "2d869a49b8c031c08a11c8946ff620d8"
   },
   "lib/features/quiz_builder/presentation/widgets/onboarding_tutorial_sheet.dart": {
     "mtime": 1785792058.2961926,
     "ast_hash": "cc20016944ab874f0d56c0eb4bcf14a7",
-    "semantic_hash": ""
+    "semantic_hash": "cc20016944ab874f0d56c0eb4bcf14a7"
   },
   "ONBOARDING_TUTORIALS_FIRESTORE_SPEC.md": {
     "mtime": 1785792039.161708,
@@ -1322,32 +1302,32 @@
   "lib/shared/domain/quiz_language.dart": {
     "mtime": 1785830897.810732,
     "ast_hash": "cfbe58371fd6b2c151929caf75e7052e",
-    "semantic_hash": ""
+    "semantic_hash": "cfbe58371fd6b2c151929caf75e7052e"
   },
   "lib/features/premium/presentation/widgets/subscription_purchase_footer.dart": {
     "mtime": 1785954939.794629,
     "ast_hash": "bee8de69d83bdccb1aac539aa2fd022e",
-    "semantic_hash": ""
+    "semantic_hash": "bee8de69d83bdccb1aac539aa2fd022e"
   },
   "lib/shared/widgets/app_legal_notice.dart": {
     "mtime": 1785954957.4612908,
     "ast_hash": "851e7c169234a0fa9579ab31c6b416cf",
-    "semantic_hash": ""
+    "semantic_hash": "851e7c169234a0fa9579ab31c6b416cf"
   },
   "lib/shared/widgets/zoomable_photo_viewer.dart": {
     "mtime": 1785967216.7712183,
     "ast_hash": "7db7b577d953e93e0954dc3e2f52aaa5",
-    "semantic_hash": ""
+    "semantic_hash": "7db7b577d953e93e0954dc3e2f52aaa5"
   },
   "lib/shared/domain/user_photo.dart": {
     "mtime": 1786012686.6033068,
     "ast_hash": "db39152f39b2d583567fa01a8b944fba",
-    "semantic_hash": ""
+    "semantic_hash": "db39152f39b2d583567fa01a8b944fba"
   },
   "test/user_photo_test.dart": {
     "mtime": 1786012778.5296474,
     "ast_hash": "ffeecd222784695b70d35c1c58b74ab9",
-    "semantic_hash": ""
+    "semantic_hash": "ffeecd222784695b70d35c1c58b74ab9"
   },
   "PHOTO_MODERATION_ADMIN_GUIDE.md": {
     "mtime": 1786012875.917694,
@@ -1357,11 +1337,16 @@
   "test/browse_bloc_test.dart": {
     "mtime": 1786033724.6626003,
     "ast_hash": "dc87c5ce06e79d0ed197b05c971e0c48",
-    "semantic_hash": ""
+    "semantic_hash": "dc87c5ce06e79d0ed197b05c971e0c48"
   },
   "test/profile_bloc_test.dart": {
     "mtime": 1786033932.565378,
     "ast_hash": "aa8cf880552e6ce31ecdbd0581d6f4ce",
-    "semantic_hash": ""
+    "semantic_hash": "aa8cf880552e6ce31ecdbd0581d6f4ce"
+  },
+  "lib/features/quiz_builder/presentation/widgets/interest_question_step.dart": {
+    "mtime": 1786213108.3435678,
+    "ast_hash": "fe5dd88932f46ee1cfc5798db603d7c0",
+    "semantic_hash": "fe5dd88932f46ee1cfc5798db603d7c0"
   }
 }

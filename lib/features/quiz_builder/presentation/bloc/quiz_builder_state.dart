@@ -23,6 +23,7 @@ class QuizBuilderState extends Equatable {
     this.isComplete = false,
     this.seedSuggestions = const [],
     this.isLoadingSeedSuggestions = false,
+    this.minThresholdWarningShown = false,
   });
 
   final QuizBuilderStep step;
@@ -51,7 +52,13 @@ class QuizBuilderState extends Equatable {
   final List<SeedQuestionSuggestion> seedSuggestions;
   final bool isLoadingSeedSuggestions;
 
-  bool get canProceedFromInterestQuestion => draft.hasAllFiveQuestions;
+  /// Set the first time the user tries to drop the passing threshold below
+  /// [minRecommendedThreshold] — flips false to true once and stays there,
+  /// so the "can't go lower" explanation is only ever shown once per
+  /// quiz-creation session, not on every subsequent attempt.
+  final bool minThresholdWarningShown;
+
+  bool get canProceedFromInterestQuestion => draft.hasMinimumQuestions;
 
   QuizBuilderState copyWith({
     QuizBuilderStep? step,
@@ -73,6 +80,7 @@ class QuizBuilderState extends Equatable {
     bool? isComplete,
     List<SeedQuestionSuggestion>? seedSuggestions,
     bool? isLoadingSeedSuggestions,
+    bool? minThresholdWarningShown,
   }) {
     return QuizBuilderState(
       step: step ?? this.step,
@@ -101,6 +109,8 @@ class QuizBuilderState extends Equatable {
       seedSuggestions: seedSuggestions ?? this.seedSuggestions,
       isLoadingSeedSuggestions:
           isLoadingSeedSuggestions ?? this.isLoadingSeedSuggestions,
+      minThresholdWarningShown:
+          minThresholdWarningShown ?? this.minThresholdWarningShown,
     );
   }
 
@@ -120,5 +130,6 @@ class QuizBuilderState extends Equatable {
     isComplete,
     seedSuggestions,
     isLoadingSeedSuggestions,
+    minThresholdWarningShown,
   ];
 }

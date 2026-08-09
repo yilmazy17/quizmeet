@@ -674,6 +674,30 @@ abstract class AppLocalizations {
   /// **'Sample questions are shown in the language you select'**
   String get quizLanguageHelper;
 
+  /// No description provided for @quizBuilderLanguageLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the language now will reset your quiz and start it over from scratch'**
+  String get quizBuilderLanguageLockedHint;
+
+  /// No description provided for @quizBuilderLanguageResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your quiz?'**
+  String get quizBuilderLanguageResetTitle;
+
+  /// No description provided for @quizBuilderLanguageResetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the language will clear every question you\'ve added so far. This can\'t be undone.'**
+  String get quizBuilderLanguageResetMessage;
+
+  /// No description provided for @quizBuilderLanguageResetConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get quizBuilderLanguageResetConfirmAction;
+
   /// No description provided for @quizLanguageTurkish.
   ///
   /// In en, this message translates to:
@@ -689,7 +713,7 @@ abstract class AppLocalizations {
   /// No description provided for @quizBuilderSelectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} / 5 added'**
+  /// **'{count} / 15 added'**
   String quizBuilderSelectedCount(int count);
 
   /// No description provided for @quizBuilderPickCategoryHint.
@@ -704,17 +728,35 @@ abstract class AppLocalizations {
   /// **'Please select...'**
   String get quizBuilderCategoryDropdownHint;
 
+  /// No description provided for @quizBuilderSubcategoryDropdownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Detail'**
+  String get quizBuilderSubcategoryDropdownHint;
+
   /// No description provided for @quizBuilderSelectedLabel.
   ///
   /// In en, this message translates to:
   /// **'Selected: {category}'**
   String quizBuilderSelectedLabel(String category);
 
+  /// No description provided for @quizBuilderPreviousQuestionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous questions (tap to edit)'**
+  String get quizBuilderPreviousQuestionsLabel;
+
   /// No description provided for @quizBuilderStep2Subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Pick a category (and subcategory) and write its question together — repeat for all 5 interests'**
+  /// **'Pick a category (and subcategory) and write its question together — add between 5 and 15 interests'**
   String get quizBuilderStep2Subtitle;
+
+  /// No description provided for @addAnotherQuestionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add another question'**
+  String get addAnotherQuestionAction;
 
   /// No description provided for @editQuestionPageTitle.
   ///
@@ -781,6 +823,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total {count} questions'**
   String totalQuestionsIndicator(int count);
+
+  /// No description provided for @quizBuilderMinThresholdWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'For the best experience, the passing threshold can\'t be set lower than {min} out of {total}.'**
+  String quizBuilderMinThresholdWarning(int min, int total);
 
   /// No description provided for @publishQuizAction.
   ///
@@ -1744,6 +1792,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlimited profile previews'**
   String get photoPaywallBenefit2;
+
+  /// No description provided for @candidatePhotosUnderVerificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos are under verification'**
+  String get candidatePhotosUnderVerificationTitle;
+
+  /// No description provided for @candidatePhotosUnderVerificationSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Their photos aren\'t visible yet — check back once they\'re approved.'**
+  String get candidatePhotosUnderVerificationSubtitle;
 
   /// No description provided for @dailyLimitPaywallTitle.
   ///

@@ -153,20 +153,27 @@
   "quizBuilderStep1Title": "Add an interest & its question",
   "quizLanguageLabel": "Quiz Language",
   "quizLanguageHelper": "Sample questions are shown in the language you select",
+  "quizBuilderLanguageLockedHint": "Changing the language now will reset your quiz and start it over from scratch",
+  "quizBuilderLanguageResetTitle": "Reset your quiz?",
+  "quizBuilderLanguageResetMessage": "Changing the language will clear every question you've added so far. This can't be undone.",
+  "quizBuilderLanguageResetConfirmAction": "Reset",
   "quizLanguageTurkish": "Turkish",
   "quizLanguageEnglish": "English",
-  "quizBuilderSelectedCount": "{count} / 5 added",
+  "quizBuilderSelectedCount": "{count} / 15 added",
   "@quizBuilderSelectedCount": {
     "placeholders": {"count": {"type": "int"}}
   },
   "quizBuilderPickCategoryHint": "Pick a category above to write its question",
   "quizBuilderCategoryDropdownHint": "Please select...",
+  "quizBuilderSubcategoryDropdownHint": "Detail",
   "quizBuilderSelectedLabel": "Selected: {category}",
   "@quizBuilderSelectedLabel": {
     "placeholders": {"category": {"type": "String"}}
   },
+  "quizBuilderPreviousQuestionsLabel": "Previous questions (tap to edit)",
 
-  "quizBuilderStep2Subtitle": "Pick a category (and subcategory) and write its question together — repeat for all 5 interests",
+  "quizBuilderStep2Subtitle": "Pick a category (and subcategory) and write its question together — add between 5 and 15 interests",
+  "addAnotherQuestionAction": "+ Add another question",
   "editQuestionPageTitle": "Edit question",
   "suggestAnotherQuestion": "↻ Suggest another question",
   "writeYourOwnQuestionHint": "No suggestion yet — write your own question",
@@ -187,6 +194,13 @@
   "totalQuestionsIndicator": "Total {count} questions",
   "@totalQuestionsIndicator": {
     "placeholders": {"count": {"type": "int"}}
+  },
+  "quizBuilderMinThresholdWarning": "For the best experience, the passing threshold can't be set lower than {min} out of {total}.",
+  "@quizBuilderMinThresholdWarning": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "total": {"type": "int"}
+    }
   },
   "publishQuizAction": "Publish your quiz",
   "deleteAction": "Delete",
@@ -419,6 +433,9 @@
   "photoPaywallSubtitle": "Unlock every photo of everyone you discover with a subscription — no quiz required.",
   "photoPaywallBenefit1": "See everyone's photos without solving their quiz",
   "photoPaywallBenefit2": "Unlimited profile previews",
+
+  "candidatePhotosUnderVerificationTitle": "Photos are under verification",
+  "candidatePhotosUnderVerificationSubtitle": "Their photos aren't visible yet — check back once they're approved.",
 
   "dailyLimitPaywallTitle": "You're Out of Daily Quizzes",
   "dailyLimitPaywallSubtitle": "You've used today's {limit} free quiz attempts. Go Premium to solve without limits.",

@@ -13,12 +13,13 @@ class ErrorReporter {
     if (kDebugMode) {
       debugPrint('[ErrorReporter]${context != null ? ' ($context)' : ''}: $error');
       debugPrintStack(stackTrace: stackTrace);
+    } else {
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stackTrace,
+        reason: context,
+        fatal: fatal,
+      );
     }
-    FirebaseCrashlytics.instance.recordError(
-      error,
-      stackTrace,
-      reason: context,
-      fatal: fatal,
-    );
   }
 }

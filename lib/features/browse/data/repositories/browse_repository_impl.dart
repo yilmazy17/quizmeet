@@ -1,4 +1,7 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/widgets.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../../core/error/failure.dart';
@@ -54,7 +57,7 @@ class BrowseRepositoryImpl implements BrowseRepository {
       final interestedInGender = own['interestedInGender'] as String?;
       final ownCategoryIds = _stringList(own['activeQuizCategoryIds']).toSet();
       final ownLocation = own['location'] as GeoPoint?;
-
+      
       // Already-matched people move to Chat, not Browse — bidirectional: a
       // match is live whether *we* solved *their* quiz (we're solverId) or
       // *they* solved *ours* (we're targetId), and either side should stop

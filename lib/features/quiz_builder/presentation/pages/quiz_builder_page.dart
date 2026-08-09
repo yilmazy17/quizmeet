@@ -6,11 +6,13 @@ import '../../../../core/di/injector.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
+import '../../../../shared/widgets/app_secondary_button.dart';
 import '../bloc/quiz_builder_bloc.dart';
 import '../bloc/quiz_builder_event.dart';
 import '../bloc/quiz_builder_state.dart';
 import '../../data/onboarding_tutorial_service.dart';
 import '../../domain/entities/onboarding_tutorial_content.dart';
+import '../../domain/entities/quiz_draft.dart';
 import '../widgets/interest_question_step.dart';
 import '../widgets/onboarding_tutorial_sheet.dart';
 import '../widgets/threshold_review_step.dart';
@@ -61,7 +63,7 @@ class _QuizBuilderViewState extends State<_QuizBuilderView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _showTutorial(OnboardingTutorialStep.categorySelection);
+      _showTutorial(OnboardingTutorialStep.addQuestion);
     });
   }
 
@@ -90,107 +92,138 @@ class _QuizBuilderViewState extends State<_QuizBuilderView> {
     return Scaffold(
       appBar: canPop ? AppBar() : null,
       body: SafeArea(
-        child: BlocConsumer<QuizBuilderBloc, QuizBuilderState>(
-          listenWhen: (previous, current) =>
-              previous.step != current.step ||
-              current.actionFailure != null ||
-              (current.isComplete && !previous.isComplete),
-          listener: (context, state) {
-            _showTutorial(switch (state.step) {
-              QuizBuilderStep.interestQuestion =>
-                OnboardingTutorialStep.categorySelection,
-              QuizBuilderStep.review => OnboardingTutorialStep.thresholdReview,
-            });
-            if (state.isComplete) {
-              context.read<AppGateCubit>().refresh();
-              widget.onPublished?.call();
-              if (Navigator.of(context).canPop()) Navigator.of(context).pop();
-              return;
-            }
-            if (state.actionFailure != null) {
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
-            }
-          },
-          builder: (context, state) {
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          SizedBox(
-                            width: 40,
-                            child: state.step == QuizBuilderStep.review
-                                ? IconButton(
-                                    padding: EdgeInsets.zero,
-                                    onPressed: () =>
-                                        context.read<QuizBuilderBloc>().add(
-                                          const QuizBuilderStepBackRequested(),
-                                        ),
-                                    icon: const Icon(
-                                      Icons.arrow_back_ios_new,
-                                      size: 16,
-                                    ),
-                                  )
-                                : null,
+        child: MultiBlocListener(
+          listeners: [
+            // Each concern below has its own precise, edge-triggered
+            // listenWhen. They used to be OR'd into one shared listener
+            // whose body re-checked raw state values instead of "did my
+            // condition just become true" — so e.g. clicking "Add another
+            // question" or "Cancel" (which only changes `step`) still
+            // re-ran the whole listener body, and since flags like
+            // `minThresholdWarningShown` stay true forever by design, its
+            // SnackBar kept reappearing on every unrelated step change.
+            // Splitting into separate listeners means each one only fires
+            // for its own transition.
+            BlocListener<QuizBuilderBloc, QuizBuilderState>(
+              listenWhen: (previous, current) => previous.step != current.step,
+              listener: (context, state) {
+                _showTutorial(switch (state.step) {
+                  QuizBuilderStep.interestQuestion =>
+                    OnboardingTutorialStep.addQuestion,
+                  QuizBuilderStep.review =>
+                    OnboardingTutorialStep.thresholdReview,
+                });
+              },
+            ),
+            BlocListener<QuizBuilderBloc, QuizBuilderState>(
+              listenWhen: (previous, current) =>
+                  current.isComplete && !previous.isComplete,
+              listener: (context, state) {
+                context.read<AppGateCubit>().refresh();
+                widget.onPublished?.call();
+                if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+              },
+            ),
+            BlocListener<QuizBuilderBloc, QuizBuilderState>(
+              listenWhen: (previous, current) =>
+                  current.actionFailure != null &&
+                  current.actionFailure != previous.actionFailure,
+              listener: (context, state) {
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(content: Text(l10n.genericErrorTitle)),
+                  );
+              },
+            ),
+            BlocListener<QuizBuilderBloc, QuizBuilderState>(
+              listenWhen: (previous, current) =>
+                  !previous.minThresholdWarningShown &&
+                  current.minThresholdWarningShown,
+              listener: (context, state) {
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        l10n.quizBuilderMinThresholdWarning(
+                          minRecommendedThreshold(
+                            state.draft.totalQuestionCount,
                           ),
-                          Expanded(
-                            child: Text(
-                              _subtitleFor(state, l10n),
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.labelMedium
-                                  ?.copyWith(color: brand.muted),
-                            ),
-                          ),
-                          const SizedBox(width: 40),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        _titleFor(state.step, l10n),
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      if (state.step == QuizBuilderStep.interestQuestion &&
-                          state.editingLocalId == null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          l10n.quizBuilderStep2Subtitle,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodySmall?.copyWith(color: brand.muted),
+                          state.draft.totalQuestionCount,
                         ),
-                      ],
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: switch (state.step) {
-                      QuizBuilderStep.interestQuestion => InterestQuestionStep(
-                        key: ValueKey(
-                          state.editingLocalId ??
-                              'slot-${state.draft.questions.length}',
-                        ),
-                        tutorialsEnabled: widget.tutorialsEnabled,
                       ),
-                      QuizBuilderStep.review => const ThresholdReviewStep(),
-                    },
-                  ),
-                ),
-                if (state.step == QuizBuilderStep.review)
+                    ),
+                  );
+              },
+            ),
+          ],
+          child: BlocBuilder<QuizBuilderBloc, QuizBuilderState>(
+            builder: (context, state) {
+              return Column(
+                children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
-                    child: _PrimaryAction(state: state),
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const SizedBox(width: 40),
+                            Expanded(
+                              child: Text(
+                                _subtitleFor(state, l10n),
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.labelMedium
+                                    ?.copyWith(color: brand.muted),
+                              ),
+                            ),
+                            const SizedBox(width: 40),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _titleFor(state.step, l10n),
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                        if (state.step == QuizBuilderStep.interestQuestion &&
+                            state.editingLocalId == null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            l10n.quizBuilderStep2Subtitle,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodySmall?.copyWith(color: brand.muted),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-              ],
-            );
-          },
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: switch (state.step) {
+                        QuizBuilderStep.interestQuestion =>
+                          InterestQuestionStep(
+                            key: ValueKey(
+                              state.editingLocalId ??
+                                  'slot-${state.draft.questions.length}',
+                            ),
+                            tutorialsEnabled: widget.tutorialsEnabled,
+                          ),
+                        QuizBuilderStep.review => const ThresholdReviewStep(),
+                      },
+                    ),
+                  ),
+                  if (state.step == QuizBuilderStep.review)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+                      child: _ReviewFooter(state: state),
+                    ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -215,8 +248,10 @@ class _QuizBuilderViewState extends State<_QuizBuilderView> {
 
 /// Only ever built for [QuizBuilderStep.review] — the interest+question
 /// step has its own save/cancel buttons built into `InterestQuestionStep`.
-class _PrimaryAction extends StatelessWidget {
-  const _PrimaryAction({required this.state});
+/// Fixed above the scrollable question list so both actions stay reachable
+/// without scrolling.
+class _ReviewFooter extends StatelessWidget {
+  const _ReviewFooter({required this.state});
 
   final QuizBuilderState state;
 
@@ -225,10 +260,23 @@ class _PrimaryAction extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<QuizBuilderBloc>();
 
-    return AppPrimaryButton(
-      label: l10n.publishQuizAction,
-      isLoading: state.isPublishing,
-      onPressed: () => bloc.add(const QuizBuilderPublishRequested()),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (!state.draft.hasMaximumQuestions) ...[
+          AppSecondaryButton(
+            label: l10n.addAnotherQuestionAction,
+            onPressed: () =>
+                bloc.add(const QuizBuilderAddAnotherQuestionRequested()),
+          ),
+          const SizedBox(height: 9),
+        ],
+        AppPrimaryButton(
+          label: l10n.publishQuizAction,
+          isLoading: state.isPublishing,
+          onPressed: () => bloc.add(const QuizBuilderPublishRequested()),
+        ),
+      ],
     );
   }
 }

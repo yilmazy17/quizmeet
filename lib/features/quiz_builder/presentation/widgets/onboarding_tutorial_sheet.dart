@@ -17,6 +17,7 @@ class OnboardingTutorialSheet {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
+      isDismissible: false,
       builder: (sheetContext) => _TutorialSheetBody(content: content),
     );
   }
@@ -45,14 +46,16 @@ class _TutorialSheetBody extends StatelessWidget {
           children: [
             Text(
               content.title,
-              style: Theme.of(context).textTheme.headlineSmall,
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 14),
             Text(
               content.body,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(color: brand.muted, height: 1.45),
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: brand.muted,
+                height: 1.45,
+                fontSize: 17,
+              ),
             ),
             const SizedBox(height: 24),
             AppPrimaryButton(

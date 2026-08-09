@@ -61,7 +61,7 @@ class CategoryCacheService {
     final snapshot = await _firestore
         .collection(FirestorePaths.categories)
         .get();
-    final categories = snapshot.docs.map(_categoryFromDoc).toList();
+    final categories = _withGeneralFirst(snapshot.docs.map(_categoryFromDoc));
     _categories = categories;
     // debugPrint(
     //   '[CategoryCache] categories: ${categories.length} doc(s) -> ${categories.map((c) => c.id).toList()}',
@@ -72,7 +72,7 @@ class CategoryCacheService {
         .snapshots()
         .listen(
           (s) {
-            _categories = s.docs.map(_categoryFromDoc).toList();
+            _categories = _withGeneralFirst(s.docs.map(_categoryFromDoc));
             // debugPrint(
             //   '[CategoryCache] categories updated: ${_categories!.length} doc(s) -> ${_categories!.map((c) => c.id).toList()}',
             // );
@@ -82,6 +82,17 @@ class CategoryCacheService {
         );
 
     return categories;
+  }
+
+  /// "General" is the always-covered default category (see
+  /// `QuizBuilderBloc._onStarted`, which auto-picks it for the first
+  /// interest+question slot) — surfacing it first in the category dropdown
+  /// too, rather than wherever it happens to fall in Firestore's returned
+  /// order, makes that the same category the picker already lands on.
+  static List<Category> _withGeneralFirst(Iterable<Category> categories) {
+    final general = categories.where((c) => c.id == 'general');
+    final rest = categories.where((c) => c.id != 'general');
+    return [...general, ...rest];
   }
 
   Future<List<Subcategory>> subcategories(String categoryId) {

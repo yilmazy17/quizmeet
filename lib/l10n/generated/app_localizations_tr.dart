@@ -312,6 +312,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get quizLanguageHelper => 'Örnek sorular seçtiğin dilde gösterilir';
 
   @override
+  String get quizBuilderLanguageLockedHint =>
+      'Dili şimdi değiştirmek quizini sıfırlar ve baştan başlatır';
+
+  @override
+  String get quizBuilderLanguageResetTitle => 'Quizin sıfırlansın mı?';
+
+  @override
+  String get quizBuilderLanguageResetMessage =>
+      'Dili değiştirmek şimdiye kadar eklediğin tüm soruları silecek. Bu geri alınamaz.';
+
+  @override
+  String get quizBuilderLanguageResetConfirmAction => 'Sıfırla';
+
+  @override
   String get quizLanguageTurkish => 'Türkçe';
 
   @override
@@ -319,7 +333,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String quizBuilderSelectedCount(int count) {
-    return '$count / 5 eklendi';
+    return '$count / 15 eklendi';
   }
 
   @override
@@ -330,13 +344,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get quizBuilderCategoryDropdownHint => 'Lütfen seçiniz...';
 
   @override
+  String get quizBuilderSubcategoryDropdownHint => 'Detay';
+
+  @override
   String quizBuilderSelectedLabel(String category) {
     return 'Seçili: $category';
   }
 
   @override
+  String get quizBuilderPreviousQuestionsLabel =>
+      'Önceki sorular (düzenlemek için dokun)';
+
+  @override
   String get quizBuilderStep2Subtitle =>
-      'Bir kategori (ve varsa alt kategori) seç ve sorusunu birlikte yaz — bunu 5 ilgi alanı için tekrarla';
+      'Bir kategori (ve varsa alt kategori) seç ve sorusunu birlikte yaz — en az 5, en fazla 15 ilgi alanı ekleyebilirsin';
+
+  @override
+  String get addAnotherQuestionAction => '+ Başka soru ekle';
 
   @override
   String get editQuestionPageTitle => 'Soruyu düzenle';
@@ -376,6 +400,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String totalQuestionsIndicator(int count) {
     return 'Toplam $count soru';
+  }
+
+  @override
+  String quizBuilderMinThresholdWarning(int min, int total) {
+    return 'En iyi deneyim için geçme eşiği $total sorudan $min altına düşürülemez.';
   }
 
   @override
@@ -927,6 +956,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get photoPaywallBenefit2 => 'Sınırsız profil önizleme';
+
+  @override
+  String get candidatePhotosUnderVerificationTitle =>
+      'Fotoğraflar doğrulama aşamasında';
+
+  @override
+  String get candidatePhotosUnderVerificationSubtitle =>
+      'Fotoğrafları henüz görünür değil — onaylandığında tekrar kontrol et.';
 
   @override
   String get dailyLimitPaywallTitle => 'Günlük Quiz Hakların Bitti';

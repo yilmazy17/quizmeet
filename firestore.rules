@@ -236,6 +236,19 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Written only by the unauthenticated `joinWaitingList` Cloud Function
+    // (Admin SDK bypasses these rules) for the triviameet.com landing page;
+    // no client, signed in or not, reads or writes these directly.
+    match /waitingList/{entryId} {
+      allow read, write: if false;
+    }
+
+    // Per-IP rate-limit counters for `joinWaitingList` — server-internal
+    // bookkeeping only.
+    match /waitingListRateLimits/{ip} {
+      allow read, write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -43,7 +43,8 @@ class _OnboardingView extends StatelessWidget {
       body: SafeArea(
         child: BlocConsumer<OnboardingBloc, OnboardingState>(
           listenWhen: (previous, current) =>
-              current.actionFailure != null ||
+              (current.actionFailure != null &&
+                  current.actionFailure != previous.actionFailure) ||
               (current.isComplete && !previous.isComplete),
           listener: (context, state) {
             if (state.isComplete) {

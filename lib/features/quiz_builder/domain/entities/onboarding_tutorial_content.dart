@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
 
 enum OnboardingTutorialStep {
-  categorySelection('categorySelection'),
-  categoryList('categoryList'),
   addQuestion('addQuestion'),
   thresholdReview('thresholdReview');
 

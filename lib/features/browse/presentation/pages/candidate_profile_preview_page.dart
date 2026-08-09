@@ -209,7 +209,7 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
                           width: double.infinity,
                           height: 320,
                           child: candidate.mainPhotoUrl == null
-                              ? ColoredBox(color: brand.elevatedSurface)
+                              ? const _NoVerifiedPhotosPlaceholder()
                               : ((widget.alreadyMatched || _isPremium) &&
                                     candidate.photoUrls.length > 1)
                               ? _PhotoGallery(
@@ -471,6 +471,65 @@ class _CandidateProfileBodyState extends State<CandidateProfileBody> {
       if (category.id == categoryId) return category.localizedName(locale);
     }
     return categoryId;
+  }
+}
+
+/// Shown instead of a photo when this person has none that have cleared
+/// moderation yet — `mapUserDocToBrowseCandidate` only ever surfaces
+/// verified photos (see its doc comment), so a `null` `mainPhotoUrl` means
+/// "still pending review", not "no photos uploaded". Applies equally to
+/// Browse and to an already-matched Chat counterparty — an unverified
+/// photo must stay hidden from the other person either way.
+class _NoVerifiedPhotosPlaceholder extends StatelessWidget {
+  const _NoVerifiedPhotosPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final brand = context.quizmeetColors;
+    return ColoredBox(
+      color: brand.elevatedSurface,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  gradient: brand.gradient,
+                  borderRadius: AppRadii.avatar,
+                ),
+                child: Icon(
+                  Icons.hourglass_top_outlined,
+                  color: brand.onGradient,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.candidatePhotosUnderVerificationTitle,
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.candidatePhotosUnderVerificationSubtitle,
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: brand.muted),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

@@ -1151,3 +1151,163 @@ export const revenueCatWebhook = onRequest({ secrets: [revenueCatWebhookAuthHead
 
   res.status(200).send("ok");
 });
+
+// ---------------------------------------------------------------------------
+// joinWaitingList
+// ---------------------------------------------------------------------------
+
+/** Exact origins the pre-launch landing page is served from. */
+const WAITING_LIST_ALLOWED_ORIGINS = new Set(["https://triviameet.com", "https://www.triviameet.com"]);
+
+/**
+ * Per-IP cap, tracked in `waitingListRateLimits/{ip}` — there's no signed-in
+ * user to key a rate limit off of, since this endpoint is intentionally
+ * unauthenticated.
+ */
+const WAITING_LIST_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const WAITING_LIST_RATE_LIMIT_MAX_REQUESTS = 5;
+
+const WAITING_LIST_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** dd.mm.yy, matching the landing page's date input exactly. */
+const WAITING_LIST_DATE_OF_BIRTH_REGEX = /^\d{2}\.\d{2}\.\d{2}$/;
+
+function isNonEmptyString(value: unknown, maxLength: number): value is string {
+  return typeof value === "string" && value.trim().length > 0 && value.trim().length <= maxLength;
+}
+
+/**
+ * Returns the request's origin if it's the landing page, checking the
+ * `Origin` header first and falling back to `Referer` (some same-origin
+ * form submissions omit `Origin`). Returns `null` for everything else,
+ * which the caller treats as "reject".
+ */
+function allowedWaitingListOrigin(req: { get(name: string): string | undefined }): string | null {
+  const origin = req.get("origin");
+  if (origin && WAITING_LIST_ALLOWED_ORIGINS.has(origin)) return origin;
+
+  const referer = req.get("referer");
+  if (referer) {
+    try {
+      const refererOrigin = new URL(referer).origin;
+      if (WAITING_LIST_ALLOWED_ORIGINS.has(refererOrigin)) return refererOrigin;
+    } catch {
+      // Malformed Referer — fall through and reject below.
+    }
+  }
+  return null;
+}
+
+/**
+ * Fixed-window rate limit: up to [WAITING_LIST_RATE_LIMIT_MAX_REQUESTS]
+ * submissions per IP per [WAITING_LIST_RATE_LIMIT_WINDOW_MS]. Runs in a
+ * transaction so concurrent requests from the same IP can't race past the
+ * cap.
+ */
+async function withinWaitingListRateLimit(ip: string): Promise<boolean> {
+  const ref = db.collection("waitingListRateLimits").doc(ip.replace(/\//g, "_"));
+  return db.runTransaction(async (tx: Transaction) => {
+    const snap = await tx.get(ref);
+    const now = Date.now();
+    if (!snap.exists) {
+      tx.set(ref, { count: 1, windowStart: Timestamp.fromMillis(now) });
+      return true;
+    }
+    const data = snap.data() as { count: number; windowStart: Timestamp };
+    if (now - data.windowStart.toMillis() > WAITING_LIST_RATE_LIMIT_WINDOW_MS) {
+      tx.set(ref, { count: 1, windowStart: Timestamp.fromMillis(now) });
+      return true;
+    }
+    if (data.count >= WAITING_LIST_RATE_LIMIT_MAX_REQUESTS) {
+      return false;
+    }
+    tx.update(ref, { count: FieldValue.increment(1) });
+    return true;
+  });
+}
+
+/**
+ * Adds one signup to `waitingList` for the pre-launch landing page at
+ * triviameet.com. Deliberately unauthenticated (there's no account yet at
+ * this point in the funnel), so abuse control instead comes from two
+ * layers: an origin/referer allowlist restricting callers to the
+ * triviameet.com landing page itself, and a per-IP rate limit. Neither is
+ * airtight against a determined attacker forging headers directly (no
+ * browser enforces those for non-browser clients), but together they stop
+ * casual scripted spam without requiring App Check or an account.
+ */
+export const joinWaitingList = onRequest(async (req, res) => {
+  const allowedOrigin = allowedWaitingListOrigin(req);
+
+  // CORS preflight: browsers send this first because the real request has
+  // a JSON body. Only echo back the allow-origin header when the origin is
+  // actually allowlisted, so a disallowed origin's preflight fails in the
+  // browser itself; the POST handler below is the authoritative gate
+  // either way.
+  if (req.method === "OPTIONS") {
+    if (allowedOrigin) {
+      res.set("Access-Control-Allow-Origin", allowedOrigin);
+      res.set("Access-Control-Allow-Methods", "POST");
+      res.set("Access-Control-Allow-Headers", "Content-Type");
+      res.set("Access-Control-Max-Age", "3600");
+    }
+    res.status(204).send("");
+    return;
+  }
+
+  if (allowedOrigin) {
+    res.set("Access-Control-Allow-Origin", allowedOrigin);
+  }
+
+  if (req.method !== "POST") {
+    res.status(405).send("method-not-allowed");
+    return;
+  }
+
+  if (!allowedOrigin) {
+    res.status(403).send("forbidden-origin");
+    return;
+  }
+
+  const ip = req.get("x-forwarded-for")?.split(",")[0]?.trim() || req.ip || "unknown";
+  if (!(await withinWaitingListRateLimit(ip))) {
+    res.status(429).send("too-many-requests");
+    return;
+  }
+
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const dateOfBirth = typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
+  const city = typeof body.city === "string" ? body.city.trim() : "";
+  const gender = typeof body.gender === "string" ? body.gender.trim() : "";
+  const interestedIn = typeof body.interestedIn === "string" ? body.interestedIn.trim() : "";
+
+  if (
+    !isNonEmptyString(fullName, 200) ||
+    !WAITING_LIST_EMAIL_REGEX.test(email) ||
+    !WAITING_LIST_DATE_OF_BIRTH_REGEX.test(dateOfBirth) ||
+    !isNonEmptyString(city, 200) ||
+    !isNonEmptyString(gender, 100) ||
+    !isNonEmptyString(interestedIn, 100)
+  ) {
+    res.status(400).send("invalid-request");
+    return;
+  }
+
+  try {
+    await db.collection("waitingList").add({
+      fullName,
+      email,
+      dateOfBirth,
+      city,
+      gender,
+      interestedIn,
+      ip,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    res.status(200).json({ ok: true });
+  } catch (error) {
+    console.error("join-waiting-list-failed", error);
+    res.status(500).send("internal-error");
+  }
+});

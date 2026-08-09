@@ -5,6 +5,7 @@ import '../../../../core/di/injector.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/domain/quiz_language.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
@@ -169,6 +170,9 @@ class _InterestQuestionStepState extends State<InterestQuestionStep> {
       },
       builder: (context, state) {
         final locale = state.draft.language.code;
+        final categoriesById = {
+          for (final c in state.categories) c.id: c,
+        };
         final selectedIds = <String>{
           for (final q in state.draft.questions)
             if (q.localId != state.editingLocalId) q.categoryId,
@@ -184,10 +188,29 @@ class _InterestQuestionStepState extends State<InterestQuestionStep> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (state.editingLocalId == null) ...[
+              _LanguageSelector(
+                language: state.draft.language,
+                locked: state.draft.questions.isNotEmpty,
+                onChanged: (language) => context.read<QuizBuilderBloc>().add(
+                  QuizBuilderLanguageChanged(language),
+                ),
+              ),
+              const SizedBox(height: 14),
               StepProgressBar(
                 current: state.draft.questions.length,
-                total: kQuizCategoryCount,
+                total: kMinQuizQuestionCount,
               ),
+              if (state.draft.questions.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                _PreviousSlotsList(
+                  questions: state.draft.questions,
+                  categoriesById: categoriesById,
+                  locale: locale,
+                  onEdit: (localId) => context.read<QuizBuilderBloc>().add(
+                    QuizBuilderSlotEditRequested(localId),
+                  ),
+                ),
+              ],
               const SizedBox(height: 18),
             ],
             Expanded(
@@ -219,28 +242,44 @@ class _InterestQuestionStepState extends State<InterestQuestionStep> {
                   ),
                   if (state.pendingCategoryId != null) ...[
                     const SizedBox(height: 12),
-                    loadingSubcategories
-                        ? const AppLoadingIndicator()
-                        : subcategories.isEmpty
-                        ? const SizedBox.shrink()
-                        : Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: subcategories.map((sub) {
-                              final subSelected =
-                                  state.pendingSubcategoryId == sub.id;
-                              return AppChip(
-                                label: sub.localizedName(locale),
-                                selected: subSelected,
-                                onTap: () =>
-                                    context.read<QuizBuilderBloc>().add(
-                                      QuizBuilderPendingSubcategoryChosen(
-                                        subSelected ? null : sub.id,
-                                      ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: loadingSubcategories
+                          ? const AppLoadingIndicator()
+                          : subcategories.isEmpty
+                          ? const SizedBox.shrink()
+                          : DropdownButtonFormField<String?>(
+                              key: ValueKey(
+                                '${state.pendingCategoryId}-${state.pendingSubcategoryId}',
+                              ),
+                              initialValue: state.pendingSubcategoryId,
+                              isExpanded: true,
+                              hint: Text(
+                                l10n.quizBuilderSubcategoryDropdownHint,
+                              ),
+                              items: [
+                                DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text(
+                                    l10n.quizBuilderSubcategoryDropdownHint,
+                                    style: TextStyle(color: brand.muted),
+                                  ),
+                                ),
+                                ...subcategories.map(
+                                  (sub) => DropdownMenuItem<String?>(
+                                    value: sub.id,
+                                    child: Text(sub.localizedName(locale)),
+                                  ),
+                                ),
+                              ],
+                              onChanged: (subcategoryId) =>
+                                  context.read<QuizBuilderBloc>().add(
+                                    QuizBuilderPendingSubcategoryChosen(
+                                      subcategoryId,
                                     ),
-                              );
-                            }).toList(),
-                          ),
+                                  ),
+                            ),
+                    ),
                     const SizedBox(height: 18),
                     if (state.isLoadingSeedSuggestions)
                       const AppLoadingIndicator(),
@@ -297,7 +336,13 @@ class _InterestQuestionStepState extends State<InterestQuestionStep> {
                   ? () => _save(state)
                   : null,
             ),
-            if (state.editingLocalId != null) ...[
+            // Editing an earlier slot always allows cancelling back to
+            // review. A brand-new slot only allows it once the minimum is
+            // already met — that's exactly "add another question" from
+            // review, which the user should be able to back out of; the
+            // mandatory first 5 slots have no review step to cancel to yet.
+            if (state.editingLocalId != null ||
+                state.draft.hasMinimumQuestions) ...[
               const SizedBox(height: 9),
               AppSecondaryButton(
                 label: l10n.cancelAction,
@@ -309,6 +354,147 @@ class _InterestQuestionStepState extends State<InterestQuestionStep> {
           ],
         );
       },
+    );
+  }
+}
+
+/// The quiz's language, picked once for the whole draft. Once the first
+/// question is saved, tapping the other language asks for confirmation —
+/// switching wipes every question already written (they'd be in the wrong
+/// language) and restarts the draft from scratch.
+class _LanguageSelector extends StatelessWidget {
+  const _LanguageSelector({
+    required this.language,
+    required this.locked,
+    required this.onChanged,
+  });
+
+  final QuizLanguage language;
+  final bool locked;
+  final ValueChanged<QuizLanguage> onChanged;
+
+  Future<void> _handleTap(BuildContext context, QuizLanguage tapped) async {
+    if (tapped == language) return;
+    if (!locked) {
+      onChanged(tapped);
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.quizBuilderLanguageResetTitle),
+        content: Text(l10n.quizBuilderLanguageResetMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancelAction),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.quizBuilderLanguageResetConfirmAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) onChanged(tapped);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final brand = context.quizmeetColors;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.quizLanguageLabel,
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: brand.muted),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            AppChip(
+              label: l10n.quizLanguageTurkish,
+              selected: language == QuizLanguage.turkish,
+              onTap: () => _handleTap(context, QuizLanguage.turkish),
+            ),
+            const SizedBox(width: 8),
+            AppChip(
+              label: l10n.quizLanguageEnglish,
+              selected: language == QuizLanguage.english,
+              onTap: () => _handleTap(context, QuizLanguage.english),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          locked ? l10n.quizBuilderLanguageLockedHint : l10n.quizLanguageHelper,
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: brand.muted),
+        ),
+      ],
+    );
+  }
+}
+
+/// Quick access back to any already-saved slot, tappable even before the
+/// minimum of 5 questions is reached — without this, the only way back to
+/// an earlier slot was via the review step, which isn't reachable yet.
+class _PreviousSlotsList extends StatelessWidget {
+  const _PreviousSlotsList({
+    required this.questions,
+    required this.categoriesById,
+    required this.locale,
+    required this.onEdit,
+  });
+
+  final List<QuizQuestionDraft> questions;
+  final Map<String, Category> categoriesById;
+  final String locale;
+  final ValueChanged<String> onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final brand = context.quizmeetColors;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.quizBuilderPreviousQuestionsLabel,
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: brand.muted),
+        ),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 34,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: questions.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final question = questions[index];
+              final categoryName =
+                  categoriesById[question.categoryId]?.localizedName(
+                    locale,
+                  ) ??
+                  question.categoryId;
+              return AppChip(
+                label: '${index + 1}. $categoryName',
+                selected: false,
+                onTap: () => onEdit(question.localId),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

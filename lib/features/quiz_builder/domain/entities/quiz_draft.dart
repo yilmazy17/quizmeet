@@ -2,13 +2,23 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../shared/domain/quiz_language.dart';
 
-const kQuizCategoryCount = 5;
+/// A quiz must have at least this many interest+question slots to publish.
+const kMinQuizQuestionCount = 5;
+
+/// A quiz may have at most this many interest+question slots.
+const kMaxQuizQuestionCount = 15;
 
 /// A user may have at most this many quizzes at once (one active, the rest
 /// inactive) — see My Quizzes' "create new"/"delete" flows.
 const kMaxQuizzesPerOwner = 3;
 
-/// One of the 5 category slots chosen for a quiz. [subcategoryId] is
+/// The lowest passing threshold allowed for a quiz with [questionCount]
+/// questions — a strict majority, so a quiz can never be trivially easy to
+/// pass. Matches the product's fixed table (5→3, 6-7→4, 8-9→5, 10-12→6-7,
+/// 13-15→7-8); the user can still raise it, just never lower it past this.
+int minRecommendedThreshold(int questionCount) => (questionCount ~/ 2) + 1;
+
+/// One of the category slots (5-15) chosen for a quiz. [subcategoryId] is
 /// optional — a category can be picked without narrowing to a subcategory.
 class QuizCategorySelection extends Equatable {
   const QuizCategorySelection({required this.categoryId, this.subcategoryId});
@@ -99,7 +109,9 @@ class QuizDraft extends Equatable {
       )
       .toList();
 
-  bool get hasAllFiveQuestions => questions.length == kQuizCategoryCount;
+  bool get hasMinimumQuestions => questions.length >= kMinQuizQuestionCount;
+
+  bool get hasMaximumQuestions => questions.length >= kMaxQuizQuestionCount;
 
   QuizDraft copyWith({
     QuizLanguage? language,

@@ -15,7 +15,7 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     on<QuizBuilderPendingSubcategoryChosen>(_onPendingSubcategoryChosen);
     on<QuizBuilderSlotEditRequested>(_onSlotEditRequested);
     on<QuizBuilderSlotEditCancelled>(_onSlotEditCancelled);
-    on<QuizBuilderStepBackRequested>(_onStepBack);
+    on<QuizBuilderAddAnotherQuestionRequested>(_onAddAnotherQuestionRequested);
     on<QuizBuilderQuestionAdded>(_onQuestionAdded);
     on<QuizBuilderQuestionUpdated>(_onQuestionUpdated);
     on<QuizBuilderQuestionRemoved>(_onQuestionRemoved);
@@ -26,11 +26,32 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
 
   final QuizBuilderRepository _repository;
 
+  /// Changing the language once questions already exist would leave
+  /// already-written questions in the wrong language, so it wipes the draft
+  /// back to a blank one instead of just swapping the field — the widget
+  /// confirms this with the user before dispatching (see
+  /// `_LanguageSelector`).
   void _onLanguageChanged(
     QuizBuilderLanguageChanged event,
     Emitter<QuizBuilderState> emit,
   ) {
-    emit(state.copyWith(draft: state.draft.copyWith(language: event.language)));
+    if (event.language == state.draft.language) return;
+    final hasProgress = state.draft.questions.isNotEmpty;
+    emit(
+      state.copyWith(
+        draft: hasProgress
+            ? QuizDraft(
+                language: event.language,
+                editingQuizId: state.draft.editingQuizId,
+              )
+            : state.draft.copyWith(language: event.language),
+        step: QuizBuilderStep.interestQuestion,
+        clearEditingLocalId: true,
+        clearPendingCategoryId: true,
+        clearPendingSubcategoryId: true,
+        seedSuggestions: const [],
+      ),
+    );
   }
 
   Future<void> _onStarted(
@@ -89,7 +110,7 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
           categories: categories,
           isLoadingCategories: false,
           draft: draft,
-          step: draft.hasAllFiveQuestions
+          step: draft.hasMinimumQuestions
               ? QuizBuilderStep.review
               : QuizBuilderStep.interestQuestion,
         ),
@@ -193,9 +214,15 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     QuizBuilderSlotEditCancelled event,
     Emitter<QuizBuilderState> emit,
   ) {
+    // Below the minimum, there's no review step to return to yet — an
+    // earlier slot can now be reopened for editing before the 5th question
+    // is even saved, so cancelling that edit must land back on a fresh new
+    // slot instead of jumping to review.
     emit(
       state.copyWith(
-        step: QuizBuilderStep.review,
+        step: state.draft.hasMinimumQuestions
+            ? QuizBuilderStep.review
+            : QuizBuilderStep.interestQuestion,
         clearEditingLocalId: true,
         clearPendingCategoryId: true,
         clearPendingSubcategoryId: true,
@@ -203,13 +230,19 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     );
   }
 
-  void _onStepBack(
-    QuizBuilderStepBackRequested event,
+  void _onAddAnotherQuestionRequested(
+    QuizBuilderAddAnotherQuestionRequested event,
     Emitter<QuizBuilderState> emit,
   ) {
-    if (state.step != QuizBuilderStep.review) return;
-    if (state.draft.questions.isEmpty) return;
-    add(QuizBuilderSlotEditRequested(state.draft.questions.last.localId));
+    if (state.draft.hasMaximumQuestions) return;
+    emit(
+      state.copyWith(
+        step: QuizBuilderStep.interestQuestion,
+        clearEditingLocalId: true,
+        clearPendingCategoryId: true,
+        clearPendingSubcategoryId: true,
+      ),
+    );
   }
 
   void _onQuestionAdded(
@@ -217,18 +250,29 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     Emitter<QuizBuilderState> emit,
   ) {
     final questions = [...state.draft.questions, event.question];
-    final reachedFive = questions.length >= kQuizCategoryCount;
-    final defaultThreshold = (questions.length / 2).ceil().clamp(
-      1,
-      questions.length,
-    );
+    final reachedMinimum = questions.length >= kMinQuizQuestionCount;
+    // Only seed a default threshold the first time the minimum is reached —
+    // adding a 6th+ question later (via "add another question" on review)
+    // must not clobber a threshold the user already adjusted there. It's
+    // still reclamped up (never down) on every add, though: growing the
+    // draft raises the required minimum, and an old threshold below it must
+    // not survive silently.
+    final justReachedMinimum =
+        state.draft.questions.length < kMinQuizQuestionCount && reachedMinimum;
+    int? newThreshold;
+    if (reachedMinimum) {
+      final minRequired = minRecommendedThreshold(questions.length);
+      newThreshold = justReachedMinimum
+          ? minRequired
+          : state.draft.threshold.clamp(minRequired, questions.length);
+    }
     emit(
       state.copyWith(
         draft: state.draft.copyWith(
           questions: questions,
-          threshold: reachedFive ? defaultThreshold : null,
+          threshold: newThreshold,
         ),
-        step: reachedFive ? QuizBuilderStep.review : state.step,
+        step: reachedMinimum ? QuizBuilderStep.review : state.step,
         clearPendingCategoryId: true,
         clearPendingSubcategoryId: true,
       ),
@@ -242,10 +286,16 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     final questions = state.draft.questions
         .map((q) => q.localId == event.question.localId ? event.question : q)
         .toList();
+    // Editing an earlier slot never changes the count, so whether we land
+    // on review vs. a fresh new slot depends on whether the minimum was
+    // already met before this edit started.
+    final hasMinimum = questions.length >= kMinQuizQuestionCount;
     emit(
       state.copyWith(
         draft: state.draft.copyWith(questions: questions),
-        step: QuizBuilderStep.review,
+        step: hasMinimum
+            ? QuizBuilderStep.review
+            : QuizBuilderStep.interestQuestion,
         clearEditingLocalId: true,
         clearPendingCategoryId: true,
         clearPendingSubcategoryId: true,
@@ -260,15 +310,18 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     final questions = state.draft.questions
         .where((q) => q.localId != event.localId)
         .toList();
+    final minRequired = questions.length < kMinQuizQuestionCount
+        ? 1
+        : minRecommendedThreshold(questions.length);
     final threshold = state.draft.threshold.clamp(
-      1,
+      minRequired,
       questions.isEmpty ? 1 : questions.length,
     );
-    final belowFive = questions.length < kQuizCategoryCount;
+    final belowMinimum = questions.length < kMinQuizQuestionCount;
     emit(
       state.copyWith(
         draft: state.draft.copyWith(questions: questions, threshold: threshold),
-        step: belowFive ? QuizBuilderStep.interestQuestion : state.step,
+        step: belowMinimum ? QuizBuilderStep.interestQuestion : state.step,
         clearEditingLocalId: true,
         clearPendingCategoryId: true,
         clearPendingSubcategoryId: true,
@@ -280,8 +333,20 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     QuizBuilderThresholdChanged event,
     Emitter<QuizBuilderState> emit,
   ) {
-    final clamped = event.threshold.clamp(1, state.draft.totalQuestionCount);
-    emit(state.copyWith(draft: state.draft.copyWith(threshold: clamped)));
+    final total = state.draft.totalQuestionCount;
+    final minRequired = minRecommendedThreshold(total);
+    final belowMinimum = event.threshold < minRequired;
+    final clamped = event.threshold.clamp(minRequired, total);
+    emit(
+      state.copyWith(
+        draft: state.draft.copyWith(threshold: clamped),
+        // Only ever flips false -> true, and never resets — the warning is
+        // shown at most once per quiz-creation session (see the page-level
+        // listener), regardless of how many more times the user tries to
+        // go below the minimum afterward.
+        minThresholdWarningShown: belowMinimum ? true : null,
+      ),
+    );
   }
 
   Future<void> _onPublishRequested(

@@ -71,22 +71,12 @@ class OnboardingTutorialService {
   }
 
   static const _turkishFallbacks = <OnboardingTutorialStep, OnboardingTutorialContent>{
-    OnboardingTutorialStep.categorySelection: OnboardingTutorialContent(
+    OnboardingTutorialStep.addQuestion: OnboardingTutorialContent(
       title: 'Kendi Quiz\'ini Oluştur! 🎯',
       body:
           'Seninle eşleşmek isteyenlerin yanıtlayacağı 5 ilgi alanını, her birinin sorusuyla birlikte ekleyerek başla.\n\n'
           'Biz senin için “Genel” kategorisini ekledik. Burada “Sevgilin telefonunun şifresini istedi, ne yaparsın?” gibi tamamen sana özel durum soruları sorabilir, eşleşeceğin kişinin senin sınırlarına veya Red Flag’lerine nasıl tepki vereceğini ölçebilirsin.\n\n'
-          'Unutma, buradaki sorular tamamen senin tarzını yansıtıyor ve özgürsün. Şimdi ilk ilgi alanını ve sorusunu ekle!',
-    ),
-    OnboardingTutorialStep.categoryList: OnboardingTutorialContent(
-      title: 'Kategorilerini Hazırla',
-      body:
-          'Seçtiğin kategorileri burada görebilirsin. Eşleşmeye başlayabilmek için her kategoriye en az 1 soru eklemen gerekiyor.\n\nDilersen daha fazla soru ekleyerek testini daha eğlenceli hale getirebilirsin!',
-    ),
-    OnboardingTutorialStep.addQuestion: OnboardingTutorialContent(
-      title: 'Sorunu Oluştur',
-      body:
-          'Senin için örnek bir soru hazırladık, dilersen değiştirebilirsin. Sorunu ve 3 seçeneğini yazdıktan sonra, doğru olan şıkkın solundaki kutucuğu işaretlemeyi unutma.\n\nHazır olduğunda “Kaydet” diyerek sıradaki ilgi alanına ve sorusuna geçebilirsin.',
+          'Sorunu ve 3 seçeneğini yazdıktan sonra, doğru olan şıkkın solundaki kutucuğu işaretlemeyi unutma. Hazır olduğunda “Kaydet” diyerek sıradaki ilgi alanına ve sorusuna geçebilirsin.',
     ),
     OnboardingTutorialStep.thresholdReview: OnboardingTutorialContent(
       title: 'Eşleşme Eşiğini Belirle',
@@ -96,22 +86,12 @@ class OnboardingTutorialService {
   };
 
   static const _englishFallbacks = <OnboardingTutorialStep, OnboardingTutorialContent>{
-    OnboardingTutorialStep.categorySelection: OnboardingTutorialContent(
+    OnboardingTutorialStep.addQuestion: OnboardingTutorialContent(
       title: 'Create Your Own Quiz! 🎯',
       body:
           'Start by adding 5 interests, each together with its own question, that people who want to match with you will answer.\n\n'
           'We added the “General” category for you. Here, you can ask personal scenario questions such as “Your partner asked for your phone password. What do you do?” and see how a potential match responds to your boundaries or red flags.\n\n'
-          'Remember, these questions are completely yours and you are free to express your style. Now add your first interest and its question!',
-    ),
-    OnboardingTutorialStep.categoryList: OnboardingTutorialContent(
-      title: 'Prepare Your Categories',
-      body:
-          'You can see your selected categories here. To start matching, you need to add at least 1 question to every category.\n\nYou can add more questions to make your quiz even more fun!',
-    ),
-    OnboardingTutorialStep.addQuestion: OnboardingTutorialContent(
-      title: 'Create Your Question',
-      body:
-          'We prepared a sample question for you, and you can change it if you like. After entering your question and 3 choices, remember to select the box to the left of the correct answer.\n\nWhen you are ready, tap “Save” to move to the next interest and its question.',
+          'After entering your question and 3 choices, remember to select the box to the left of the correct answer. When you are ready, tap “Save” to move to the next interest and its question.',
     ),
     OnboardingTutorialStep.thresholdReview: OnboardingTutorialContent(
       title: 'Set Your Match Threshold',

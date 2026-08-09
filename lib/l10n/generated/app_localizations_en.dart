@@ -313,6 +313,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sample questions are shown in the language you select';
 
   @override
+  String get quizBuilderLanguageLockedHint =>
+      'Changing the language now will reset your quiz and start it over from scratch';
+
+  @override
+  String get quizBuilderLanguageResetTitle => 'Reset your quiz?';
+
+  @override
+  String get quizBuilderLanguageResetMessage =>
+      'Changing the language will clear every question you\'ve added so far. This can\'t be undone.';
+
+  @override
+  String get quizBuilderLanguageResetConfirmAction => 'Reset';
+
+  @override
   String get quizLanguageTurkish => 'Turkish';
 
   @override
@@ -320,7 +334,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String quizBuilderSelectedCount(int count) {
-    return '$count / 5 added';
+    return '$count / 15 added';
   }
 
   @override
@@ -331,13 +345,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quizBuilderCategoryDropdownHint => 'Please select...';
 
   @override
+  String get quizBuilderSubcategoryDropdownHint => 'Detail';
+
+  @override
   String quizBuilderSelectedLabel(String category) {
     return 'Selected: $category';
   }
 
   @override
+  String get quizBuilderPreviousQuestionsLabel =>
+      'Previous questions (tap to edit)';
+
+  @override
   String get quizBuilderStep2Subtitle =>
-      'Pick a category (and subcategory) and write its question together — repeat for all 5 interests';
+      'Pick a category (and subcategory) and write its question together — add between 5 and 15 interests';
+
+  @override
+  String get addAnotherQuestionAction => '+ Add another question';
 
   @override
   String get editQuestionPageTitle => 'Edit question';
@@ -378,6 +402,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String totalQuestionsIndicator(int count) {
     return 'Total $count questions';
+  }
+
+  @override
+  String quizBuilderMinThresholdWarning(int min, int total) {
+    return 'For the best experience, the passing threshold can\'t be set lower than $min out of $total.';
   }
 
   @override
@@ -929,6 +958,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoPaywallBenefit2 => 'Unlimited profile previews';
+
+  @override
+  String get candidatePhotosUnderVerificationTitle =>
+      'Photos are under verification';
+
+  @override
+  String get candidatePhotosUnderVerificationSubtitle =>
+      'Their photos aren\'t visible yet — check back once they\'re approved.';
 
   @override
   String get dailyLimitPaywallTitle => 'You\'re Out of Daily Quizzes';

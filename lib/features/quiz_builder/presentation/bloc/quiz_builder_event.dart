@@ -65,8 +65,12 @@ class QuizBuilderSlotEditCancelled extends QuizBuilderEvent {
   const QuizBuilderSlotEditCancelled();
 }
 
-class QuizBuilderStepBackRequested extends QuizBuilderEvent {
-  const QuizBuilderStepBackRequested();
+/// Sent from the review step's "add another question" action — reopens the
+/// interest+question step on a brand-new (non-editing) slot, once the
+/// minimum of 5 has already been met, so the draft can grow up to
+/// [kMaxQuizQuestionCount].
+class QuizBuilderAddAnotherQuestionRequested extends QuizBuilderEvent {
+  const QuizBuilderAddAnotherQuestionRequested();
 }
 
 class QuizBuilderQuestionAdded extends QuizBuilderEvent {

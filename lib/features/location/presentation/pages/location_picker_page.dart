@@ -64,7 +64,9 @@ class _LocationPickerViewState extends State<_LocationPickerView> {
       body: MultiBlocListener(
         listeners: [
           BlocListener<LocationPickerBloc, LocationPickerState>(
-            listenWhen: (previous, current) => current.actionFailure != null,
+            listenWhen: (previous, current) =>
+                current.actionFailure != null &&
+                current.actionFailure != previous.actionFailure,
             listener: (context, state) {
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()

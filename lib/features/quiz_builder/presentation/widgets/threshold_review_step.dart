@@ -22,8 +22,10 @@ class ThresholdReviewStep extends StatelessWidget {
     final locale = state.draft.language.code;
     final total = state.draft.totalQuestionCount;
 
-    return ListView(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Fixed — stays visible while the question list below scrolls.
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -73,68 +75,74 @@ class ThresholdReviewStep extends StatelessWidget {
           ).textTheme.bodySmall?.copyWith(color: brand.muted),
         ),
         const SizedBox(height: 20),
-        Text(
-          l10n.myQuestionsLabel,
-          style: Theme.of(
-            context,
-          ).textTheme.labelSmall?.copyWith(color: brand.muted),
-        ),
-        const SizedBox(height: 9),
-        ...state.draft.questions.map((question) {
-          Category? category;
-          for (final candidate in state.categories) {
-            if (candidate.id == question.categoryId) {
-              category = candidate;
-              break;
-            }
-          }
-          final categoryName =
-              category?.localizedName(locale) ?? question.categoryId;
+        Expanded(
+          child: ListView(
+            children: [
+              Text(
+                l10n.myQuestionsLabel,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelSmall?.copyWith(color: brand.muted),
+              ),
+              const SizedBox(height: 9),
+              ...state.draft.questions.map((question) {
+                Category? category;
+                for (final candidate in state.categories) {
+                  if (candidate.id == question.categoryId) {
+                    category = candidate;
+                    break;
+                  }
+                }
+                final categoryName =
+                    category?.localizedName(locale) ?? question.categoryId;
 
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 9),
-            child: AppCard(
-              borderRadius: AppRadii.listRow,
-              onTap: () =>
-                  bloc.add(QuizBuilderSlotEditRequested(question.localId)),
-              child: Row(
-                children: [
-                  AppAvatar(
-                    label: categoryName.isEmpty
-                        ? '?'
-                        : categoryName.substring(0, 1).toUpperCase(),
-                    size: 40,
-                  ),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 9),
+                  child: AppCard(
+                    borderRadius: AppRadii.listRow,
+                    onTap: () => bloc.add(
+                      QuizBuilderSlotEditRequested(question.localId),
+                    ),
+                    child: Row(
                       children: [
-                        Text(
-                          categoryName,
-                          style: Theme.of(context).textTheme.titleMedium,
+                        AppAvatar(
+                          label: categoryName.isEmpty
+                              ? '?'
+                              : categoryName.substring(0, 1).toUpperCase(),
+                          size: 40,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          question.questionText,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodySmall?.copyWith(color: brand.muted),
+                        const SizedBox(width: 11),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                categoryName,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                question.questionText,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: brand.muted),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ],
                     ),
                   ),
-                  Icon(
-                    Icons.chevron_right,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ],
-              ),
-            ),
-          );
-        }),
+                );
+              }),
+            ],
+          ),
+        ),
       ],
     );
   }

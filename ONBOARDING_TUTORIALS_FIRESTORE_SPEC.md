@@ -22,37 +22,15 @@ Writes must come from the Firebase Console, Admin SDK, or the admin panel.
   "enabled": true,
   "updatedAt": "Firestore server timestamp",
   "steps": {
-    "categorySelection": {
-      "enabled": true,
-      "tr": {
-        "title": "Kendi Quiz'ini Oluştur! 🎯",
-        "body": "Seninle eşleşmek isteyenlerin yanıtlayacağı 5 ilgi alanını seçerek başla.\n\n..."
-      },
-      "en": {
-        "title": "Create Your Own Quiz! 🎯",
-        "body": "Start by choosing 5 interests that people who want to match with you will answer questions about.\n\n..."
-      }
-    },
-    "categoryList": {
-      "enabled": true,
-      "tr": {
-        "title": "Kategorilerini Hazırla",
-        "body": "Seçtiğin kategorileri burada görebilirsin..."
-      },
-      "en": {
-        "title": "Prepare Your Categories",
-        "body": "You can see your selected categories here..."
-      }
-    },
     "addQuestion": {
       "enabled": true,
       "tr": {
-        "title": "Sorunu Oluştur",
-        "body": "Senin için örnek bir soru hazırladık..."
+        "title": "Kendi Quiz'ini Oluştur! 🎯",
+        "body": "Seninle eşleşmek isteyenlerin yanıtlayacağı 5 ilgi alanını, her birinin sorusuyla birlikte ekleyerek başla.\n\n..."
       },
       "en": {
-        "title": "Create Your Question",
-        "body": "We prepared a sample question for you..."
+        "title": "Create Your Own Quiz! 🎯",
+        "body": "Start by adding 5 interests, each together with its own question, that people who want to match with you will answer.\n\n..."
       }
     },
     "thresholdReview": {
@@ -77,7 +55,7 @@ Writes must come from the Firebase Console, Admin SDK, or the admin panel.
 | `schemaVersion` | integer | recommended | Start with `1`; reserved for future migrations. |
 | `enabled` | boolean | optional | `false` disables all tutorial sheets. Defaults to `true`. |
 | `updatedAt` | timestamp | recommended | Admin audit/display timestamp. The app does not depend on it. |
-| `steps` | map | optional | Map keyed by the four immutable step IDs below. |
+| `steps` | map | optional | Map keyed by the two immutable step IDs below. |
 | `steps.<id>.enabled` | boolean | optional | `false` disables only that step. Defaults to `true`. |
 | `steps.<id>.tr` | map | optional | Turkish localized content. |
 | `steps.<id>.en` | map | optional | English localized content and fallback for unsupported locales. |
@@ -86,10 +64,10 @@ Writes must come from the Firebase Console, Admin SDK, or the admin panel.
 
 Immutable step IDs:
 
-- `categorySelection`
-- `categoryList`
-- `addQuestion`
-- `thresholdReview`
+- `addQuestion` — shown once, on entering the combined interest+question
+  step (the first thing the user sees in the quiz builder).
+- `thresholdReview` — shown once, on entering the passing-threshold review
+  step.
 
 Do not rename these IDs in the admin panel. Display labels can be localized
 independently.
@@ -108,10 +86,12 @@ independently.
    sheet and does not use fallback copy.
 7. The app caches the first document read and listens for later changes, so
    admin edits become available without requiring a new app release.
+8. The sheet is not dismissible by tapping outside it — the user must tap
+   its "Continue" button to close it.
 
 ## Admin panel validation
 
-- Render four fixed step cards; do not allow arbitrary IDs.
+- Render two fixed step cards; do not allow arbitrary IDs.
 - Provide `Enabled`, Turkish title/body, and English title/body fields.
 - Require non-empty Turkish and English title/body before publishing, even
   though the app has fallbacks.
