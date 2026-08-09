@@ -144,9 +144,11 @@ service cloud.firestore {
       }
 
       // Correct answers: only the quiz owner (reviewing/editing their own
-      // quiz) may read these directly. Everyone else — including a solving
-      // client — must go through the `submitQuizAttempt` Cloud Function,
-      // which uses the Admin SDK and bypasses these rules entirely.
+      // quiz) may read these directly. Everyone else — a solving client, or
+      // a matched counterparty reviewing this quiz from Chat's "Quiz" tab —
+      // must go through `submitQuizAttempt`/`getMatchedQuizReview`
+      // respectively, both of which use the Admin SDK and bypass these
+      // rules entirely.
       match /answers/{questionId} {
         allow read: if isSignedIn() && request.auth.uid == resource.data.ownerId;
         allow create, update: if isSignedIn() && request.auth.uid == request.resource.data.ownerId;

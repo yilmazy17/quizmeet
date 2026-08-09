@@ -426,6 +426,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatThreadProfileTabLabel => 'Profil';
 
   @override
+  String get chatThreadQuizTabLabel => 'Quiz';
+
+  @override
+  String chatQuizReviewSubtitleAsSolver(String name) {
+    return '$name ile eşleşmek için çözdüğün quiz';
+  }
+
+  @override
+  String chatQuizReviewSubtitleAsTarget(String name) {
+    return '$name\'in seninle eşleşmek için çözdüğü quizin';
+  }
+
+  @override
+  String chatQuizReviewQuestionNumber(int number) {
+    return '$number. Soru';
+  }
+
+  @override
+  String get chatQuizReviewEmptyMessage => 'Bu quizde gösterilecek soru yok.';
+
+  @override
   String get chatEmptyTitle => 'Henüz eşleşme yok';
 
   @override

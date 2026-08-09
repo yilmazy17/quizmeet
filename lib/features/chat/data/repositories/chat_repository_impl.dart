@@ -16,6 +16,7 @@ import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/chat_message_page.dart';
 import '../../domain/entities/chat_thread_detail.dart';
 import '../../domain/entities/chat_thread_summary.dart';
+import '../../domain/entities/quiz_review.dart';
 import '../../domain/repositories/chat_repository.dart';
 
 class ChatRepositoryImpl implements ChatRepository {
@@ -34,6 +35,14 @@ class ChatRepositoryImpl implements ChatRepository {
   final FirebaseFirestore _firestore;
   final FirebaseFunctions _functions;
   final FirebaseDatabase _database;
+
+  /// In-memory, keyed by attemptId — this repository is a lazy singleton
+  /// (see `chat_injector.dart`), so it outlives `ChatThreadBloc`, which is
+  /// recreated every time a thread is reopened. Safe to cache forever
+  /// within the app session: `quizAttempts.quizId` is set once when the
+  /// attempt is created and never changes afterward, so the reviewed quiz
+  /// can't drift even if either side later publishes a new active quiz.
+  final _quizReviewCache = <String, QuizReview>{};
 
   @override
   Future<Result<List<ChatThreadSummary>>> fetchThreads() async {
@@ -480,6 +489,54 @@ class ChatRepositoryImpl implements ChatRepository {
       );
     } catch (e, st) {
       return Err(FriendlyError.from(e, st, context: 'unmatch-user-failed'));
+    }
+  }
+
+  @override
+  Future<Result<QuizReview>> fetchQuizReview(String attemptId) async {
+    final cached = _quizReviewCache[attemptId];
+    if (cached != null) return Ok(cached);
+
+    try {
+      final callable = _functions.httpsCallable('getMatchedQuizReview');
+      final response = await callable.call<Map<String, dynamic>>({
+        'attemptId': attemptId,
+      });
+      final data = response.data;
+      final questions = (data['questions'] as List<dynamic>)
+          .map(
+            (raw) => QuizReviewQuestion(
+              questionId: raw['questionId'] as String,
+              categoryId: raw['categoryId'] as String,
+              subcategoryId: raw['subcategoryId'] as String?,
+              questionText: raw['questionText'] as String,
+              options: (raw['options'] as List<dynamic>)
+                  .map((o) => o.toString())
+                  .toList(),
+              correctOptionIndex: (raw['correctOptionIndex'] as num).toInt(),
+            ),
+          )
+          .toList();
+      final review = QuizReview(
+        quizId: data['quizId'] as String,
+        questions: questions,
+      );
+      _quizReviewCache[attemptId] = review;
+      return Ok(review);
+    } on FirebaseFunctionsException catch (e, st) {
+      final code = e.message ?? e.code;
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'get-matched-quiz-review',
+          fallback: BusinessRuleFailure(code),
+        ),
+      );
+    } catch (e, st) {
+      return Err(
+        FriendlyError.from(e, st, context: 'get-matched-quiz-review-failed'),
+      );
     }
   }
 

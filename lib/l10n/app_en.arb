@@ -209,6 +209,20 @@
   "chatTabLabel": "Chat",
   "chatThreadChatTabLabel": "Chat",
   "chatThreadProfileTabLabel": "Profile",
+  "chatThreadQuizTabLabel": "Quiz",
+  "chatQuizReviewSubtitleAsSolver": "The quiz you solved to match with {name}",
+  "@chatQuizReviewSubtitleAsSolver": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "chatQuizReviewSubtitleAsTarget": "Your quiz that {name} solved to match with you",
+  "@chatQuizReviewSubtitleAsTarget": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "chatQuizReviewQuestionNumber": "Question {number}",
+  "@chatQuizReviewQuestionNumber": {
+    "placeholders": {"number": {"type": "int"}}
+  },
+  "chatQuizReviewEmptyMessage": "This quiz has no questions to show.",
   "chatEmptyTitle": "No matches yet",
   "chatEmptySubtitle": "Solve someone's quiz in Discover to start a match",
   "chatFirstTouchSectionTitle": "First Touch",

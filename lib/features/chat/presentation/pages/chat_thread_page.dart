@@ -11,10 +11,14 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../routes.dart';
 import '../../../../services/auth_service.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
+import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/domain/moderation_types.dart';
 import '../../../../shared/widgets/report_modal.dart';
 import '../../../browse/presentation/pages/candidate_profile_preview_page.dart';
+import '../../../quiz_builder/data/category_cache_service.dart';
+import '../../../quiz_builder/domain/entities/category.dart';
 import '../../domain/entities/chat_bucket.dart';
+import '../../domain/entities/quiz_review.dart';
 import '../bloc/chat_thread_bloc.dart';
 import '../bloc/chat_thread_event.dart';
 import '../bloc/chat_thread_state.dart';
@@ -47,12 +51,21 @@ class _ChatThreadViewState extends State<_ChatThreadView>
     with SingleTickerProviderStateMixin {
   final _textController = TextEditingController();
   final _scrollController = ScrollController();
-  late final _tabController = TabController(length: 2, vsync: this);
+  late final _tabController = TabController(length: 3, vsync: this)
+    ..addListener(_onTabChanged);
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_loadOlderMessagesNearTop);
+  }
+
+  void _onTabChanged() {
+    // Fires repeatedly while a swipe/tap transition settles — harmless,
+    // since the bloc handler no-ops once the review is loaded or loading.
+    if (_tabController.index == 2) {
+      context.read<ChatThreadBloc>().add(const ChatThreadQuizReviewRequested());
+    }
   }
 
   void _loadOlderMessagesNearTop() {
@@ -70,6 +83,7 @@ class _ChatThreadViewState extends State<_ChatThreadView>
     _textController.dispose();
     _scrollController.removeListener(_loadOlderMessagesNearTop);
     _scrollController.dispose();
+    _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     super.dispose();
   }
@@ -216,6 +230,7 @@ class _ChatThreadViewState extends State<_ChatThreadView>
               tabs: [
                 Tab(text: l10n.chatThreadChatTabLabel),
                 Tab(text: l10n.chatThreadProfileTabLabel),
+                Tab(text: l10n.chatThreadQuizTabLabel),
               ],
             ),
           ),
@@ -292,6 +307,12 @@ class _ChatThreadViewState extends State<_ChatThreadView>
                       CandidateProfileBody(
                         candidate: detail.counterparty,
                         alreadyMatched: true,
+                      ),
+                      _QuizReviewTab(
+                        state: state,
+                        isSolver: detail.isSolver,
+                        counterpartyDisplayName:
+                            detail.counterparty.displayName,
                       ),
                     ],
                   ),
@@ -437,6 +458,245 @@ class _Composer extends StatelessWidget {
                   )
                 : const Icon(Icons.send),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The "Quiz" tab: the questions (and correct answers) for whichever quiz
+/// was actually solved to create this match — `detail.isSolver` decides
+/// which framing to show, since that's [counterpartyDisplayName]'s quiz
+/// when true and the viewer's own quiz (solved by the counterparty) when
+/// false. Fetched lazily by `_ChatThreadViewState._onTabChanged`; this
+/// widget only ever renders whatever's already in [state].
+class _QuizReviewTab extends StatefulWidget {
+  const _QuizReviewTab({
+    required this.state,
+    required this.isSolver,
+    required this.counterpartyDisplayName,
+  });
+
+  final ChatThreadState state;
+  final bool isSolver;
+  final String counterpartyDisplayName;
+
+  @override
+  State<_QuizReviewTab> createState() => _QuizReviewTabState();
+}
+
+class _QuizReviewTabState extends State<_QuizReviewTab> {
+  List<Category>? _categories;
+
+  @override
+  void initState() {
+    super.initState();
+    sl<CategoryCacheService>().categories().then((categories) {
+      if (mounted) setState(() => _categories = categories);
+    });
+  }
+
+  String _categoryName(String categoryId, String locale) {
+    final categories = _categories;
+    if (categories == null) return categoryId;
+    for (final category in categories) {
+      if (category.id == categoryId) return category.localizedName(locale);
+    }
+    return categoryId;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final brand = context.quizmeetColors;
+    final locale = Localizations.localeOf(context).languageCode;
+    final state = widget.state;
+    final review = state.quizReview;
+
+    if (review == null && state.isLoadingQuizReview) {
+      return const Center(child: AppLoadingIndicator());
+    }
+    if (review == null && state.quizReviewFailure != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Text(
+            l10n.genericErrorTitle,
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: brand.muted),
+          ),
+        ),
+      );
+    }
+    if (review == null || review.questions.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Text(
+            l10n.chatQuizReviewEmptyMessage,
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: brand.muted),
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(20),
+      itemCount: review.questions.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Text(
+              widget.isSolver
+                  ? l10n.chatQuizReviewSubtitleAsSolver(
+                      widget.counterpartyDisplayName,
+                    )
+                  : l10n.chatQuizReviewSubtitleAsTarget(
+                      widget.counterpartyDisplayName,
+                    ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: brand.muted),
+            ),
+          );
+        }
+        final question = review.questions[index - 1];
+        return _QuizReviewQuestionCard(
+          number: index,
+          question: question,
+          categoryName: _categoryName(question.categoryId, locale),
+        );
+      },
+    );
+  }
+}
+
+class _QuizReviewQuestionCard extends StatelessWidget {
+  const _QuizReviewQuestionCard({
+    required this.number,
+    required this.question,
+    required this.categoryName,
+  });
+
+  final int number;
+  final QuizReviewQuestion question;
+  final String categoryName;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final brand = context.quizmeetColors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: AppCard(
+        borderRadius: AppRadii.card,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  l10n.chatQuizReviewQuestionNumber(number),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: brand.muted,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    categoryName,
+                    textAlign: TextAlign.right,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelSmall?.copyWith(color: brand.muted),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              question.questionText,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            ...List.generate(question.options.length, (optionIndex) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _QuizReviewOption(
+                  letter: String.fromCharCode(65 + optionIndex),
+                  text: question.options[optionIndex],
+                  isCorrect: optionIndex == question.correctOptionIndex,
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Read-only option row — visually the same "lettered badge" language as
+/// the quiz builder's editable option rows, but marking *the correct
+/// answer* rather than a tap-to-select choice.
+class _QuizReviewOption extends StatelessWidget {
+  const _QuizReviewOption({
+    required this.letter,
+    required this.text,
+    required this.isCorrect,
+  });
+
+  final String letter;
+  final String text;
+  final bool isCorrect;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.quizmeetColors;
+    final primary = Theme.of(context).colorScheme.primary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: brand.elevatedSurface,
+        borderRadius: AppRadii.option,
+        border: Border.all(
+          color: isCorrect ? primary : brand.border,
+          width: 1.5,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 22,
+            height: 22,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: isCorrect ? brand.gradient : null,
+              color: isCorrect ? null : brand.tintedSurface,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              letter,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: isCorrect ? brand.onGradient : brand.muted,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+          if (isCorrect) Icon(Icons.check_circle, color: primary, size: 20),
         ],
       ),
     );

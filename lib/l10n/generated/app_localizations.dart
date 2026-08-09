@@ -866,6 +866,36 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get chatThreadProfileTabLabel;
 
+  /// No description provided for @chatThreadQuizTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get chatThreadQuizTabLabel;
+
+  /// No description provided for @chatQuizReviewSubtitleAsSolver.
+  ///
+  /// In en, this message translates to:
+  /// **'The quiz you solved to match with {name}'**
+  String chatQuizReviewSubtitleAsSolver(String name);
+
+  /// No description provided for @chatQuizReviewSubtitleAsTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Your quiz that {name} solved to match with you'**
+  String chatQuizReviewSubtitleAsTarget(String name);
+
+  /// No description provided for @chatQuizReviewQuestionNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {number}'**
+  String chatQuizReviewQuestionNumber(int number);
+
+  /// No description provided for @chatQuizReviewEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This quiz has no questions to show.'**
+  String get chatQuizReviewEmptyMessage;
+
   /// No description provided for @chatEmptyTitle.
   ///
   /// In en, this message translates to:

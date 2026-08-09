@@ -3,6 +3,7 @@ import '../entities/chat_message.dart';
 import '../entities/chat_message_page.dart';
 import '../entities/chat_thread_detail.dart';
 import '../entities/chat_thread_summary.dart';
+import '../entities/quiz_review.dart';
 
 abstract class ChatRepository {
   /// One-shot read of all of the current user's active matches (as solver
@@ -47,4 +48,10 @@ abstract class ChatRepository {
   /// Ends the live match through the trusted backend. The attempt becomes
   /// a failed/cooldown attempt, so normal Browse attempt-limit rules apply.
   Future<Result<void>> unmatch(String attemptId);
+
+  /// The quiz tied to this match (whichever side's quiz was solved to
+  /// create it), questions and correct answers together — see
+  /// `getMatchedQuizReview`'s doc comment for why this has to go through a
+  /// Cloud Function rather than a direct Firestore read.
+  Future<Result<QuizReview>> fetchQuizReview(String attemptId);
 }

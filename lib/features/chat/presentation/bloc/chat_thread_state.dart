@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/chat_thread_detail.dart';
+import '../../domain/entities/quiz_review.dart';
 import 'pending_chat_message.dart';
 
 class ChatThreadState extends Equatable {
@@ -18,6 +19,9 @@ class ChatThreadState extends Equatable {
     this.isUnmatched = false,
     this.loadFailure,
     this.actionFailure,
+    this.quizReview,
+    this.isLoadingQuizReview = false,
+    this.quizReviewFailure,
   });
 
   final bool isLoadingDetail;
@@ -38,6 +42,12 @@ class ChatThreadState extends Equatable {
   final Failure? loadFailure;
   final Failure? actionFailure;
 
+  /// Null until the "Quiz" tab has been opened at least once this session
+  /// — see `ChatThreadQuizReviewRequested`.
+  final QuizReview? quizReview;
+  final bool isLoadingQuizReview;
+  final Failure? quizReviewFailure;
+
   ChatThreadState copyWith({
     bool? isLoadingDetail,
     ChatThreadDetail? detail,
@@ -51,6 +61,10 @@ class ChatThreadState extends Equatable {
     Failure? loadFailure,
     Failure? actionFailure,
     bool clearActionFailure = false,
+    QuizReview? quizReview,
+    bool? isLoadingQuizReview,
+    Failure? quizReviewFailure,
+    bool clearQuizReviewFailure = false,
   }) {
     return ChatThreadState(
       isLoadingDetail: isLoadingDetail ?? this.isLoadingDetail,
@@ -67,6 +81,11 @@ class ChatThreadState extends Equatable {
       actionFailure: clearActionFailure
           ? null
           : (actionFailure ?? this.actionFailure),
+      quizReview: quizReview ?? this.quizReview,
+      isLoadingQuizReview: isLoadingQuizReview ?? this.isLoadingQuizReview,
+      quizReviewFailure: clearQuizReviewFailure
+          ? null
+          : (quizReviewFailure ?? this.quizReviewFailure),
     );
   }
 
@@ -83,5 +102,8 @@ class ChatThreadState extends Equatable {
     isUnmatched,
     loadFailure,
     actionFailure,
+    quizReview,
+    isLoadingQuizReview,
+    quizReviewFailure,
   ];
 }

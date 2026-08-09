@@ -68,3 +68,10 @@ class ChatThreadMessagesReceived extends ChatThreadEvent {
 class ChatThreadOlderMessagesRequested extends ChatThreadEvent {
   const ChatThreadOlderMessagesRequested();
 }
+
+/// Dispatched the first time the Chat thread's "Quiz" tab is opened —
+/// fetched lazily rather than alongside `ChatThreadStarted` since most
+/// visits to a thread never open it.
+class ChatThreadQuizReviewRequested extends ChatThreadEvent {
+  const ChatThreadQuizReviewRequested();
+}

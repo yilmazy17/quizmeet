@@ -428,6 +428,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatThreadProfileTabLabel => 'Profile';
 
   @override
+  String get chatThreadQuizTabLabel => 'Quiz';
+
+  @override
+  String chatQuizReviewSubtitleAsSolver(String name) {
+    return 'The quiz you solved to match with $name';
+  }
+
+  @override
+  String chatQuizReviewSubtitleAsTarget(String name) {
+    return 'Your quiz that $name solved to match with you';
+  }
+
+  @override
+  String chatQuizReviewQuestionNumber(int number) {
+    return 'Question $number';
+  }
+
+  @override
+  String get chatQuizReviewEmptyMessage =>
+      'This quiz has no questions to show.';
+
+  @override
   String get chatEmptyTitle => 'No matches yet';
 
   @override

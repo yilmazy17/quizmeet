@@ -728,6 +728,97 @@ export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMe
   return { messageId: messageRef.key as string };
 });
 
+interface GetMatchedQuizReviewRequest {
+  attemptId: string;
+}
+
+interface QuizReviewQuestion {
+  questionId: string;
+  categoryId: string;
+  subcategoryId: string | null;
+  questionText: string;
+  options: string[];
+  correctOptionIndex: number;
+}
+
+interface GetMatchedQuizReviewResponse {
+  quizId: string;
+  questions: QuizReviewQuestion[];
+}
+
+/**
+ * Lets each side of a live match review the *other's* quiz — questions
+ * together with which option was correct — from the Chat thread's "Quiz"
+ * tab. `firestore.rules` restricts `quizzes/{id}/answers/*` to that quiz's
+ * owner alone (a solving client must never see the correct answer client
+ * side), so the non-owner participant has no direct read path to it; this
+ * function is that path, gated on the same "is this actually a live match"
+ * check `unmatchUser`/`sendChatMessage` already use — both participants of
+ * a passed, still-`pendingReply` attempt may call it for either side's
+ * quiz, since that's exactly the condition that got them here.
+ */
+export const getMatchedQuizReview = onCall<GetMatchedQuizReviewRequest, Promise<GetMatchedQuizReviewResponse>>(
+  async (request) => {
+    const uid = request.auth?.uid;
+    if (!uid) {
+      throw new HttpsError("unauthenticated", "Sign in required.");
+    }
+
+    const { attemptId } = request.data ?? ({} as GetMatchedQuizReviewRequest);
+    if (typeof attemptId !== "string" || attemptId.length === 0) {
+      throw new HttpsError("invalid-argument", "attemptId is required.");
+    }
+
+    const attemptSnap = await db.collection("quizAttempts").doc(attemptId).get();
+    const attempt = attemptSnap.data();
+    if (!attempt) {
+      throw new HttpsError("not-found", "attempt-not-found");
+    }
+    if (uid !== attempt.solverId && uid !== attempt.targetId) {
+      throw new HttpsError("permission-denied", "not-a-participant");
+    }
+    if (attempt.passed !== true || attempt.status !== "pendingReply") {
+      throw new HttpsError("failed-precondition", "match-not-active");
+    }
+
+    const quizId = attempt.quizId as string;
+    const quizRef = db.collection("quizzes").doc(quizId);
+    const [questionsSnap, answersSnap] = await Promise.all([
+      quizRef.collection("questions").get(),
+      quizRef.collection("answers").get(),
+    ]);
+
+    const correctByQuestionId = new Map<string, number>();
+    for (const doc of answersSnap.docs) {
+      const correctOptionIndex = doc.data().correctOptionIndex;
+      if (typeof correctOptionIndex === "number") {
+        correctByQuestionId.set(doc.id, correctOptionIndex);
+      }
+    }
+
+    const questions: QuizReviewQuestion[] = [];
+    for (const doc of questionsSnap.docs) {
+      const correctOptionIndex = correctByQuestionId.get(doc.id);
+      // A question without a paired answer doc can't be reviewed
+      // meaningfully — shouldn't happen (they're written together in the
+      // same batch in `publishQuiz`), but skip rather than surface a
+      // half-formed row if it ever does.
+      if (correctOptionIndex === undefined) continue;
+      const data = doc.data();
+      questions.push({
+        questionId: doc.id,
+        categoryId: data.categoryId as string,
+        subcategoryId: (data.subcategoryId as string | undefined) ?? null,
+        questionText: data.questionText as string,
+        options: ((data.options as string[] | undefined) ?? []).map(String),
+        correctOptionIndex,
+      });
+    }
+
+    return { quizId, questions };
+  },
+);
+
 /** Admin changes reports to `closed` or `actioned`. The reporter cannot read
  * report documents directly, so this push is their completion signal. */
 export const notifyReportResolution = onDocumentUpdated(

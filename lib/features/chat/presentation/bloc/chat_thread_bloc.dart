@@ -18,6 +18,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     on<ChatThreadMessagesReceived>(_onMessagesReceived);
     on<ChatThreadOlderMessagesRequested>(_onOlderMessagesRequested);
     on<ChatThreadUnmatchRequested>(_onUnmatchRequested);
+    on<ChatThreadQuizReviewRequested>(_onQuizReviewRequested);
   }
 
   final ChatRepository _repository;
@@ -238,6 +239,27 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
         // paused optimistically above.
         add(ChatThreadStarted(event.attemptId));
       },
+    );
+  }
+
+  Future<void> _onQuizReviewRequested(
+    ChatThreadQuizReviewRequested event,
+    Emitter<ChatThreadState> emit,
+  ) async {
+    // Already loaded or in flight — the "Quiz" tab dispatches this every
+    // time it's selected, not just the first time.
+    if (state.quizReview != null || state.isLoadingQuizReview) return;
+    final attemptId = _attemptId;
+    if (attemptId == null) return;
+
+    emit(state.copyWith(isLoadingQuizReview: true, clearQuizReviewFailure: true));
+    final result = await _repository.fetchQuizReview(attemptId);
+    result.when(
+      ok: (review) =>
+          emit(state.copyWith(isLoadingQuizReview: false, quizReview: review)),
+      err: (failure) => emit(
+        state.copyWith(isLoadingQuizReview: false, quizReviewFailure: failure),
+      ),
     );
   }
 
