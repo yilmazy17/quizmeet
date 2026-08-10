@@ -896,6 +896,30 @@ abstract class AppLocalizations {
   /// **'This quiz has no questions to show.'**
   String get chatQuizReviewEmptyMessage;
 
+  /// No description provided for @chatQuoteQuestionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get chatQuoteQuestionLabel;
+
+  /// No description provided for @chatQuoteYouLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get chatQuoteYouLabel;
+
+  /// No description provided for @chatQuoteQuestionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote'**
+  String get chatQuoteQuestionAction;
+
+  /// No description provided for @chatQuoteQuestionAttachedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Question added — write your message and send.'**
+  String get chatQuoteQuestionAttachedMessage;
+
   /// No description provided for @chatEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -1045,6 +1069,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pass with {threshold}/{count}'**
   String myQuizzesThresholdLabel(int threshold, int count);
+
+  /// No description provided for @quizAttemptsTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts'**
+  String get quizAttemptsTabLabel;
+
+  /// No description provided for @quizAttemptsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No attempts yet'**
+  String get quizAttemptsEmptyTitle;
+
+  /// No description provided for @quizAttemptsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'People who try and don\'t pass your quiz will show up here'**
+  String get quizAttemptsEmptySubtitle;
+
+  /// No description provided for @quizAttemptsTriedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Tried 1 time} other {Tried {count} times}}'**
+  String quizAttemptsTriedCount(int count);
+
+  /// No description provided for @quizAttemptsRemoveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get quizAttemptsRemoveAction;
+
+  /// No description provided for @quizAttemptsLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve or remove the first card to unlock this one'**
+  String get quizAttemptsLockedHint;
 
   /// No description provided for @profileTabLabel.
   ///
@@ -1390,6 +1450,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your report was submitted.'**
   String get reportSuccessMessage;
+
+  /// No description provided for @quizSolveReportStoppedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report was submitted and the quiz was stopped.'**
+  String get quizSolveReportStoppedMessage;
 
   /// No description provided for @reportTypeHarassment.
   ///

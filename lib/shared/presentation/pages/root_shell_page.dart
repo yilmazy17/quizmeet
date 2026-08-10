@@ -9,7 +9,7 @@ import '../../../features/premium/domain/repositories/premium_repository.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
 
-/// Bottom-tab shell around the 4 top-level destinations. Each branch keeps
+/// Bottom-tab shell around the 5 top-level destinations. Each branch keeps
 /// its own navigation stack via [StatefulNavigationShell] (an
 /// `IndexedStack` under the hood), so switching tabs doesn't reset e.g.
 /// Browse's scroll position or an open filter sheet.
@@ -78,6 +78,10 @@ class _RootShellPageState extends State<RootShellPage> {
                   AppBottomNavItem(
                     iconAsset: 'assets/browse/tab-browse.svg',
                     label: l10n.browsePageTitle,
+                  ),                  
+                  AppBottomNavItem(
+                    iconAsset: 'assets/attempts/tab-attempts.svg',
+                    label: l10n.quizAttemptsTabLabel,
                   ),
                   AppBottomNavItem(
                     iconAsset: 'assets/my-quizzes/tab-quizzes.svg',

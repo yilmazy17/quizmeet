@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/result.dart';
+import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/chat_message_page.dart';
 import '../../domain/entities/chat_thread_detail.dart';
 
@@ -74,4 +75,32 @@ class ChatThreadOlderMessagesRequested extends ChatThreadEvent {
 /// visits to a thread never open it.
 class ChatThreadQuizReviewRequested extends ChatThreadEvent {
   const ChatThreadQuizReviewRequested();
+}
+
+/// Long-pressing a message bubble — attaches it as the pending reply
+/// shown above the composer; included on the next `ChatThreadSendRequested`
+/// and cleared afterward (or via [ChatThreadQuoteCleared]).
+class ChatThreadQuoteMessageRequested extends ChatThreadEvent {
+  const ChatThreadQuoteMessageRequested(this.message);
+
+  final ChatMessage message;
+
+  @override
+  List<Object?> get props => [message];
+}
+
+/// Tapping the quote action on a question in the "Quiz" tab — same
+/// pending-quote mechanism as [ChatThreadQuoteMessageRequested], just
+/// sourced from a quiz question's text instead of a prior message.
+class ChatThreadQuoteQuestionRequested extends ChatThreadEvent {
+  const ChatThreadQuoteQuestionRequested(this.questionText);
+
+  final String questionText;
+
+  @override
+  List<Object?> get props => [questionText];
+}
+
+class ChatThreadQuoteCleared extends ChatThreadEvent {
+  const ChatThreadQuoteCleared();
 }

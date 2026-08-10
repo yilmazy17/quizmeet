@@ -10,6 +10,7 @@ import 'features/chat/presentation/pages/chat_list_page.dart';
 import 'features/chat/presentation/pages/chat_thread_page.dart';
 import 'features/location/presentation/pages/location_picker_page.dart';
 import 'features/my_quizzes/presentation/pages/my_quizzes_page.dart';
+import 'features/my_quizzes/presentation/pages/quiz_attempts_page.dart';
 import 'features/onboarding/presentation/pages/onboarding_page.dart';
 import 'features/profile/presentation/pages/profile_page.dart';
 import 'features/quiz_builder/presentation/pages/quiz_builder_page.dart';
@@ -34,6 +35,7 @@ class AppRoutePaths {
   static const home = '/home/browse';
   static const homeChat = '/home/chat';
   static const homeQuizzes = '/home/quizzes';
+  static const homeAttempts = '/home/attempts';
   static const homeProfile = '/home/profile';
 }
 
@@ -137,6 +139,17 @@ GoRouter createAppRouter(AppGateCubit appGateCubit) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: AppRoutePaths.homeAttempts,
+                pageBuilder: (context, state) => fadeTransitionPage(
+                  key: state.pageKey,
+                  child: const QuizAttemptsPage(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: AppRoutePaths.homeQuizzes,
                 pageBuilder: (context, state) => fadeTransitionPage(
                   key: state.pageKey,
@@ -145,6 +158,7 @@ GoRouter createAppRouter(AppGateCubit appGateCubit) {
               ),
             ],
           ),
+          
           StatefulShellBranch(
             routes: [
               GoRoute(

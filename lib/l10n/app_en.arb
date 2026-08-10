@@ -223,6 +223,10 @@
     "placeholders": {"number": {"type": "int"}}
   },
   "chatQuizReviewEmptyMessage": "This quiz has no questions to show.",
+  "chatQuoteQuestionLabel": "Question",
+  "chatQuoteYouLabel": "You",
+  "chatQuoteQuestionAction": "Quote",
+  "chatQuoteQuestionAttachedMessage": "Question added — write your message and send.",
   "chatEmptyTitle": "No matches yet",
   "chatEmptySubtitle": "Solve someone's quiz in Discover to start a match",
   "chatFirstTouchSectionTitle": "First Touch",
@@ -254,6 +258,15 @@
   "@myQuizzesThresholdLabel": {
     "placeholders": {"threshold": {"type": "int"}, "count": {"type": "int"}}
   },
+  "quizAttemptsTabLabel": "Attempts",
+  "quizAttemptsEmptyTitle": "No attempts yet",
+  "quizAttemptsEmptySubtitle": "People who try and don't pass your quiz will show up here",
+  "quizAttemptsTriedCount": "{count, plural, one {Tried 1 time} other {Tried {count} times}}",
+  "@quizAttemptsTriedCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "quizAttemptsRemoveAction": "Remove",
+  "quizAttemptsLockedHint": "Solve or remove the first card to unlock this one",
   "profileTabLabel": "Profile",
   "profileEditAction": "Edit profile",
   "profileEditPageTitle": "Edit profile",
@@ -320,6 +333,7 @@
   "reportExplanationLabel": "Additional details (optional)",
   "reportSubmitAction": "Report",
   "reportSuccessMessage": "Your report was submitted.",
+  "quizSolveReportStoppedMessage": "Your report was submitted and the quiz was stopped.",
   "reportTypeHarassment": "Harassment",
   "reportTypeInappropriateContent": "Inappropriate content",
   "reportTypeImpersonation": "Impersonation",

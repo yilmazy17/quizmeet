@@ -14,6 +14,7 @@ import '../../../browse/data/browse_candidate_mapper.dart';
 import '../../domain/entities/chat_bucket.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/chat_message_page.dart';
+import '../../domain/entities/chat_quote.dart';
 import '../../domain/entities/chat_thread_detail.dart';
 import '../../domain/entities/chat_thread_summary.dart';
 import '../../domain/entities/quiz_review.dart';
@@ -404,6 +405,7 @@ class ChatRepositoryImpl implements ChatRepository {
           createdAt: createdAtMs == null
               ? null
               : DateTime.fromMillisecondsSinceEpoch(createdAtMs),
+          quote: _quoteFromRaw(value['quote']),
         ),
       );
     }
@@ -416,16 +418,38 @@ class ChatRepositoryImpl implements ChatRepository {
     return messages;
   }
 
+  ChatQuote? _quoteFromRaw(Object? raw) {
+    if (raw is! Map) return null;
+    final kindRaw = raw['kind'];
+    final kind = kindRaw == 'question'
+        ? ChatQuoteKind.question
+        : kindRaw == 'message'
+        ? ChatQuoteKind.message
+        : null;
+    final text = raw['text'] as String?;
+    if (kind == null || text == null || text.isEmpty) return null;
+    return ChatQuote(kind: kind, text: text, senderId: raw['senderId'] as String?);
+  }
+
   @override
   Future<Result<void>> sendMessage({
     required String attemptId,
     required String text,
+    ChatQuote? quote,
   }) async {
     try {
       final callable = _functions.httpsCallable('sendChatMessage');
       await callable.call<Map<String, dynamic>>({
         'attemptId': attemptId,
         'text': text,
+        if (quote != null)
+          'quote': {
+            'kind': quote.kind == ChatQuoteKind.question
+                ? 'question'
+                : 'message',
+            'text': quote.text,
+            if (quote.senderId != null) 'senderId': quote.senderId,
+          },
       });
       return const Ok(null);
     } on FirebaseFunctionsException catch (e, st) {

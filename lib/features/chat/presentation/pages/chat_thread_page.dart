@@ -18,6 +18,7 @@ import '../../../browse/presentation/pages/candidate_profile_preview_page.dart';
 import '../../../quiz_builder/data/category_cache_service.dart';
 import '../../../quiz_builder/domain/entities/category.dart';
 import '../../domain/entities/chat_bucket.dart';
+import '../../domain/entities/chat_quote.dart';
 import '../../domain/entities/quiz_review.dart';
 import '../bloc/chat_thread_bloc.dart';
 import '../bloc/chat_thread_event.dart';
@@ -95,6 +96,22 @@ class _ChatThreadViewState extends State<_ChatThreadView>
       ChatThreadSendRequested(attemptId: widget.attemptId, text: text),
     );
     _textController.clear();
+  }
+
+  /// Quoting a question from the "Quiz" tab — attaches it as the pending
+  /// quote (same mechanism as long-pressing a message) and jumps to the
+  /// Chat tab so the user can write their message straight away.
+  void _quoteQuestion(BuildContext context, String questionText) {
+    final l10n = AppLocalizations.of(context);
+    context.read<ChatThreadBloc>().add(
+      ChatThreadQuoteQuestionRequested(questionText),
+    );
+    _tabController.animateTo(0);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(l10n.chatQuoteQuestionAttachedMessage)),
+      );
   }
 
   void _scrollToBottom() {
@@ -282,6 +299,19 @@ class _ChatThreadViewState extends State<_ChatThreadView>
                                           text: message.text,
                                           isMine:
                                               message.senderId == currentUid,
+                                          quote: message.quote,
+                                          quoteSenderLabel: _quoteSenderLabel(
+                                            message.quote,
+                                            currentUid,
+                                            detail.counterparty.displayName,
+                                            l10n,
+                                          ),
+                                          onLongPress: () =>
+                                              context.read<ChatThreadBloc>().add(
+                                                ChatThreadQuoteMessageRequested(
+                                                  message,
+                                                ),
+                                              ),
                                         );
                                       }
                                       final pending =
@@ -292,10 +322,30 @@ class _ChatThreadViewState extends State<_ChatThreadView>
                                         text: pending.text,
                                         isMine: true,
                                         pendingStatus: pending.status,
+                                        quote: pending.quote,
+                                        quoteSenderLabel: _quoteSenderLabel(
+                                          pending.quote,
+                                          currentUid,
+                                          detail.counterparty.displayName,
+                                          l10n,
+                                        ),
                                       );
                                     },
                                   ),
                           ),
+                          if (state.pendingQuote != null)
+                            _QuotePreviewBar(
+                              quote: state.pendingQuote!,
+                              senderLabel: _quoteSenderLabel(
+                                state.pendingQuote,
+                                currentUid,
+                                detail.counterparty.displayName,
+                                l10n,
+                              )!,
+                              onCancel: () => context.read<ChatThreadBloc>().add(
+                                const ChatThreadQuoteCleared(),
+                              ),
+                            ),
                           _Composer(
                             canSend: detail.canSend,
                             isSending: state.isSending,
@@ -313,6 +363,8 @@ class _ChatThreadViewState extends State<_ChatThreadView>
                         isSolver: detail.isSolver,
                         counterpartyDisplayName:
                             detail.counterparty.displayName,
+                        onQuoteQuestion: (questionText) =>
+                            _quoteQuestion(context, questionText),
                       ),
                     ],
                   ),
@@ -325,11 +377,31 @@ class _ChatThreadViewState extends State<_ChatThreadView>
 
 enum _ChatAction { report, unmatch }
 
+/// Display label for a quote's source — "Question" for a quoted quiz
+/// question, or who sent the quoted message ("You" / the counterparty's
+/// name) for a quoted message. Returns null when [quote] itself is null,
+/// so call sites can pass it straight through as an optional param.
+String? _quoteSenderLabel(
+  ChatQuote? quote,
+  String? currentUid,
+  String counterpartyDisplayName,
+  AppLocalizations l10n,
+) {
+  if (quote == null) return null;
+  if (quote.kind == ChatQuoteKind.question) return l10n.chatQuoteQuestionLabel;
+  return quote.senderId == currentUid
+      ? l10n.chatQuoteYouLabel
+      : counterpartyDisplayName;
+}
+
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
     required this.text,
     required this.isMine,
     this.pendingStatus,
+    this.quote,
+    this.quoteSenderLabel,
+    this.onLongPress,
   });
 
   final String text;
@@ -339,6 +411,14 @@ class _MessageBubble extends StatelessWidget {
   /// reconciled with the real `watchMessages` stream yet — `null` means
   /// it's an ordinary, already-confirmed message (no label shown).
   final PendingMessageStatus? pendingStatus;
+
+  final ChatQuote? quote;
+  final String? quoteSenderLabel;
+
+  /// Attaches this message as the next pending quote — null (no gesture)
+  /// for a still-sending pending message, since replying to your own
+  /// not-yet-confirmed send doesn't make sense.
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -353,24 +433,42 @@ class _MessageBubble extends StatelessWidget {
               ? CrossAxisAlignment.end
               : CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.sizeOf(context).width * 0.75,
-              ),
-              decoration: BoxDecoration(
-                gradient: isMine ? brand.gradient : null,
-                color: isMine ? null : brand.elevatedSurface,
-                borderRadius: isMine
-                    ? AppRadii.chatBubbleOut
-                    : AppRadii.chatBubbleIn,
-              ),
-              child: Text(
-                text,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: isMine
-                      ? brand.onGradient
-                      : Theme.of(context).colorScheme.onSurface,
+            GestureDetector(
+              onLongPress: onLongPress,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 13,
+                  vertical: 9,
+                ),
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.75,
+                ),
+                decoration: BoxDecoration(
+                  gradient: isMine ? brand.gradient : null,
+                  color: isMine ? null : brand.elevatedSurface,
+                  borderRadius: isMine
+                      ? AppRadii.chatBubbleOut
+                      : AppRadii.chatBubbleIn,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (quote != null)
+                      _QuoteChip(
+                        quote: quote!,
+                        senderLabel: quoteSenderLabel ?? '',
+                        isMine: isMine,
+                      ),
+                    Text(
+                      text,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: isMine
+                            ? brand.onGradient
+                            : Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -396,6 +494,126 @@ class _MessageBubble extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The quoted content shown *inside* a bubble, above its own text — same
+/// "colored left bar + small label + snippet" language as
+/// [_QuotePreviewBar], just tinted to sit on top of the bubble's own
+/// background (gradient for mine, tinted surface for theirs) instead of
+/// the composer's plain surface.
+class _QuoteChip extends StatelessWidget {
+  const _QuoteChip({
+    required this.quote,
+    required this.senderLabel,
+    required this.isMine,
+  });
+
+  final ChatQuote quote;
+  final String senderLabel;
+  final bool isMine;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.quizmeetColors;
+    final accentColor = isMine
+        ? brand.onGradient
+        : Theme.of(context).colorScheme.primary;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: isMine
+            ? Colors.white.withValues(alpha: 0.15)
+            : brand.tintedSurface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border(left: BorderSide(color: accentColor, width: 2.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            senderLabel,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: accentColor,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            quote.text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: isMine ? brand.onGradient.withValues(alpha: 0.85) : brand.muted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The pending-reply preview above the composer — shown while
+/// [ChatThreadState.pendingQuote] is set, with a way to cancel it before
+/// sending.
+class _QuotePreviewBar extends StatelessWidget {
+  const _QuotePreviewBar({
+    required this.quote,
+    required this.senderLabel,
+    required this.onCancel,
+  });
+
+  final ChatQuote quote;
+  final String senderLabel;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.quizmeetColors;
+    final primary = Theme.of(context).colorScheme.primary;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: brand.elevatedSurface,
+        borderRadius: AppRadii.listRow,
+        border: Border(left: BorderSide(color: primary, width: 3)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  senderLabel,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  quote.text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: brand.muted),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.close, size: 18),
+            onPressed: onCancel,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+          ),
+        ],
       ),
     );
   }
@@ -475,11 +693,13 @@ class _QuizReviewTab extends StatefulWidget {
     required this.state,
     required this.isSolver,
     required this.counterpartyDisplayName,
+    required this.onQuoteQuestion,
   });
 
   final ChatThreadState state;
   final bool isSolver;
   final String counterpartyDisplayName;
+  final ValueChanged<String> onQuoteQuestion;
 
   @override
   State<_QuizReviewTab> createState() => _QuizReviewTabState();
@@ -571,6 +791,7 @@ class _QuizReviewTabState extends State<_QuizReviewTab> {
           number: index,
           question: question,
           categoryName: _categoryName(question.categoryId, locale),
+          onQuote: () => widget.onQuoteQuestion(question.questionText),
         );
       },
     );
@@ -582,11 +803,13 @@ class _QuizReviewQuestionCard extends StatelessWidget {
     required this.number,
     required this.question,
     required this.categoryName,
+    required this.onQuote,
   });
 
   final int number;
   final QuizReviewQuestion question;
   final String categoryName;
+  final VoidCallback onQuote;
 
   @override
   Widget build(BuildContext context) {
@@ -618,6 +841,17 @@ class _QuizReviewQuestionCard extends StatelessWidget {
                     style: Theme.of(
                       context,
                     ).textTheme.labelSmall?.copyWith(color: brand.muted),
+                  ),
+                ),
+                IconButton(
+                  onPressed: onQuote,
+                  tooltip: l10n.chatQuoteQuestionAction,
+                  iconSize: 18,
+                  padding: const EdgeInsets.all(4),
+                  constraints: const BoxConstraints(),
+                  icon: Icon(
+                    Icons.format_quote,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ],

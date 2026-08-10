@@ -6,7 +6,9 @@ import '../../../../core/utils/result.dart';
 import '../../../../services/auth_service.dart';
 import '../../../../services/firestore_paths.dart';
 import '../../../../shared/domain/quiz_language.dart';
+import '../../../browse/data/browse_candidate_mapper.dart';
 import '../../domain/entities/my_quiz_summary.dart';
+import '../../domain/entities/quiz_attempt_candidate.dart';
 import '../../domain/repositories/my_quizzes_repository.dart';
 
 class MyQuizzesRepositoryImpl implements MyQuizzesRepository {
@@ -169,4 +171,146 @@ class MyQuizzesRepositoryImpl implements MyQuizzesRepository {
       return Err(FriendlyError.from(e, st, context: 'delete-quiz-failed'));
     }
   }
+
+  @override
+  Future<Result<List<QuizAttemptCandidate>>>
+  fetchQuizAttemptCandidates() async {
+    try {
+      final uid = _authService.currentUser!.uid;
+      final ownSnapshot = await FirestorePaths.userDoc(_firestore, uid).get();
+      final own = ownSnapshot.data() ?? const <String, dynamic>{};
+      final dismissedIds = _stringSet(own['dismissedAttemptSolverIds']);
+      final blockedIds = _stringSet(own['blockedUserIds']);
+
+      final attempts = _firestore.collection(FirestorePaths.quizAttempts);
+      final failedSnapshot = await attempts
+          .where('targetId', isEqualTo: uid)
+          .where('passed', isEqualTo: false)
+          .get();
+      if (failedSnapshot.docs.isEmpty) return const Ok([]);
+
+      // A solver who's since matched with the viewer (passed on a retry,
+      // or against a different quiz) already has a Chat thread — showing
+      // them here too would be redundant and confusing.
+      final matchedSnapshot = await attempts
+          .where('targetId', isEqualTo: uid)
+          .where('passed', isEqualTo: true)
+          .where('status', isEqualTo: 'pendingReply')
+          .get();
+      final matchedSolverIds = matchedSnapshot.docs
+          .map((d) => d.data()['solverId'] as String?)
+          .whereType<String>()
+          .toSet();
+
+      // Keep only the most recent failed attempt per solver, and count how
+      // many times each has tried.
+      final latestBySolver = <String, QueryDocumentSnapshot<Map<String, dynamic>>>{};
+      final attemptCounts = <String, int>{};
+      for (final doc in failedSnapshot.docs) {
+        final solverId = doc.data()['solverId'] as String?;
+        if (solverId == null ||
+            dismissedIds.contains(solverId) ||
+            blockedIds.contains(solverId) ||
+            matchedSolverIds.contains(solverId)) {
+          continue;
+        }
+        attemptCounts[solverId] = (attemptCounts[solverId] ?? 0) + 1;
+        final createdAt = doc.data()['createdAt'] as Timestamp?;
+        final existing = latestBySolver[solverId];
+        final existingCreatedAt = existing?.data()['createdAt'] as Timestamp?;
+        if (existing == null ||
+            (createdAt != null &&
+                (existingCreatedAt == null ||
+                    createdAt.compareTo(existingCreatedAt) > 0))) {
+          latestBySolver[solverId] = doc;
+        }
+      }
+      if (latestBySolver.isEmpty) return const Ok([]);
+
+      final solverSnapshots = await Future.wait(
+        latestBySolver.keys.map(
+          (solverId) => FirestorePaths.userDoc(_firestore, solverId).get(),
+        ),
+      );
+
+      final candidates = <QuizAttemptCandidate>[];
+      for (final solverSnapshot in solverSnapshots) {
+        final data = solverSnapshot.data();
+        if (data == null) continue;
+        final solverId = solverSnapshot.id;
+        // No active quiz left to reciprocate against — nothing actionable,
+        // so there's no point surfacing the card.
+        final activeQuizId = data['activeQuizId'] as String? ?? '';
+        if (activeQuizId.isEmpty) continue;
+
+        final categoryIds = _stringList(data['activeQuizCategoryIds']);
+        final candidate = mapUserDocToBrowseCandidate(
+          uid: solverId,
+          data: data,
+          // Not a meaningful concept here (Attempts isn't ranked by shared
+          // interests the way Discover is) — left at 0.
+          commonCategoryCount: 0,
+          categoryIds: categoryIds,
+          activeQuizId: activeQuizId,
+        );
+        final createdAt =
+            (latestBySolver[solverId]!.data()['createdAt'] as Timestamp?)
+                ?.toDate() ??
+            DateTime.now();
+        candidates.add(
+          QuizAttemptCandidate(
+            candidate: candidate,
+            attemptCount: attemptCounts[solverId] ?? 1,
+            lastAttemptAt: createdAt,
+          ),
+        );
+      }
+
+      candidates.sort((a, b) => b.lastAttemptAt.compareTo(a.lastAttemptAt));
+      return Ok(candidates);
+    } on FirebaseException catch (e, st) {
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'fetch-quiz-attempt-candidates',
+          fallback: UnknownFailure(e.message ?? e.code),
+        ),
+      );
+    } catch (e, st) {
+      return Err(
+        FriendlyError.from(e, st, context: 'fetch-quiz-attempt-candidates-failed'),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void>> dismissAttemptCandidate(String solverUid) async {
+    try {
+      final uid = _authService.currentUser!.uid;
+      await FirestorePaths.userDoc(_firestore, uid).set({
+        'dismissedAttemptSolverIds': FieldValue.arrayUnion([solverUid]),
+      }, SetOptions(merge: true));
+      return const Ok(null);
+    } on FirebaseException catch (e, st) {
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'dismiss-attempt-candidate',
+          fallback: UnknownFailure(e.message ?? e.code),
+        ),
+      );
+    } catch (e, st) {
+      return Err(
+        FriendlyError.from(e, st, context: 'dismiss-attempt-candidate-failed'),
+      );
+    }
+  }
+
+  Set<String> _stringSet(Object? value) =>
+      (value as List<dynamic>? ?? const []).map((e) => e.toString()).toSet();
+
+  List<String> _stringList(Object? value) =>
+      (value as List<dynamic>? ?? const []).map((e) => e.toString()).toList();
 }

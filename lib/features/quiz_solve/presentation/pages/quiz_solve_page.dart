@@ -10,10 +10,12 @@ import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/domain/moderation_types.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/app_secondary_button.dart';
+import '../../../../shared/widgets/report_modal.dart';
 import '../../../../shared/widgets/step_progress_bar.dart';
 import '../../../chat/presentation/pages/chat_thread_page.dart';
 import '../../../premium/domain/repositories/premium_repository.dart';
@@ -122,6 +124,50 @@ class _QuizSolveViewState extends State<_QuizSolveView> {
       ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
   }
 
+  Future<void> _reportTarget() async {
+    final l10n = AppLocalizations.of(context);
+    final submitted = await ReportModal.show(
+      context,
+      targetUserId: widget.targetId,
+      sourceScreen: ReportSource.discover,
+      reportTypes: ReportType.values,
+    );
+    if (submitted != true || !mounted) return;
+
+    final bloc = context.read<QuizSolveBloc>();
+    final state = bloc.state;
+    final stillSolving =
+        !state.isLoading &&
+        state.quiz != null &&
+        state.result == null &&
+        !state.isSubmitting;
+
+    if (!stillSolving) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.reportSuccessMessage)));
+      return;
+    }
+
+    // Reporting mid-solve ends the attempt right here rather than letting
+    // it continue — the same zero-score submission `_confirmAbandon` uses
+    // for a manual exit, so it counts as a genuine failed attempt
+    // (cooldown/cap included) instead of just closing the page for free.
+    final completion = Completer<bool>();
+    bloc.add(QuizSolveAbandonRequested(completion: completion));
+    await completion.future;
+    if (!mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _allowPop = true);
+    Navigator.of(context).pop();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(l10n.quizSolveReportStoppedMessage)),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -143,6 +189,13 @@ class _QuizSolveViewState extends State<_QuizSolveView> {
           child: Scaffold(
             appBar: AppBar(
               title: Text(l10n.quizSolvePageTitle(widget.targetDisplayName)),
+              actions: [
+                IconButton(
+                  onPressed: _reportTarget,
+                  icon: const Icon(Icons.flag_outlined),
+                  tooltip: l10n.reportProfileAction,
+                ),
+              ],
             ),
             body: SafeArea(
               child: Builder(

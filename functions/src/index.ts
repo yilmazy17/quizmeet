@@ -623,9 +623,23 @@ export const unmatchUser = onCall<UnmatchUserRequest, Promise<{ unmatched: true 
   return { unmatched: true };
 });
 
+/** Either a quoted prior message (`kind: "message"`) or a quoted quiz
+ * question pulled from the Chat thread's "Quiz" tab (`kind: "question"`).
+ * The client sends the display text itself (it already has the source —
+ * an already-rendered message or `getMatchedQuizReview` question — in
+ * memory), so this only re-validates shape/length/participant, never
+ * re-derives the text server-side. */
+interface QuoteInput {
+  kind: "message" | "question";
+  text: string;
+  /** Required for `kind: "message"` — whose message is being quoted. */
+  senderId?: string;
+}
+
 interface SendChatMessageRequest {
   attemptId: string;
   text: string;
+  quote?: QuoteInput;
 }
 
 interface SendChatMessageResponse {
@@ -633,6 +647,7 @@ interface SendChatMessageResponse {
 }
 
 const MAX_MESSAGE_LENGTH = 2000;
+const MAX_QUOTE_TEXT_LENGTH = 300;
 
 /**
  * The only way a chat message ever gets written — enforces a role-neutral
@@ -649,7 +664,7 @@ export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMe
     throw new HttpsError("unauthenticated", "Sign in required.");
   }
 
-  const { attemptId, text } = request.data ?? ({} as SendChatMessageRequest);
+  const { attemptId, text, quote: rawQuote } = request.data ?? ({} as SendChatMessageRequest);
   if (typeof attemptId !== "string" || attemptId.length === 0) {
     throw new HttpsError("invalid-argument", "attemptId is required.");
   }
@@ -659,6 +674,11 @@ export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMe
   }
 
   const attemptRef = db.collection("quizAttempts").doc(attemptId);
+
+  // Populated inside the transaction below (message-quote validation needs
+  // `attempt.solverId`/`attempt.targetId`, only available once fetched);
+  // read back afterward to attach to the RTDB write.
+  let validatedQuote: QuoteInput | null = null;
 
   // Validate + update thread metadata in Firestore first — only once that
   // commits (meaning the send is actually allowed) do we write the message
@@ -680,6 +700,31 @@ export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMe
       // scheduled sweep, not built yet) or a future block/report flow would
       // move it elsewhere.
       throw new HttpsError("failed-precondition", "match-not-active");
+    }
+
+    if (rawQuote !== undefined && rawQuote !== null) {
+      if (typeof rawQuote !== "object" || Array.isArray(rawQuote)) {
+        throw new HttpsError("invalid-argument", "Malformed quote.");
+      }
+      const quoteInput = rawQuote as unknown as Record<string, unknown>;
+      const kind = quoteInput.kind;
+      if (kind !== "message" && kind !== "question") {
+        throw new HttpsError("invalid-argument", "Malformed quote.");
+      }
+      const rawText = quoteInput.text;
+      const quoteText = typeof rawText === "string" ? rawText.trim().slice(0, MAX_QUOTE_TEXT_LENGTH) : "";
+      if (quoteText.length === 0) {
+        throw new HttpsError("invalid-argument", "Malformed quote.");
+      }
+      if (kind === "message") {
+        const quoteSenderId = quoteInput.senderId;
+        if (quoteSenderId !== attempt.solverId && quoteSenderId !== attempt.targetId) {
+          throw new HttpsError("invalid-argument", "Malformed quote.");
+        }
+        validatedQuote = { kind, text: quoteText, senderId: quoteSenderId as string };
+      } else {
+        validatedQuote = { kind, text: quoteText };
+      }
     }
 
     const update: Record<string, unknown> = {
@@ -707,7 +752,12 @@ export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMe
   });
 
   const messageRef = rtdb.ref(`chatMessages/${attemptId}`).push();
-  await messageRef.set({ senderId: callerId, text: trimmed, createdAt: ServerValue.TIMESTAMP });
+  await messageRef.set({
+    senderId: callerId,
+    text: trimmed,
+    createdAt: ServerValue.TIMESTAMP,
+    ...(validatedQuote ? { quote: validatedQuote } : {}),
+  });
 
   try {
     const attempt = (await attemptRef.get()).data();

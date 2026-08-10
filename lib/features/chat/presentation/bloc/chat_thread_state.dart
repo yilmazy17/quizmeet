@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/chat_message.dart';
+import '../../domain/entities/chat_quote.dart';
 import '../../domain/entities/chat_thread_detail.dart';
 import '../../domain/entities/quiz_review.dart';
 import 'pending_chat_message.dart';
@@ -22,6 +23,7 @@ class ChatThreadState extends Equatable {
     this.quizReview,
     this.isLoadingQuizReview = false,
     this.quizReviewFailure,
+    this.pendingQuote,
   });
 
   final bool isLoadingDetail;
@@ -48,6 +50,11 @@ class ChatThreadState extends Equatable {
   final bool isLoadingQuizReview;
   final Failure? quizReviewFailure;
 
+  /// The message or quiz question about to be attached to the next sent
+  /// message — shown as a preview above the composer, cleared once sent
+  /// (or explicitly via `ChatThreadQuoteCleared`).
+  final ChatQuote? pendingQuote;
+
   ChatThreadState copyWith({
     bool? isLoadingDetail,
     ChatThreadDetail? detail,
@@ -65,6 +72,8 @@ class ChatThreadState extends Equatable {
     bool? isLoadingQuizReview,
     Failure? quizReviewFailure,
     bool clearQuizReviewFailure = false,
+    ChatQuote? pendingQuote,
+    bool clearPendingQuote = false,
   }) {
     return ChatThreadState(
       isLoadingDetail: isLoadingDetail ?? this.isLoadingDetail,
@@ -86,6 +95,9 @@ class ChatThreadState extends Equatable {
       quizReviewFailure: clearQuizReviewFailure
           ? null
           : (quizReviewFailure ?? this.quizReviewFailure),
+      pendingQuote: clearPendingQuote
+          ? null
+          : (pendingQuote ?? this.pendingQuote),
     );
   }
 
@@ -105,5 +117,6 @@ class ChatThreadState extends Equatable {
     quizReview,
     isLoadingQuizReview,
     quizReviewFailure,
+    pendingQuote,
   ];
 }

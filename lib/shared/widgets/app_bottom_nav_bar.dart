@@ -14,7 +14,7 @@ class AppBottomNavItem {
   final int? badgeCount;
 }
 
-/// The 4-tab bottom nav shell (Browse/My Quizzes/Chat/Profile) — SVG icons
+/// The 5-tab bottom nav shell (Browse/My Quizzes/Attempts/Chat/Profile) — SVG icons
 /// use `currentColor` in their source so a single [ColorFilter] tints them
 /// active/inactive instead of needing separate asset variants.
 ///

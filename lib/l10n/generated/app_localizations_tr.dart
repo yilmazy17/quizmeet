@@ -447,6 +447,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatQuizReviewEmptyMessage => 'Bu quizde gösterilecek soru yok.';
 
   @override
+  String get chatQuoteQuestionLabel => 'Soru';
+
+  @override
+  String get chatQuoteYouLabel => 'Sen';
+
+  @override
+  String get chatQuoteQuestionAction => 'Alıntıla';
+
+  @override
+  String get chatQuoteQuestionAttachedMessage =>
+      'Soru eklendi — mesajını yaz ve gönder.';
+
+  @override
   String get chatEmptyTitle => 'Henüz eşleşme yok';
 
   @override
@@ -531,6 +544,34 @@ class AppLocalizationsTr extends AppLocalizations {
   String myQuizzesThresholdLabel(int threshold, int count) {
     return '$count sorudan $threshold doğru geçer';
   }
+
+  @override
+  String get quizAttemptsTabLabel => 'Denemeler';
+
+  @override
+  String get quizAttemptsEmptyTitle => 'Henüz deneme yok';
+
+  @override
+  String get quizAttemptsEmptySubtitle =>
+      'Quizini deneyip geçemeyenler burada görünecek';
+
+  @override
+  String quizAttemptsTriedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kez denedi',
+      one: '1 kez denedi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizAttemptsRemoveAction => 'Kaldır';
+
+  @override
+  String get quizAttemptsLockedHint =>
+      'Bu kartın kilidini açmak için ilkini çöz veya kaldır';
 
   @override
   String get profileTabLabel => 'Profil';
@@ -716,6 +757,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reportSuccessMessage => 'Şikayetin gönderildi.';
+
+  @override
+  String get quizSolveReportStoppedMessage =>
+      'Şikayetin gönderildi ve quiz durduruldu.';
 
   @override
   String get reportTypeHarassment => 'Taciz';

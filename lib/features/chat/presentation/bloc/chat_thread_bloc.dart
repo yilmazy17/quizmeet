@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../services/auth_service.dart';
 import '../../domain/entities/chat_message.dart';
+import '../../domain/entities/chat_quote.dart';
 import '../../domain/repositories/chat_repository.dart';
 import 'chat_thread_event.dart';
 import 'chat_thread_state.dart';
@@ -19,6 +20,9 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     on<ChatThreadOlderMessagesRequested>(_onOlderMessagesRequested);
     on<ChatThreadUnmatchRequested>(_onUnmatchRequested);
     on<ChatThreadQuizReviewRequested>(_onQuizReviewRequested);
+    on<ChatThreadQuoteMessageRequested>(_onQuoteMessageRequested);
+    on<ChatThreadQuoteQuestionRequested>(_onQuoteQuestionRequested);
+    on<ChatThreadQuoteCleared>(_onQuoteCleared);
   }
 
   final ChatRepository _repository;
@@ -162,25 +166,30 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     ChatThreadSendRequested event,
     Emitter<ChatThreadState> emit,
   ) async {
+    final quote = state.pendingQuote;
     final pending = PendingChatMessage(
       localId: DateTime.now().microsecondsSinceEpoch.toString(),
       text: event.text,
       createdAt: DateTime.now(),
       status: PendingMessageStatus.sending,
+      quote: quote,
     );
     // Shown immediately, before the network round-trip — the whole point
-    // of the optimistic send.
+    // of the optimistic send. The quote preview above the composer clears
+    // right away too, same as the text field itself.
     emit(
       state.copyWith(
         isSending: true,
         clearActionFailure: true,
         pendingMessages: [...state.pendingMessages, pending],
+        clearPendingQuote: true,
       ),
     );
 
     final result = await _repository.sendMessage(
       attemptId: event.attemptId,
       text: event.text,
+      quote: quote,
     );
     result.when(
       // `detail`/`canSend` update on their own via the live
@@ -261,6 +270,42 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
         state.copyWith(isLoadingQuizReview: false, quizReviewFailure: failure),
       ),
     );
+  }
+
+  void _onQuoteMessageRequested(
+    ChatThreadQuoteMessageRequested event,
+    Emitter<ChatThreadState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        pendingQuote: ChatQuote(
+          kind: ChatQuoteKind.message,
+          text: event.message.text,
+          senderId: event.message.senderId,
+        ),
+      ),
+    );
+  }
+
+  void _onQuoteQuestionRequested(
+    ChatThreadQuoteQuestionRequested event,
+    Emitter<ChatThreadState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        pendingQuote: ChatQuote(
+          kind: ChatQuoteKind.question,
+          text: event.questionText,
+        ),
+      ),
+    );
+  }
+
+  void _onQuoteCleared(
+    ChatThreadQuoteCleared event,
+    Emitter<ChatThreadState> emit,
+  ) {
+    emit(state.copyWith(clearPendingQuote: true));
   }
 
   @override

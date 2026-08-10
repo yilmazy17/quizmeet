@@ -1,6 +1,7 @@
 import '../../../../core/utils/result.dart';
 import '../entities/chat_message.dart';
 import '../entities/chat_message_page.dart';
+import '../entities/chat_quote.dart';
 import '../entities/chat_thread_detail.dart';
 import '../entities/chat_thread_summary.dart';
 import '../entities/quiz_review.dart';
@@ -34,9 +35,13 @@ abstract class ChatRepository {
   /// Goes through the `sendChatMessage` Cloud Function, which enforces the
   /// first-touch/wait-for-reply rule server-side — never a direct Firestore
   /// write (see `firestore.rules`, which denies client writes here).
+  /// [quote], when set, attaches a quoted prior message or quiz question —
+  /// the function re-validates its shape but trusts the display text as
+  /// given (see that function's doc comment).
   Future<Result<void>> sendMessage({
     required String attemptId,
     required String text,
+    ChatQuote? quote,
   });
 
   /// Stamps the viewer's own `solverReadAt`/`targetReadAt` field with now —

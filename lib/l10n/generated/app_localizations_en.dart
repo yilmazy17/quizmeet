@@ -450,6 +450,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'This quiz has no questions to show.';
 
   @override
+  String get chatQuoteQuestionLabel => 'Question';
+
+  @override
+  String get chatQuoteYouLabel => 'You';
+
+  @override
+  String get chatQuoteQuestionAction => 'Quote';
+
+  @override
+  String get chatQuoteQuestionAttachedMessage =>
+      'Question added — write your message and send.';
+
+  @override
   String get chatEmptyTitle => 'No matches yet';
 
   @override
@@ -534,6 +547,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String myQuizzesThresholdLabel(int threshold, int count) {
     return 'Pass with $threshold/$count';
   }
+
+  @override
+  String get quizAttemptsTabLabel => 'Attempts';
+
+  @override
+  String get quizAttemptsEmptyTitle => 'No attempts yet';
+
+  @override
+  String get quizAttemptsEmptySubtitle =>
+      'People who try and don\'t pass your quiz will show up here';
+
+  @override
+  String quizAttemptsTriedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tried $count times',
+      one: 'Tried 1 time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizAttemptsRemoveAction => 'Remove';
+
+  @override
+  String get quizAttemptsLockedHint =>
+      'Solve or remove the first card to unlock this one';
 
   @override
   String get profileTabLabel => 'Profile';
@@ -718,6 +759,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportSuccessMessage => 'Your report was submitted.';
+
+  @override
+  String get quizSolveReportStoppedMessage =>
+      'Your report was submitted and the quiz was stopped.';
 
   @override
   String get reportTypeHarassment => 'Harassment';
