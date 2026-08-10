@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/error/failure.dart';
@@ -10,16 +12,23 @@ import '../../../browse/data/browse_candidate_mapper.dart';
 import '../../domain/entities/my_quiz_summary.dart';
 import '../../domain/entities/quiz_attempt_candidate.dart';
 import '../../domain/repositories/my_quizzes_repository.dart';
+import '../my_quizzes_local_cache_service.dart';
 
 class MyQuizzesRepositoryImpl implements MyQuizzesRepository {
   MyQuizzesRepositoryImpl({
     required AuthService authService,
+    required MyQuizzesLocalCacheService localCache,
     FirebaseFirestore? firestore,
   }) : _authService = authService,
+       _localCache = localCache,
        _firestore = firestore ?? FirestorePaths.instance;
 
   final AuthService _authService;
+  final MyQuizzesLocalCacheService _localCache;
   final FirebaseFirestore _firestore;
+
+  @override
+  List<MyQuizSummary>? readCachedQuizzes() => _localCache.read();
 
   @override
   Future<Result<List<MyQuizSummary>>> fetchMyQuizzes() async {
@@ -57,6 +66,9 @@ class MyQuizzesRepositoryImpl implements MyQuizzesRepository {
         }),
       );
 
+      // Fire-and-forget — next open (even after an app restart) reads this
+      // instead of hitting Firestore again; see `readCachedQuizzes`.
+      unawaited(_localCache.write(summaries));
       return Ok(summaries);
     } on FirebaseException catch (e, st) {
       return Err(

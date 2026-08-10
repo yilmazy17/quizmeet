@@ -713,6 +713,8 @@ export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMe
       }
       const rawText = quoteInput.text;
       const quoteText = typeof rawText === "string" ? rawText.trim().slice(0, MAX_QUOTE_TEXT_LENGTH) : "";
+      const rawSourceId = quoteInput.sourceId;
+      const sourceId = typeof rawSourceId === "string" ? rawSourceId.trim().slice(0, 200) : "";
       if (quoteText.length === 0) {
         throw new HttpsError("invalid-argument", "Malformed quote.");
       }
@@ -721,9 +723,9 @@ export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMe
         if (quoteSenderId !== attempt.solverId && quoteSenderId !== attempt.targetId) {
           throw new HttpsError("invalid-argument", "Malformed quote.");
         }
-        validatedQuote = { kind, text: quoteText, senderId: quoteSenderId as string };
+        validatedQuote = { kind, text: quoteText, senderId: quoteSenderId as string, ...(sourceId && { sourceId }) };
       } else {
-        validatedQuote = { kind, text: quoteText };
+        validatedQuote = { kind, text: quoteText, ...(sourceId && { sourceId }) };
       }
     }
 

@@ -10,7 +10,12 @@ enum ChatQuoteKind { message, question }
 /// memory) rather than re-derived server-side, so this only ever carries
 /// what's needed to render it.
 class ChatQuote extends Equatable {
-  const ChatQuote({required this.kind, required this.text, this.senderId});
+  const ChatQuote({
+    required this.kind,
+    required this.text,
+    this.senderId,
+    this.sourceId,
+  });
 
   final ChatQuoteKind kind;
   final String text;
@@ -18,6 +23,10 @@ class ChatQuote extends Equatable {
   /// Only set for [ChatQuoteKind.message] — whose message is being quoted.
   final String? senderId;
 
+  /// Stable id of the quoted message or quiz question. Older cached/server
+  /// quotes may not have one, so consumers should retain a text fallback.
+  final String? sourceId;
+
   @override
-  List<Object?> get props => [kind, text, senderId];
+  List<Object?> get props => [kind, text, senderId, sourceId];
 }

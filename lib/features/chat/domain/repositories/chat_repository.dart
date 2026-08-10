@@ -57,6 +57,19 @@ abstract class ChatRepository {
   /// The quiz tied to this match (whichever side's quiz was solved to
   /// create it), questions and correct answers together — see
   /// `getMatchedQuizReview`'s doc comment for why this has to go through a
-  /// Cloud Function rather than a direct Firestore read.
+  /// Cloud Function rather than a direct Firestore read. Cached on disk
+  /// (as well as in memory) and never refetched afterward, even across app
+  /// restarts — the reviewed quiz is immutable once a match exists.
   Future<Result<QuizReview>> fetchQuizReview(String attemptId);
+
+  /// Whatever's on disk for this thread right now — synchronous, so
+  /// `ChatThreadBloc` can paint it the instant a thread opens, before
+  /// [watchThreadDetail]'s first live snapshot arrives. `null` if nothing's
+  /// been cached yet (e.g. this thread has never been opened on this
+  /// device).
+  ChatThreadDetail? readCachedThreadDetail(String attemptId);
+
+  /// Same idea as [readCachedThreadDetail], for the last page [watchMessages]
+  /// wrote to disk — empty if nothing's cached yet.
+  List<ChatMessage> readCachedMessages(String attemptId);
 }

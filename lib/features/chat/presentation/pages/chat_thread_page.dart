@@ -18,6 +18,7 @@ import '../../../browse/presentation/pages/candidate_profile_preview_page.dart';
 import '../../../quiz_builder/data/category_cache_service.dart';
 import '../../../quiz_builder/domain/entities/category.dart';
 import '../../domain/entities/chat_bucket.dart';
+import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/chat_quote.dart';
 import '../../domain/entities/quiz_review.dart';
 import '../bloc/chat_thread_bloc.dart';
@@ -52,6 +53,12 @@ class _ChatThreadViewState extends State<_ChatThreadView>
     with SingleTickerProviderStateMixin {
   final _textController = TextEditingController();
   final _scrollController = ScrollController();
+  final Map<String, GlobalKey> _messageKeys = {};
+  final Map<String, GlobalKey> _questionKeys = {};
+  Timer? _focusTimer;
+  String? _focusedMessageId;
+  String? _focusedQuestionId;
+  ChatQuote? _pendingFocusQuote;
   late final _tabController = TabController(length: 3, vsync: this)
     ..addListener(_onTabChanged);
 
@@ -82,6 +89,7 @@ class _ChatThreadViewState extends State<_ChatThreadView>
   @override
   void dispose() {
     _textController.dispose();
+    _focusTimer?.cancel();
     _scrollController.removeListener(_loadOlderMessagesNearTop);
     _scrollController.dispose();
     _tabController.removeListener(_onTabChanged);
@@ -101,10 +109,10 @@ class _ChatThreadViewState extends State<_ChatThreadView>
   /// Quoting a question from the "Quiz" tab — attaches it as the pending
   /// quote (same mechanism as long-pressing a message) and jumps to the
   /// Chat tab so the user can write their message straight away.
-  void _quoteQuestion(BuildContext context, String questionText) {
+  void _quoteQuestion(BuildContext context, QuizReviewQuestion question) {
     final l10n = AppLocalizations.of(context);
     context.read<ChatThreadBloc>().add(
-      ChatThreadQuoteQuestionRequested(questionText),
+      ChatThreadQuoteQuestionRequested(question),
     );
     _tabController.animateTo(0);
     ScaffoldMessenger.of(context)
@@ -112,6 +120,84 @@ class _ChatThreadViewState extends State<_ChatThreadView>
       ..showSnackBar(
         SnackBar(content: Text(l10n.chatQuoteQuestionAttachedMessage)),
       );
+  }
+
+  void _focusQuote(ChatQuote quote, ChatThreadState state) {
+    _pendingFocusQuote = quote;
+    if (quote.kind == ChatQuoteKind.question) {
+      _tabController.animateTo(2);
+      context.read<ChatThreadBloc>().add(const ChatThreadQuizReviewRequested());
+      final questions = state.quizReview?.questions ?? const [];
+      QuizReviewQuestion? target;
+      for (final question in questions) {
+        if ((quote.sourceId != null && question.questionId == quote.sourceId) ||
+            (quote.sourceId == null && question.questionText == quote.text)) {
+          target = question;
+          break;
+        }
+      }
+      if (target != null) {
+        _pendingFocusQuote = null;
+        _revealQuestion(target.questionId);
+      }
+      return;
+    }
+
+    _tabController.animateTo(0);
+    ChatMessage? target;
+    for (final message in state.messages.reversed) {
+      if ((quote.sourceId != null && message.id == quote.sourceId) ||
+          (quote.sourceId == null &&
+              message.text == quote.text &&
+              message.senderId == quote.senderId)) {
+        target = message;
+        break;
+      }
+    }
+    if (target != null) {
+      _pendingFocusQuote = null;
+      _revealMessage(target.id);
+    } else if (state.hasMoreMessages && !state.isLoadingOlderMessages) {
+      context.read<ChatThreadBloc>().add(
+        const ChatThreadOlderMessagesRequested(),
+      );
+    }
+  }
+
+  void _revealMessage(String id) {
+    setState(() => _focusedMessageId = id);
+    _reveal(_messageKeys[id]);
+    _clearFocusLater();
+  }
+
+  void _revealQuestion(String id) {
+    setState(() => _focusedQuestionId = id);
+    _reveal(_questionKeys[id]);
+    _clearFocusLater();
+  }
+
+  void _reveal(GlobalKey? key) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final targetContext = key?.currentContext;
+      if (targetContext == null) return;
+      Scrollable.ensureVisible(
+        targetContext,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+        alignment: 0.35,
+      );
+    });
+  }
+
+  void _clearFocusLater() {
+    _focusTimer?.cancel();
+    _focusTimer = Timer(const Duration(seconds: 2), () {
+      if (!mounted) return;
+      setState(() {
+        _focusedMessageId = null;
+        _focusedQuestionId = null;
+      });
+    });
   }
 
   void _scrollToBottom() {
@@ -193,12 +279,16 @@ class _ChatThreadViewState extends State<_ChatThreadView>
 
     return BlocConsumer<ChatThreadBloc, ChatThreadState>(
       listenWhen: (previous, current) =>
+          (_pendingFocusQuote != null &&
+              previous.messages.length != current.messages.length) ||
           (previous.messages.isEmpty ? null : previous.messages.last.id) !=
               (current.messages.isEmpty ? null : current.messages.last.id) ||
           previous.pendingMessages.length != current.pendingMessages.length ||
+          previous.quizReview != current.quizReview ||
           previous.actionFailure != current.actionFailure,
       listener: (context, state) {
-        if (state.messages.isNotEmpty || state.pendingMessages.isNotEmpty) {
+        if (_pendingFocusQuote == null &&
+            (state.messages.isNotEmpty || state.pendingMessages.isNotEmpty)) {
           _scrollToBottom();
         }
         if (state.actionFailure != null) {
@@ -206,6 +296,8 @@ class _ChatThreadViewState extends State<_ChatThreadView>
             ..hideCurrentSnackBar()
             ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
         }
+        final pendingFocus = _pendingFocusQuote;
+        if (pendingFocus != null) _focusQuote(pendingFocus, state);
       },
       builder: (context, state) {
         final detail = state.detail;
@@ -296,6 +388,10 @@ class _ChatThreadViewState extends State<_ChatThreadView>
                                         final message =
                                             state.messages[chronologicalIndex];
                                         return _MessageBubble(
+                                          key: _messageKeys.putIfAbsent(
+                                            message.id,
+                                            GlobalKey.new,
+                                          ),
                                           text: message.text,
                                           isMine:
                                               message.senderId == currentUid,
@@ -306,8 +402,17 @@ class _ChatThreadViewState extends State<_ChatThreadView>
                                             detail.counterparty.displayName,
                                             l10n,
                                           ),
-                                          onLongPress: () =>
-                                              context.read<ChatThreadBloc>().add(
+                                          isFocused:
+                                              _focusedMessageId == message.id,
+                                          onQuoteTap: message.quote == null
+                                              ? null
+                                              : () => _focusQuote(
+                                                  message.quote!,
+                                                  state,
+                                                ),
+                                          onLongPress: () => context
+                                              .read<ChatThreadBloc>()
+                                              .add(
                                                 ChatThreadQuoteMessageRequested(
                                                   message,
                                                 ),
@@ -342,9 +447,9 @@ class _ChatThreadViewState extends State<_ChatThreadView>
                                 detail.counterparty.displayName,
                                 l10n,
                               )!,
-                              onCancel: () => context.read<ChatThreadBloc>().add(
-                                const ChatThreadQuoteCleared(),
-                              ),
+                              onCancel: () => context
+                                  .read<ChatThreadBloc>()
+                                  .add(const ChatThreadQuoteCleared()),
                             ),
                           _Composer(
                             canSend: detail.canSend,
@@ -363,8 +468,10 @@ class _ChatThreadViewState extends State<_ChatThreadView>
                         isSolver: detail.isSolver,
                         counterpartyDisplayName:
                             detail.counterparty.displayName,
-                        onQuoteQuestion: (questionText) =>
-                            _quoteQuestion(context, questionText),
+                        focusedQuestionId: _focusedQuestionId,
+                        questionKeys: _questionKeys,
+                        onQuoteQuestion: (question) =>
+                            _quoteQuestion(context, question),
                       ),
                     ],
                   ),
@@ -396,12 +503,15 @@ String? _quoteSenderLabel(
 
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
+    super.key,
     required this.text,
     required this.isMine,
     this.pendingStatus,
     this.quote,
     this.quoteSenderLabel,
     this.onLongPress,
+    this.onQuoteTap,
+    this.isFocused = false,
   });
 
   final String text;
@@ -419,6 +529,8 @@ class _MessageBubble extends StatelessWidget {
   /// for a still-sending pending message, since replying to your own
   /// not-yet-confirmed send doesn't make sense.
   final VoidCallback? onLongPress;
+  final VoidCallback? onQuoteTap;
+  final bool isFocused;
 
   @override
   Widget build(BuildContext context) {
@@ -435,7 +547,8 @@ class _MessageBubble extends StatelessWidget {
           children: [
             GestureDetector(
               onLongPress: onLongPress,
-              child: Container(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 13,
                   vertical: 9,
@@ -449,6 +562,12 @@ class _MessageBubble extends StatelessWidget {
                   borderRadius: isMine
                       ? AppRadii.chatBubbleOut
                       : AppRadii.chatBubbleIn,
+                  border: isFocused
+                      ? Border.all(
+                          color: Theme.of(context).colorScheme.primary,
+                          width: 2.5,
+                        )
+                      : null,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -459,6 +578,7 @@ class _MessageBubble extends StatelessWidget {
                         quote: quote!,
                         senderLabel: quoteSenderLabel ?? '',
                         isMine: isMine,
+                        onTap: onQuoteTap,
                       ),
                     Text(
                       text,
@@ -509,11 +629,13 @@ class _QuoteChip extends StatelessWidget {
     required this.quote,
     required this.senderLabel,
     required this.isMine,
+    this.onTap,
   });
 
   final ChatQuote quote;
   final String senderLabel;
   final bool isMine;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -521,36 +643,42 @@ class _QuoteChip extends StatelessWidget {
     final accentColor = isMine
         ? brand.onGradient
         : Theme.of(context).colorScheme.primary;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(
-        color: isMine
-            ? Colors.white.withValues(alpha: 0.15)
-            : brand.tintedSurface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border(left: BorderSide(color: accentColor, width: 2.5)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            senderLabel,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: accentColor,
-              fontWeight: FontWeight.w700,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: BoxDecoration(
+          color: isMine
+              ? Colors.white.withValues(alpha: 0.15)
+              : brand.tintedSurface,
+          borderRadius: BorderRadius.circular(8),
+          border: Border(left: BorderSide(color: accentColor, width: 2.5)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              senderLabel,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: accentColor,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          Text(
-            quote.text,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: isMine ? brand.onGradient.withValues(alpha: 0.85) : brand.muted,
+            Text(
+              quote.text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: isMine
+                    ? brand.onGradient.withValues(alpha: 0.85)
+                    : brand.muted,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -694,12 +822,16 @@ class _QuizReviewTab extends StatefulWidget {
     required this.isSolver,
     required this.counterpartyDisplayName,
     required this.onQuoteQuestion,
+    required this.questionKeys,
+    required this.focusedQuestionId,
   });
 
   final ChatThreadState state;
   final bool isSolver;
   final String counterpartyDisplayName;
-  final ValueChanged<String> onQuoteQuestion;
+  final ValueChanged<QuizReviewQuestion> onQuoteQuestion;
+  final Map<String, GlobalKey> questionKeys;
+  final String? focusedQuestionId;
 
   @override
   State<_QuizReviewTab> createState() => _QuizReviewTabState();
@@ -788,10 +920,15 @@ class _QuizReviewTabState extends State<_QuizReviewTab> {
         }
         final question = review.questions[index - 1];
         return _QuizReviewQuestionCard(
+          key: widget.questionKeys.putIfAbsent(
+            question.questionId,
+            GlobalKey.new,
+          ),
           number: index,
           question: question,
           categoryName: _categoryName(question.categoryId, locale),
-          onQuote: () => widget.onQuoteQuestion(question.questionText),
+          isFocused: widget.focusedQuestionId == question.questionId,
+          onQuote: () => widget.onQuoteQuestion(question),
         );
       },
     );
@@ -800,16 +937,19 @@ class _QuizReviewTabState extends State<_QuizReviewTab> {
 
 class _QuizReviewQuestionCard extends StatelessWidget {
   const _QuizReviewQuestionCard({
+    super.key,
     required this.number,
     required this.question,
     required this.categoryName,
     required this.onQuote,
+    required this.isFocused,
   });
 
   final int number;
   final QuizReviewQuestion question;
   final String categoryName;
   final VoidCallback onQuote;
+  final bool isFocused;
 
   @override
   Widget build(BuildContext context) {
@@ -818,6 +958,7 @@ class _QuizReviewQuestionCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: AppCard(
+        borderColor: isFocused ? Theme.of(context).colorScheme.primary : null,
         borderRadius: AppRadii.card,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

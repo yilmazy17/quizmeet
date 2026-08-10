@@ -19,30 +19,38 @@ import '../../domain/entities/chat_thread_detail.dart';
 import '../../domain/entities/chat_thread_summary.dart';
 import '../../domain/entities/quiz_review.dart';
 import '../../domain/repositories/chat_repository.dart';
+import '../chat_local_cache_service.dart';
 
 class ChatRepositoryImpl implements ChatRepository {
   static const _messagePageSize = 30;
   ChatRepositoryImpl({
     required AuthService authService,
+    required ChatLocalCacheService localCache,
     FirebaseFirestore? firestore,
     FirebaseFunctions? functions,
     FirebaseDatabase? database,
   }) : _authService = authService,
+       _localCache = localCache,
        _firestore = firestore ?? FirestorePaths.instance,
        _functions = functions ?? CloudFunctionsService.instance,
        _database = database ?? FirebaseDatabase.instance;
 
   final AuthService _authService;
+  final ChatLocalCacheService _localCache;
   final FirebaseFirestore _firestore;
   final FirebaseFunctions _functions;
   final FirebaseDatabase _database;
 
   /// In-memory, keyed by attemptId — this repository is a lazy singleton
   /// (see `chat_injector.dart`), so it outlives `ChatThreadBloc`, which is
-  /// recreated every time a thread is reopened. Safe to cache forever
-  /// within the app session: `quizAttempts.quizId` is set once when the
-  /// attempt is created and never changes afterward, so the reviewed quiz
-  /// can't drift even if either side later publishes a new active quiz.
+  /// recreated every time a thread is reopened. Checked before the disk
+  /// cache (`_localCache.readQuizReview`), which in turn is checked before
+  /// `getMatchedQuizReview` — both layers exist because a hit here avoids
+  /// even the (synchronous but non-trivial) JSON decode disk reads do.
+  /// Safe to cache forever, in memory or on disk: `quizAttempts.quizId` is
+  /// set once when the attempt is created and never changes afterward, so
+  /// the reviewed quiz can't drift even if either side later publishes a
+  /// new active quiz.
   final _quizReviewCache = <String, QuizReview>{};
 
   @override
@@ -281,17 +289,19 @@ class ChatRepositoryImpl implements ChatRepository {
                 repliedAt: data['repliedAt'] as Timestamp?,
               );
 
+              final detail = ChatThreadDetail(
+                attemptId: attemptId,
+                isSolver: isSolver,
+                bucket: bucket,
+                counterparty: counterparty,
+              );
+              // Fire-and-forget — next time this thread opens (even after
+              // an app restart), `readCachedThreadDetail` has something to
+              // paint before this live listener's first snapshot arrives.
+              unawaited(_localCache.writeThreadDetail(attemptId, detail));
+
               if (!controller.isClosed) {
-                controller.add(
-                  Ok(
-                    ChatThreadDetail(
-                      attemptId: attemptId,
-                      isSolver: isSolver,
-                      bucket: bucket,
-                      counterparty: counterparty,
-                    ),
-                  ),
-                );
+                controller.add(Ok(detail));
               }
             } catch (e, st) {
               if (!controller.isClosed)
@@ -343,6 +353,11 @@ class ChatRepositoryImpl implements ChatRepository {
             final visible = hasMore
                 ? messages.sublist(messages.length - _messagePageSize)
                 : messages;
+            // Fire-and-forget — `writeMessages` keeps only the most recent
+            // 20 of these, so next time this thread opens (even after an
+            // app restart), `readCachedMessages` has something to paint
+            // before this live listener's first snapshot arrives.
+            unawaited(_localCache.writeMessages(attemptId, visible));
             if (!controller.isClosed) {
               controller.add(
                 Ok(ChatMessagePage(messages: visible, hasMore: hasMore)),
@@ -428,7 +443,12 @@ class ChatRepositoryImpl implements ChatRepository {
         : null;
     final text = raw['text'] as String?;
     if (kind == null || text == null || text.isEmpty) return null;
-    return ChatQuote(kind: kind, text: text, senderId: raw['senderId'] as String?);
+    return ChatQuote(
+      kind: kind,
+      text: text,
+      senderId: raw['senderId'] as String?,
+      sourceId: raw['sourceId'] as String?,
+    );
   }
 
   @override
@@ -449,6 +469,7 @@ class ChatRepositoryImpl implements ChatRepository {
                 : 'message',
             'text': quote.text,
             if (quote.senderId != null) 'senderId': quote.senderId,
+            if (quote.sourceId != null) 'sourceId': quote.sourceId,
           },
       });
       return const Ok(null);
@@ -518,8 +539,14 @@ class ChatRepositoryImpl implements ChatRepository {
 
   @override
   Future<Result<QuizReview>> fetchQuizReview(String attemptId) async {
-    final cached = _quizReviewCache[attemptId];
-    if (cached != null) return Ok(cached);
+    final memoryHit = _quizReviewCache[attemptId];
+    if (memoryHit != null) return Ok(memoryHit);
+
+    final diskHit = _localCache.readQuizReview(attemptId);
+    if (diskHit != null) {
+      _quizReviewCache[attemptId] = diskHit;
+      return Ok(diskHit);
+    }
 
     try {
       final callable = _functions.httpsCallable('getMatchedQuizReview');
@@ -546,6 +573,7 @@ class ChatRepositoryImpl implements ChatRepository {
         questions: questions,
       );
       _quizReviewCache[attemptId] = review;
+      unawaited(_localCache.writeQuizReview(attemptId, review));
       return Ok(review);
     } on FirebaseFunctionsException catch (e, st) {
       final code = e.message ?? e.code;
@@ -575,4 +603,12 @@ class ChatRepositoryImpl implements ChatRepository {
         ? ChatBucket.firstTouchPending
         : ChatBucket.incomingFirstTouch;
   }
+
+  @override
+  ChatThreadDetail? readCachedThreadDetail(String attemptId) =>
+      _localCache.readThreadDetail(attemptId);
+
+  @override
+  List<ChatMessage> readCachedMessages(String attemptId) =>
+      _localCache.readMessages(attemptId);
 }

@@ -3,8 +3,17 @@ import '../entities/my_quiz_summary.dart';
 import '../entities/quiz_attempt_candidate.dart';
 
 abstract class MyQuizzesRepository {
-  /// All of the current user's own quizzes (active and past), newest first.
+  /// All of the current user's own quizzes (active and past), newest
+  /// first. Written to disk cache on success (see [readCachedQuizzes]) —
+  /// call sites decide when this is actually worth calling versus reading
+  /// the cache instead.
   Future<Result<List<MyQuizSummary>>> fetchMyQuizzes();
+
+  /// Whatever [fetchMyQuizzes] last wrote to disk — synchronous, so
+  /// `MyQuizzesBloc` can paint it instantly on open (even across an app
+  /// restart) without a network round trip. `null` if nothing's been
+  /// cached yet (first-ever open on this device).
+  List<MyQuizSummary>? readCachedQuizzes();
 
   /// Makes [quizId] the user's active quiz, deactivating whatever was
   /// active before (a user may have at most one active quiz at a time).

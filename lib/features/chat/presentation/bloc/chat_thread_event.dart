@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/result.dart';
 import '../../domain/entities/chat_message.dart';
+import '../../domain/entities/quiz_review.dart';
 import '../../domain/entities/chat_message_page.dart';
 import '../../domain/entities/chat_thread_detail.dart';
 
@@ -93,12 +94,12 @@ class ChatThreadQuoteMessageRequested extends ChatThreadEvent {
 /// pending-quote mechanism as [ChatThreadQuoteMessageRequested], just
 /// sourced from a quiz question's text instead of a prior message.
 class ChatThreadQuoteQuestionRequested extends ChatThreadEvent {
-  const ChatThreadQuoteQuestionRequested(this.questionText);
+  const ChatThreadQuoteQuestionRequested(this.question);
 
-  final String questionText;
+  final QuizReviewQuestion question;
 
   @override
-  List<Object?> get props => [questionText];
+  List<Object?> get props => [question];
 }
 
 class ChatThreadQuoteCleared extends ChatThreadEvent {

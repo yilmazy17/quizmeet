@@ -31,12 +31,28 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
   StreamSubscription<dynamic>? _messagesSubscription;
   String? _attemptId;
 
+  /// See `_onMessagesReceived`'s doc comment on why this exists instead of
+  /// just checking `state.messages.isEmpty`.
+  bool _hasReceivedLiveMessages = false;
+
   Future<void> _onStarted(
     ChatThreadStarted event,
     Emitter<ChatThreadState> emit,
   ) async {
-    emit(state.copyWith(isLoadingDetail: true));
     _attemptId = event.attemptId;
+    // Paint whatever's on disk immediately — before Firestore/RTDB even
+    // reply, even across an app restart — then let the live subscriptions
+    // below take over for real. `isLoadingDetail` only stays true when
+    // there's nothing cached to show meanwhile.
+    final cachedDetail = _repository.readCachedThreadDetail(event.attemptId);
+    final cachedMessages = _repository.readCachedMessages(event.attemptId);
+    emit(
+      state.copyWith(
+        isLoadingDetail: cachedDetail == null,
+        detail: cachedDetail,
+        messages: cachedMessages,
+      ),
+    );
     // Opening the thread is the read receipt — fire-and-forget, a failure
     // here shouldn't block viewing the thread itself.
     unawaited(_repository.markThreadRead(event.attemptId));
@@ -74,7 +90,16 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
   ) {
     event.result.when(
       ok: (page) {
-        final wasEmpty = state.messages.isEmpty;
+        // Whether to adopt `page.hasMore` as-is used to be gated on
+        // `state.messages.isEmpty`, back when the only way `state.messages`
+        // could be non-empty before the first live snapshot was... it
+        // couldn't. Now `_onStarted` pre-seeds `state.messages` from disk
+        // cache for an instant paint, so that check would wrongly treat
+        // the first *real* snapshot as "not first" and leave
+        // `hasMoreMessages` stuck at its default. Track "first live
+        // snapshot" explicitly instead.
+        final isFirstLiveSnapshot = !_hasReceivedLiveMessages;
+        _hasReceivedLiveMessages = true;
         final messagesById = {
           for (final message in state.messages) message.id: message,
           for (final message in page.messages) message.id: message,
@@ -103,7 +128,9 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
           state.copyWith(
             messages: messages,
             pendingMessages: remainingPending,
-            hasMoreMessages: wasEmpty ? page.hasMore : state.hasMoreMessages,
+            hasMoreMessages: isFirstLiveSnapshot
+                ? page.hasMore
+                : state.hasMoreMessages,
           ),
         );
         // A message can arrive live while this thread is already open — the
@@ -261,7 +288,9 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     final attemptId = _attemptId;
     if (attemptId == null) return;
 
-    emit(state.copyWith(isLoadingQuizReview: true, clearQuizReviewFailure: true));
+    emit(
+      state.copyWith(isLoadingQuizReview: true, clearQuizReviewFailure: true),
+    );
     final result = await _repository.fetchQuizReview(attemptId);
     result.when(
       ok: (review) =>
@@ -282,6 +311,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
           kind: ChatQuoteKind.message,
           text: event.message.text,
           senderId: event.message.senderId,
+          sourceId: event.message.id,
         ),
       ),
     );
@@ -295,7 +325,8 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
       state.copyWith(
         pendingQuote: ChatQuote(
           kind: ChatQuoteKind.question,
-          text: event.questionText,
+          text: event.question.questionText,
+          sourceId: event.question.questionId,
         ),
       ),
     );

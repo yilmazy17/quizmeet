@@ -28,6 +28,11 @@ final GetIt sl = GetIt.instance;
 Future<void> setupInjector() async {
   sl.registerLazySingleton<PurchasesService>(() => PurchasesService());
   final prefs = await SharedPreferences.getInstance();
+  // Registered under its own type too (not just wrapped inside
+  // SettingsService/NotificationService) so per-feature local cache
+  // services (chat, my quizzes) can depend on it directly instead of each
+  // re-awaiting `SharedPreferences.getInstance()`.
+  sl.registerLazySingleton<SharedPreferences>(() => prefs);
   sl.registerLazySingleton<SettingsService>(() => SettingsService(prefs));
   sl.registerLazySingleton<NotificationService>(
     () => NotificationService(preferences: prefs),
