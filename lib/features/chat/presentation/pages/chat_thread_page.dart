@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -387,36 +388,47 @@ class _ChatThreadViewState extends State<_ChatThreadView>
                                           state.messages.length) {
                                         final message =
                                             state.messages[chronologicalIndex];
-                                        return _MessageBubble(
+                                        return _SwipeToReply(
                                           key: _messageKeys.putIfAbsent(
                                             message.id,
                                             GlobalKey.new,
                                           ),
-                                          text: message.text,
                                           isMine:
                                               message.senderId == currentUid,
-                                          quote: message.quote,
-                                          quoteSenderLabel: _quoteSenderLabel(
-                                            message.quote,
-                                            currentUid,
-                                            detail.counterparty.displayName,
-                                            l10n,
-                                          ),
-                                          isFocused:
-                                              _focusedMessageId == message.id,
-                                          onQuoteTap: message.quote == null
-                                              ? null
-                                              : () => _focusQuote(
-                                                  message.quote!,
-                                                  state,
-                                                ),
-                                          onLongPress: () => context
+                                          onReply: () => context
                                               .read<ChatThreadBloc>()
                                               .add(
                                                 ChatThreadQuoteMessageRequested(
                                                   message,
                                                 ),
                                               ),
+                                          child: _MessageBubble(
+                                            text: message.text,
+                                            isMine:
+                                                message.senderId == currentUid,
+                                            quote: message.quote,
+                                            quoteSenderLabel: _quoteSenderLabel(
+                                              message.quote,
+                                              currentUid,
+                                              detail.counterparty.displayName,
+                                              l10n,
+                                            ),
+                                            isFocused:
+                                                _focusedMessageId == message.id,
+                                            onQuoteTap: message.quote == null
+                                                ? null
+                                                : () => _focusQuote(
+                                                    message.quote!,
+                                                    state,
+                                                  ),
+                                            onLongPress: () => context
+                                                .read<ChatThreadBloc>()
+                                                .add(
+                                                  ChatThreadQuoteMessageRequested(
+                                                    message,
+                                                  ),
+                                                ),
+                                          ),
                                         );
                                       }
                                       final pending =
@@ -482,6 +494,111 @@ class _ChatThreadViewState extends State<_ChatThreadView>
   }
 }
 
+/// Directional swipe-to-reply interaction. Incoming rows follow a rightward
+/// drag, while the viewer's right-aligned rows follow a leftward drag so the
+/// bubble always moves into the conversation instead of off-screen.
+class _SwipeToReply extends StatefulWidget {
+  const _SwipeToReply({
+    super.key,
+    required this.child,
+    required this.onReply,
+    required this.isMine,
+  });
+
+  final Widget child;
+  final VoidCallback onReply;
+  final bool isMine;
+
+  @override
+  State<_SwipeToReply> createState() => _SwipeToReplyState();
+}
+
+class _SwipeToReplyState extends State<_SwipeToReply> {
+  static const _triggerDistance = 56.0;
+  static const _maximumDistance = 76.0;
+
+  double _dragDistance = 0;
+  bool _isDragging = false;
+  bool _didHaptic = false;
+
+  void _update(DragUpdateDetails details) {
+    final directionalDelta = widget.isMine
+        ? -details.delta.dx
+        : details.delta.dx;
+    final rawDistance = _dragDistance + directionalDelta;
+    final distance = rawDistance.clamp(0.0, _maximumDistance);
+    final crossed = distance >= _triggerDistance;
+    if (crossed && !_didHaptic) {
+      HapticFeedback.selectionClick();
+      _didHaptic = true;
+    } else if (!crossed) {
+      _didHaptic = false;
+    }
+    setState(() => _dragDistance = distance);
+  }
+
+  void _finish() {
+    final shouldReply = _dragDistance >= _triggerDistance;
+    setState(() {
+      _isDragging = false;
+      _dragDistance = 0;
+      _didHaptic = false;
+    });
+    if (shouldReply) widget.onReply();
+  }
+
+  void _cancel() {
+    setState(() {
+      _isDragging = false;
+      _dragDistance = 0;
+      _didHaptic = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = (_dragDistance / _triggerDistance).clamp(0.0, 1.0);
+    return Stack(
+      alignment: widget.isMine ? Alignment.centerRight : Alignment.centerLeft,
+      children: [
+        Positioned(
+          left: widget.isMine ? null : 14,
+          right: widget.isMine ? 14 : null,
+          child: Opacity(
+            opacity: progress,
+            child: Transform.scale(
+              scale: 0.75 + (progress * 0.25),
+              child: Icon(
+                Icons.reply_rounded,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+          ),
+        ),
+        GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragStart: (_) => setState(() => _isDragging = true),
+          onHorizontalDragUpdate: _update,
+          onHorizontalDragEnd: (_) => _finish(),
+          onHorizontalDragCancel: _cancel,
+          child: AnimatedContainer(
+            duration: _isDragging
+                ? Duration.zero
+                : const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            transform: Matrix4.translationValues(
+              widget.isMine ? -_dragDistance : _dragDistance,
+              0,
+              0,
+            ),
+            child: widget.child,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 enum _ChatAction { report, unmatch }
 
 /// Display label for a quote's source — "Question" for a quoted quiz
@@ -503,7 +620,6 @@ String? _quoteSenderLabel(
 
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
-    super.key,
     required this.text,
     required this.isMine,
     this.pendingStatus,

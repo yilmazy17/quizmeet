@@ -1422,6 +1422,7 @@ export const joinWaitingList = onRequest(async (req, res) => {
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const dateOfBirth = typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
   const city = typeof body.city === "string" ? body.city.trim() : "";
+  const university = typeof body.university === "string" ? body.university.trim() : "";
   const gender = typeof body.gender === "string" ? body.gender.trim() : "";
   const interestedIn = typeof body.interestedIn === "string" ? body.interestedIn.trim() : "";
 
@@ -1430,6 +1431,7 @@ export const joinWaitingList = onRequest(async (req, res) => {
     !WAITING_LIST_EMAIL_REGEX.test(email) ||
     !WAITING_LIST_DATE_OF_BIRTH_REGEX.test(dateOfBirth) ||
     !isNonEmptyString(city, 200) ||
+    !isNonEmptyString(university, 200) ||
     !isNonEmptyString(gender, 100) ||
     !isNonEmptyString(interestedIn, 100)
   ) {
@@ -1443,6 +1445,7 @@ export const joinWaitingList = onRequest(async (req, res) => {
       email,
       dateOfBirth,
       city,
+      university,
       gender,
       interestedIn,
       ip,
