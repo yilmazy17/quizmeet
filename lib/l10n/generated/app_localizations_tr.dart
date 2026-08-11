@@ -303,7 +303,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get zodiacPisces => 'Balık';
 
   @override
-  String get quizBuilderStep1Title => 'İlgi alanı ve sorusunu ekle';
+  String get quizBuilderStep1Title => 'İlgi alanına soru ekle';
 
   @override
   String get quizLanguageLabel => 'Quiz Dili';
@@ -333,7 +333,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String quizBuilderSelectedCount(int count) {
-    return '$count / 15 eklendi';
+    return '$count / 5 eklendi';
   }
 
   @override

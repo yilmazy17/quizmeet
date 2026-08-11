@@ -7,6 +7,7 @@ import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/app_secondary_button.dart';
+import '../../../../shared/widgets/step_progress_bar.dart';
 import '../bloc/quiz_builder_bloc.dart';
 import '../bloc/quiz_builder_event.dart';
 import '../bloc/quiz_builder_state.dart';
@@ -167,35 +168,33 @@ class _QuizBuilderViewState extends State<_QuizBuilderView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            const SizedBox(width: 40),
-                            Expanded(
-                              child: Text(
-                                _subtitleFor(state, l10n),
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.labelMedium
-                                    ?.copyWith(color: brand.muted),
+                        if (state.step == QuizBuilderStep.interestQuestion)
+                          StepProgressBar(
+                            current: state.draft.questions.length,
+                            total: kMinQuizQuestionCount,
+                          )
+                        else
+                          Row(
+                            children: [
+                              const SizedBox(width: 40),
+                              Expanded(
+                                child: Text(
+                                  l10n.totalQuestionsIndicator(
+                                    state.draft.totalQuestionCount,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context).textTheme.labelMedium
+                                      ?.copyWith(color: brand.muted),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 40),
-                          ],
-                        ),
+                              const SizedBox(width: 40),
+                            ],
+                          ),
                         const SizedBox(height: 6),
                         Text(
                           _titleFor(state.step, l10n),
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
-                        if (state.step == QuizBuilderStep.interestQuestion &&
-                            state.editingLocalId == null) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            l10n.quizBuilderStep2Subtitle,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodySmall?.copyWith(color: brand.muted),
-                          ),
-                        ],
                       ],
                     ),
                   ),
@@ -233,16 +232,6 @@ class _QuizBuilderViewState extends State<_QuizBuilderView> {
       switch (step) {
         QuizBuilderStep.interestQuestion => l10n.quizBuilderStep1Title,
         QuizBuilderStep.review => l10n.quizBuilderStep3Title,
-      };
-
-  String _subtitleFor(QuizBuilderState state, AppLocalizations l10n) =>
-      switch (state.step) {
-        QuizBuilderStep.interestQuestion => l10n.quizBuilderSelectedCount(
-          state.draft.questions.length,
-        ),
-        QuizBuilderStep.review => l10n.totalQuestionsIndicator(
-          state.draft.totalQuestionCount,
-        ),
       };
 }
 

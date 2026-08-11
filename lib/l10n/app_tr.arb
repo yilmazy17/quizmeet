@@ -99,7 +99,7 @@
   "zodiacAquarius": "Kova",
   "zodiacPisces": "Balık",
 
-  "quizBuilderStep1Title": "İlgi alanı ve sorusunu ekle",
+  "quizBuilderStep1Title": "İlgi alanına soru ekle",
   "quizLanguageLabel": "Quiz Dili",
   "quizLanguageHelper": "Örnek sorular seçtiğin dilde gösterilir",
   "quizBuilderLanguageLockedHint": "Dili şimdi değiştirmek quizini sıfırlar ve baştan başlatır",
@@ -108,7 +108,7 @@
   "quizBuilderLanguageResetConfirmAction": "Sıfırla",
   "quizLanguageTurkish": "Türkçe",
   "quizLanguageEnglish": "İngilizce",
-  "quizBuilderSelectedCount": "{count} / 15 eklendi",
+  "quizBuilderSelectedCount": "{count} / 5 eklendi",
   "quizBuilderPickCategoryHint": "Sorusunu yazmak için yukarıdan bir kategori seç",
   "quizBuilderCategoryDropdownHint": "Lütfen seçiniz...",
   "quizBuilderSubcategoryDropdownHint": "Detay",

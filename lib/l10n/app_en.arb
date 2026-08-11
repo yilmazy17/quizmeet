@@ -108,7 +108,7 @@
 
   "onboardingStep2Title": "Who do you want to match with?",
   "interestedInGenderLabel": "Who do you want to see",
-  "meetableByGenderLabel": "Who can see you",
+  "meetableByGenderLabel": "Who would you like to connect with",
 
   "onboardingStep3Title": "Add your photos",
   "onboardingStep3Subtitle": "Add 1 to 5 photos. Your first photo will be your main photo.",
@@ -150,7 +150,7 @@
   "zodiacAquarius": "Aquarius",
   "zodiacPisces": "Pisces",
 
-  "quizBuilderStep1Title": "Add an interest & its question",
+  "quizBuilderStep1Title": "Add a question to an interest",
   "quizLanguageLabel": "Quiz Language",
   "quizLanguageHelper": "Sample questions are shown in the language you select",
   "quizBuilderLanguageLockedHint": "Changing the language now will reset your quiz and start it over from scratch",
@@ -159,7 +159,7 @@
   "quizBuilderLanguageResetConfirmAction": "Reset",
   "quizLanguageTurkish": "Turkish",
   "quizLanguageEnglish": "English",
-  "quizBuilderSelectedCount": "{count} / 15 added",
+  "quizBuilderSelectedCount": "{count} / 5 added",
   "@quizBuilderSelectedCount": {
     "placeholders": {"count": {"type": "int"}}
   },

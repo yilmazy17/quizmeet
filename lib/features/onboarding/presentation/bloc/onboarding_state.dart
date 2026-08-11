@@ -31,6 +31,7 @@ class OnboardingState extends Equatable {
     0 =>
       draft.fullName.trim().isNotEmpty &&
           draft.birthday != null &&
+          isEligibleOnboardingBirthday(draft.birthday!, DateTime.now()) &&
           draft.gender != null,
     1 => draft.interestedInGender != null && draft.meetableByGender != null,
     2 => draft.hasMinimumPhotos && uploadingSlots.isEmpty,

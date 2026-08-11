@@ -5,6 +5,17 @@ import '../../../../shared/domain/user_photo.dart';
 import 'extended_info_options.dart';
 import 'gender.dart';
 
+const kMinimumOnboardingAge = 18;
+
+/// The newest birthday that belongs to someone old enough to onboard.
+DateTime latestEligibleBirthday(DateTime today) =>
+    DateTime(today.year - kMinimumOnboardingAge, today.month, today.day);
+
+bool isEligibleOnboardingBirthday(DateTime birthday, DateTime today) {
+  final dateOnly = DateTime(birthday.year, birthday.month, birthday.day);
+  return !dateOnly.isAfter(latestEligibleBirthday(today));
+}
+
 const kOnboardingPhotoCount = kMaximumUserPhotoCount;
 
 class ExtendedInfoDraft extends Equatable {

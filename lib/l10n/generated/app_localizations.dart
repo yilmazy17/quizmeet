@@ -425,7 +425,7 @@ abstract class AppLocalizations {
   /// No description provided for @meetableByGenderLabel.
   ///
   /// In en, this message translates to:
-  /// **'Who can see you'**
+  /// **'Who would you like to connect with'**
   String get meetableByGenderLabel;
 
   /// No description provided for @onboardingStep3Title.
@@ -659,7 +659,7 @@ abstract class AppLocalizations {
   /// No description provided for @quizBuilderStep1Title.
   ///
   /// In en, this message translates to:
-  /// **'Add an interest & its question'**
+  /// **'Add a question to an interest'**
   String get quizBuilderStep1Title;
 
   /// No description provided for @quizLanguageLabel.
@@ -713,7 +713,7 @@ abstract class AppLocalizations {
   /// No description provided for @quizBuilderSelectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} / 15 added'**
+  /// **'{count} / 5 added'**
   String quizBuilderSelectedCount(int count);
 
   /// No description provided for @quizBuilderPickCategoryHint.

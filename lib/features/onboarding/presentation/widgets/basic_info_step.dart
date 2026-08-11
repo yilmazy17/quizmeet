@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/app_chip.dart';
+import '../../domain/entities/onboarding_draft.dart';
 import '../../domain/entities/gender.dart';
 import '../bloc/onboarding_bloc.dart';
 import '../bloc/onboarding_event.dart';
@@ -66,11 +67,17 @@ class _BasicInfoStepState extends State<BasicInfoStep> {
           borderRadius: BorderRadius.circular(13),
           onTap: () async {
             final now = DateTime.now();
+            final lastEligibleBirthday = latestEligibleBirthday(now);
+            final savedBirthday = draft.birthday;
             final picked = await showDatePicker(
               context: context,
-              initialDate: draft.birthday ?? DateTime(now.year - 20),
+              initialDate:
+                  savedBirthday != null &&
+                      isEligibleOnboardingBirthday(savedBirthday, now)
+                  ? savedBirthday
+                  : lastEligibleBirthday,
               firstDate: DateTime(now.year - 100),
-              lastDate: DateTime(now.year - 18, now.month, now.day),
+              lastDate: lastEligibleBirthday,
             );
             if (picked != null && context.mounted) {
               context.read<OnboardingBloc>().add(

@@ -10,7 +10,6 @@ import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/app_secondary_button.dart';
-import '../../../../shared/widgets/step_progress_bar.dart';
 import '../../data/onboarding_tutorial_service.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/onboarding_tutorial_content.dart';
@@ -170,9 +169,7 @@ class _InterestQuestionStepState extends State<InterestQuestionStep> {
       },
       builder: (context, state) {
         final locale = state.draft.language.code;
-        final categoriesById = {
-          for (final c in state.categories) c.id: c,
-        };
+        final categoriesById = {for (final c in state.categories) c.id: c};
         final selectedIds = <String>{
           for (final q in state.draft.questions)
             if (q.localId != state.editingLocalId) q.categoryId,
@@ -195,11 +192,6 @@ class _InterestQuestionStepState extends State<InterestQuestionStep> {
                   QuizBuilderLanguageChanged(language),
                 ),
               ),
-              const SizedBox(height: 14),
-              StepProgressBar(
-                current: state.draft.questions.length,
-                total: kMinQuizQuestionCount,
-              ),
               if (state.draft.questions.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 _PreviousSlotsList(
@@ -216,23 +208,21 @@ class _InterestQuestionStepState extends State<InterestQuestionStep> {
             Expanded(
               child: ListView(
                 children: [
-                  DropdownButtonFormField<String>(
-                    key: ValueKey(state.pendingCategoryId),
-                    initialValue: state.pendingCategoryId,
-                    isExpanded: true,
-                    hint: Text(l10n.quizBuilderCategoryDropdownHint),
-                    items: state.categories
-                        .map(
-                          (c) => DropdownMenuItem(
-                            value: c.id,
-                            child: Text(
-                              selectedIds.contains(c.id)
-                                  ? '${c.localizedName(locale)} ✓'
-                                  : c.localizedName(locale),
-                            ),
-                          ),
-                        )
-                        .toList(),
+                  _QuizBuilderDropdown(
+                    key: const ValueKey('category-dropdown'),
+                    value: state.pendingCategoryId,
+                    hint: l10n.quizBuilderCategoryDropdownHint,
+                    leadingIcon: Icons.category_rounded,
+                    options: [
+                      for (final category in state.categories)
+                        _DropdownOption(
+                          value: category.id,
+                          label: category.localizedName(locale),
+                          trailing: selectedIds.contains(category.id)
+                              ? Icons.check_circle_rounded
+                              : null,
+                        ),
+                    ],
                     onChanged: (categoryId) {
                       if (categoryId == null) return;
                       context.read<QuizBuilderBloc>().add(
@@ -244,41 +234,49 @@ class _InterestQuestionStepState extends State<InterestQuestionStep> {
                     const SizedBox(height: 12),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 14),
-                      child: loadingSubcategories
-                          ? const AppLoadingIndicator()
-                          : subcategories.isEmpty
-                          ? const SizedBox.shrink()
-                          : DropdownButtonFormField<String?>(
-                              key: ValueKey(
-                                '${state.pendingCategoryId}-${state.pendingSubcategoryId}',
-                              ),
-                              initialValue: state.pendingSubcategoryId,
-                              isExpanded: true,
-                              hint: Text(
-                                l10n.quizBuilderSubcategoryDropdownHint,
-                              ),
-                              items: [
-                                DropdownMenuItem<String?>(
-                                  value: null,
-                                  child: Text(
-                                    l10n.quizBuilderSubcategoryDropdownHint,
-                                    style: TextStyle(color: brand.muted),
-                                  ),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 240),
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder: (child, animation) => FadeTransition(
+                          opacity: animation,
+                          child: SizeTransition(
+                            sizeFactor: animation,
+                            axisAlignment: -1,
+                            child: child,
+                          ),
+                        ),
+                        child: loadingSubcategories
+                            ? const SizedBox(
+                                key: ValueKey('subcategory-loading'),
+                                height: 42,
+                                child: AppLoadingIndicator(),
+                              )
+                            : subcategories.isEmpty
+                            ? const SizedBox.shrink()
+                            : _QuizBuilderDropdown(
+                                key: ValueKey(
+                                  'subcategory-${state.pendingCategoryId}',
                                 ),
-                                ...subcategories.map(
-                                  (sub) => DropdownMenuItem<String?>(
-                                    value: sub.id,
-                                    child: Text(sub.localizedName(locale)),
-                                  ),
-                                ),
-                              ],
-                              onChanged: (subcategoryId) =>
-                                  context.read<QuizBuilderBloc>().add(
-                                    QuizBuilderPendingSubcategoryChosen(
-                                      subcategoryId,
+                                value: state.pendingSubcategoryId,
+                                hint: l10n.quizBuilderSubcategoryDropdownHint,
+                                leadingIcon: Icons.tune_rounded,
+                                includeEmptyOption: true,
+                                options: [
+                                  for (final subcategory in subcategories)
+                                    _DropdownOption(
+                                      value: subcategory.id,
+                                      label: subcategory.localizedName(locale),
                                     ),
-                                  ),
-                            ),
+                                ],
+                                onChanged: (subcategoryId) =>
+                                    context.read<QuizBuilderBloc>().add(
+                                      QuizBuilderPendingSubcategoryChosen(
+                                        subcategoryId,
+                                      ),
+                                    ),
+                              ),
+                      ),
                     ),
                     const SizedBox(height: 18),
                     if (state.isLoadingSeedSuggestions)
@@ -442,6 +440,195 @@ class _LanguageSelector extends StatelessWidget {
   }
 }
 
+class _DropdownOption {
+  const _DropdownOption({
+    required this.value,
+    required this.label,
+    this.trailing,
+  });
+
+  final String value;
+  final String label;
+  final IconData? trailing;
+}
+
+class _QuizBuilderDropdown extends StatefulWidget {
+  const _QuizBuilderDropdown({
+    super.key,
+    required this.value,
+    required this.hint,
+    required this.leadingIcon,
+    required this.options,
+    required this.onChanged,
+    this.includeEmptyOption = false,
+  });
+
+  final String? value;
+  final String hint;
+  final IconData leadingIcon;
+  final List<_DropdownOption> options;
+  final ValueChanged<String?> onChanged;
+  final bool includeEmptyOption;
+
+  @override
+  State<_QuizBuilderDropdown> createState() => _QuizBuilderDropdownState();
+}
+
+class _QuizBuilderDropdownState extends State<_QuizBuilderDropdown> {
+  static const _emptyValue = '__quizmeet_empty__';
+  bool _isOpen = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final brand = context.quizmeetColors;
+    final selected = widget.options.cast<_DropdownOption?>().firstWhere(
+      (option) => option?.value == widget.value,
+      orElse: () => null,
+    );
+
+    return PopupMenuButton<String>(
+      initialValue:
+          widget.value ?? (widget.includeEmptyOption ? _emptyValue : null),
+      onOpened: () => setState(() => _isOpen = true),
+      onCanceled: () => setState(() => _isOpen = false),
+      onSelected: (value) {
+        setState(() => _isOpen = false);
+        widget.onChanged(value == _emptyValue ? null : value);
+      },
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 6),
+      elevation: 8,
+      color: brand.elevatedSurface,
+      surfaceTintColor: Colors.transparent,
+      constraints: const BoxConstraints(minWidth: 260, maxHeight: 360),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadii.card,
+        side: BorderSide(color: brand.border),
+      ),
+      itemBuilder: (context) => [
+        if (widget.includeEmptyOption)
+          _menuItem(
+            context,
+            value: _emptyValue,
+            label: widget.hint,
+            muted: true,
+          ),
+        for (final option in widget.options)
+          _menuItem(
+            context,
+            value: option.value,
+            label: option.label,
+            trailing: option.trailing,
+          ),
+      ],
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: _isOpen ? brand.tintedSurface : brand.elevatedSurface,
+          borderRadius: AppRadii.input,
+          border: Border.all(
+            color: _isOpen ? theme.colorScheme.primary : brand.border,
+            width: 1.5,
+          ),
+          boxShadow: _isOpen
+              ? [
+                  BoxShadow(
+                    color: theme.colorScheme.primary.withValues(alpha: .12),
+                    blurRadius: 16,
+                    offset: const Offset(0, 5),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              widget.leadingIcon,
+              size: 20,
+              color: selected == null ? brand.muted : theme.colorScheme.primary,
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                child: Text(
+                  selected?.label ?? widget.hint,
+                  key: ValueKey(selected?.value),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: selected == null
+                        ? brand.muted
+                        : theme.colorScheme.onSurface,
+                    fontWeight: selected == null
+                        ? FontWeight.w500
+                        : FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            AnimatedRotation(
+              turns: _isOpen ? .5 : 0,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              child: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: _isOpen ? theme.colorScheme.primary : brand.muted,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _menuItem(
+    BuildContext context, {
+    required String value,
+    required String label,
+    IconData? trailing,
+    bool muted = false,
+  }) {
+    final theme = Theme.of(context);
+    final brand = context.quizmeetColors;
+    final selectedValue =
+        widget.value ?? (widget.includeEmptyOption ? _emptyValue : null);
+    final isSelected = selectedValue == value;
+
+    return PopupMenuItem<String>(
+      value: value,
+      height: 42,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: muted ? brand.muted : null,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ),
+          if (trailing != null || isSelected) ...[
+            const SizedBox(width: 12),
+            Icon(
+              isSelected ? Icons.check_rounded : trailing,
+              size: 19,
+              color: isSelected ? theme.colorScheme.primary : brand.gold,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// Quick access back to any already-saved slot, tappable even before the
 /// minimum of 5 questions is reached — without this, the only way back to
 /// an earlier slot was via the review step, which isn't reachable yet.
@@ -482,9 +669,7 @@ class _PreviousSlotsList extends StatelessWidget {
             itemBuilder: (context, index) {
               final question = questions[index];
               final categoryName =
-                  categoriesById[question.categoryId]?.localizedName(
-                    locale,
-                  ) ??
+                  categoriesById[question.categoryId]?.localizedName(locale) ??
                   question.categoryId;
               return AppChip(
                 label: '${index + 1}. $categoryName',

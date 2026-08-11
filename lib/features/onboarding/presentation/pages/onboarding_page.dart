@@ -68,17 +68,20 @@ class _OnboardingView extends StatelessWidget {
                       Row(
                         children: [
                           SizedBox(
-                            width: 40,
+                            width: 72,
                             child: state.currentStep > 0
-                                ? IconButton(
-                                    padding: EdgeInsets.zero,
-                                    onPressed: () =>
-                                        context.read<OnboardingBloc>().add(
-                                          const OnboardingStepBackRequested(),
-                                        ),
-                                    icon: const Icon(
-                                      Icons.arrow_back_ios_new,
-                                      size: 16,
+                                ? Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: IconButton(
+                                      padding: EdgeInsets.zero,
+                                      onPressed: () =>
+                                          context.read<OnboardingBloc>().add(
+                                            const OnboardingStepBackRequested(),
+                                          ),
+                                      icon: const Icon(
+                                        Icons.arrow_back_ios_new,
+                                        size: 16,
+                                      ),
                                     ),
                                   )
                                 : null,
@@ -95,9 +98,13 @@ class _OnboardingView extends StatelessWidget {
                             ),
                           ),
                           SizedBox(
-                            width: 40,
+                            width: 72,
                             child: state.isLastStep
                                 ? TextButton(
+                                    style: TextButton.styleFrom(
+                                      padding: EdgeInsets.zero,
+                                      alignment: Alignment.centerRight,
+                                    ),
                                     onPressed: () =>
                                         context.read<OnboardingBloc>().add(
                                           const OnboardingStepNextRequested(),

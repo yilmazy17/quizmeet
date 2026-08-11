@@ -184,7 +184,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get interestedInGenderLabel => 'Who do you want to see';
 
   @override
-  String get meetableByGenderLabel => 'Who can see you';
+  String get meetableByGenderLabel => 'Who would you like to connect with';
 
   @override
   String get onboardingStep3Title => 'Add your photos';
@@ -303,7 +303,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zodiacPisces => 'Pisces';
 
   @override
-  String get quizBuilderStep1Title => 'Add an interest & its question';
+  String get quizBuilderStep1Title => 'Add a question to an interest';
 
   @override
   String get quizLanguageLabel => 'Quiz Language';
@@ -334,7 +334,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String quizBuilderSelectedCount(int count) {
-    return '$count / 15 added';
+    return '$count / 5 added';
   }
 
   @override
