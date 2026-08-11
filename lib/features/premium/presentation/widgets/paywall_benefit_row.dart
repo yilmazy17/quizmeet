@@ -12,18 +12,23 @@ class PaywallBenefitRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final brand = context.quizmeetColors;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
           Container(
             width: 18,
             height: 18,
             alignment: Alignment.center,
-            decoration: BoxDecoration(gradient: brand.gradient, borderRadius: BorderRadius.circular(6)),
+            decoration: BoxDecoration(
+              gradient: brand.gradient,
+              borderRadius: BorderRadius.circular(6),
+            ),
             child: Icon(Icons.check, size: 12, color: brand.onGradient),
           ),
           const SizedBox(width: 9),
-          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          ),
         ],
       ),
     );

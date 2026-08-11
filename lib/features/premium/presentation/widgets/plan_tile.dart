@@ -36,7 +36,7 @@ class PlanTile extends StatelessWidget {
         borderRadius: AppRadii.card,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
           decoration: BoxDecoration(
             borderRadius: AppRadii.card,
             color: selected ? null : Theme.of(context).colorScheme.surface,

@@ -77,7 +77,7 @@ class _QuizCreditsViewState extends State<_QuizCreditsView> {
             );
 
             return Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -93,20 +93,20 @@ class _QuizCreditsViewState extends State<_QuizCreditsView> {
                       child: Column(
                         children: [
                           const PaywallGradientIcon(icon: Icons.bolt),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 12),
                           Text(
                             l10n.quizCreditsPaywallTitle,
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 6),
                           Text(
                             l10n.quizCreditsPaywallSubtitle,
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(color: brand.muted),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 14),
                           if (plans.isEmpty)
                             Text(
                               l10n.paywallUnavailableMessage,
@@ -153,6 +153,10 @@ class _QuizCreditsViewState extends State<_QuizCreditsView> {
                   ],
                   const SizedBox(height: 4),
                   TextButton(
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                    ),
                     onPressed: state.isPurchasing
                         ? null
                         : () => context.read<PremiumBloc>().add(
@@ -160,7 +164,7 @@ class _QuizCreditsViewState extends State<_QuizCreditsView> {
                           ),
                     child: Text(l10n.restorePurchasesAction),
                   ),
-                  const AppLegalNotice(),
+                  const AppLegalNotice(linksOnly: true),
                 ],
               ),
             );

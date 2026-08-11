@@ -6,7 +6,9 @@ import '../../core/theme/quizmeet_colors.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 class AppLegalNotice extends StatefulWidget {
-  const AppLegalNotice({super.key});
+  const AppLegalNotice({super.key, this.linksOnly = false});
+
+  final bool linksOnly;
 
   @override
   State<AppLegalNotice> createState() => _AppLegalNoticeState();
@@ -46,6 +48,30 @@ class _AppLegalNoticeState extends State<AppLegalNotice> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (widget.linksOnly) {
+      final style = TextButton.styleFrom(
+        visualDensity: VisualDensity.compact,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+        minimumSize: const Size(0, 34),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      );
+      return Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        children: [
+          TextButton(
+            style: style,
+            onPressed: () => _openLegalPage(isTerms: false),
+            child: const Text('Privacy Policy'),
+          ),
+          TextButton(
+            style: style,
+            onPressed: () => _openLegalPage(isTerms: true),
+            child: const Text('Terms'),
+          ),
+        ],
+      );
+    }
     final baseStyle = Theme.of(
       context,
     ).textTheme.bodySmall?.copyWith(color: context.quizmeetColors.muted);

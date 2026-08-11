@@ -81,7 +81,7 @@ class _PhotoUnlockViewState extends State<_PhotoUnlockView> {
                 : _selectedIndex.clamp(0, plans.isEmpty ? 0 : plans.length - 1);
 
             return Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -98,27 +98,27 @@ class _PhotoUnlockViewState extends State<_PhotoUnlockView> {
                         children: [
                           const SizedBox(height: 12),
                           const PaywallGradientIcon(icon: Icons.lock_outline),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 12),
                           Text(
                             l10n.photoPaywallTitle(widget.candidateDisplayName),
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 6),
                           Text(
                             l10n.photoPaywallSubtitle,
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(color: brand.muted),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 14),
                           PaywallBenefitRow(text: l10n.photoPaywallBenefit1),
                           PaywallBenefitRow(
                             text: l10n.premiumBenefitUnlimitedSolve,
                           ),
                           PaywallBenefitRow(text: l10n.photoPaywallBenefit2),
                           if (plans.isNotEmpty) ...[
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 14),
                             SubscriptionTierPicker(
                               plans: plans,
                               selectedIndex: selectedIndex,

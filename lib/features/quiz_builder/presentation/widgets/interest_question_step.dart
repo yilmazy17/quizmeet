@@ -703,7 +703,7 @@ class _OptionEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     final brand = context.quizmeetColors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
         color: brand.elevatedSurface,
         borderRadius: AppRadii.option,
@@ -745,6 +745,7 @@ class _OptionEditor extends StatelessWidget {
               decoration: const InputDecoration(
                 border: InputBorder.none,
                 isDense: true,
+                contentPadding: EdgeInsets.symmetric(vertical: 8),
               ),
               onChanged: (_) => onChanged(),
             ),

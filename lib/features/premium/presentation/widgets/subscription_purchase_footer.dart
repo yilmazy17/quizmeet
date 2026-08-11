@@ -34,13 +34,21 @@ class SubscriptionPurchaseFooter extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             TextButton(
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                minimumSize: Size.zero,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 2,
+                ),
+              ),
               onPressed: isLoading ? null : onRestore,
               child: Text(l10n.restorePurchasesAction),
             ),
           ],
         ),
-        const SizedBox(height: 2),
-        const AppLegalNotice(),
+        const AppLegalNotice(linksOnly: true),
       ],
     );
   }

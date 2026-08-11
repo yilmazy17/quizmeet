@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart' hide Result;
 
@@ -24,7 +22,6 @@ class QuizSolveRepositoryImpl implements QuizSolveRepository {
 
   final FirebaseFirestore _firestore;
   final FirebaseFunctions _functions;
-  final _random = Random();
 
   @override
   Future<Result<QuizToSolve>> loadQuiz({
@@ -60,23 +57,18 @@ class QuizSolveRepositoryImpl implements QuizSolveRepository {
         return const Err(NotFoundFailure('quiz-has-no-questions'));
       }
 
-      final byCategory = <String, List<QuizQuestion>>{};
-      for (final doc in questionsSnapshot.docs) {
-        final data = doc.data();
-        final question = QuizQuestion(
-          id: doc.id,
-          categoryId: data['categoryId'] as String? ?? '',
-          subcategoryId: data['subcategoryId'] as String?,
-          questionText: data['questionText'] as String? ?? '',
-          options: (data['options'] as List<dynamic>? ?? const [])
-              .map((o) => o.toString())
-              .toList(),
-        );
-        byCategory.putIfAbsent(question.categoryId, () => []).add(question);
-      }
-      final picked = byCategory.values
-          .map((questions) => questions[_random.nextInt(questions.length)])
-          .toList();
+      final picked = [
+        for (final doc in questionsSnapshot.docs)
+          QuizQuestion(
+            id: doc.id,
+            categoryId: doc.data()['categoryId'] as String? ?? '',
+            subcategoryId: doc.data()['subcategoryId'] as String?,
+            questionText: doc.data()['questionText'] as String? ?? '',
+            options: (doc.data()['options'] as List<dynamic>? ?? const [])
+                .map((o) => o.toString())
+                .toList(),
+          ),
+      ];
 
       return Ok(
         QuizToSolve(

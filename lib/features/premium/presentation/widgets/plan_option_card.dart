@@ -36,10 +36,13 @@ class PlanOptionCard extends StatelessWidget {
         borderRadius: AppRadii.card,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: AppRadii.card,
-            border: Border.all(color: highlighted ? Colors.transparent : brand.border, width: highlighted ? 2 : 1.5),
+            border: Border.all(
+              color: highlighted ? Colors.transparent : brand.border,
+              width: highlighted ? 2 : 1.5,
+            ),
             gradient: highlighted ? brand.gradient : null,
           ),
           child: Stack(
@@ -54,7 +57,8 @@ class PlanOptionCard extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
                                 color: highlighted ? brand.onGradient : null,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -63,8 +67,11 @@ class PlanOptionCard extends StatelessWidget {
                           const SizedBox(height: 3),
                           Text(
                             subtitle!,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: highlighted ? brand.onGradient.withValues(alpha: 0.85) : brand.muted,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: highlighted
+                                      ? brand.onGradient.withValues(alpha: 0.85)
+                                      : brand.muted,
                                 ),
                           ),
                         ],
@@ -74,9 +81,11 @@ class PlanOptionCard extends StatelessWidget {
                   Text(
                     plan.priceString,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: highlighted ? brand.onGradient : Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w800,
-                        ),
+                      color: highlighted
+                          ? brand.onGradient
+                          : Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ],
               ),
@@ -85,14 +94,20 @@ class PlanOptionCard extends StatelessWidget {
                   top: -20,
                   left: 0,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                    decoration: BoxDecoration(gradient: brand.gradient, borderRadius: AppRadii.pill),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: brand.gradient,
+                      borderRadius: AppRadii.pill,
+                    ),
                     child: Text(
                       badge!,
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelSmall
-                          ?.copyWith(color: brand.onGradient, fontWeight: FontWeight.w800),
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: brand.onGradient,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),

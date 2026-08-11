@@ -127,7 +127,7 @@ class _RetryPaywallViewState extends State<_RetryPaywallView> {
                 : _selectedIndex.clamp(0, plans.isEmpty ? 0 : plans.length - 1);
 
             return Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -155,13 +155,13 @@ class _RetryPaywallViewState extends State<_RetryPaywallView> {
                                     ),
                                   ),
                                 ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 12),
                           Text(
                             l10n.retryPaywallTitle,
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 6),
                           Text(
                             l10n.retryPaywallSubtitle(
                               widget.score,
@@ -173,7 +173,7 @@ class _RetryPaywallViewState extends State<_RetryPaywallView> {
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(color: brand.muted),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 14),
                           PaywallBenefitRow(
                             text: l10n.premiumBenefitUnlimitedRetries,
                           ),
@@ -182,7 +182,7 @@ class _RetryPaywallViewState extends State<_RetryPaywallView> {
                           ),
                           PaywallBenefitRow(text: l10n.photoPaywallBenefit1),
                           if (plans.isNotEmpty) ...[
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 14),
                             SubscriptionTierPicker(
                               plans: plans,
                               selectedIndex: selectedIndex,
@@ -211,24 +211,25 @@ class _RetryPaywallViewState extends State<_RetryPaywallView> {
                         context,
                       ).textTheme.bodySmall?.copyWith(color: brand.muted),
                     ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   SubscriptionPurchaseFooter(
                     isLoading: state.isPurchasing,
                     onRestore: () => context.read<PremiumBloc>().add(
                       const PremiumRestoreRequested(),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 4),
                   TextButton(
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: Size.zero,
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                    ),
                     onPressed: state.isPurchasing
                         ? null
                         : () => _openRetryCredits(context),
                     child: Text(l10n.retryBuyCreditsPrompt),
-                  ),
-                  const SizedBox(height: 4),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    child: Text(l10n.notNowAction),
                   ),
                 ],
               ),
