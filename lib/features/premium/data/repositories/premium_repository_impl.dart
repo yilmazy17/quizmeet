@@ -59,6 +59,14 @@ class PremiumRepositoryImpl implements PremiumRepository {
   final FirebaseFirestore _firestore;
   final FirebaseFunctions _functions;
 
+  /// RevenueCat entitlement identifier — must match
+  /// `PREMIUM_ENTITLEMENT_ID` in `functions/src/index.ts` exactly, since
+  /// that's what the dashboard has configured. Only used here to read the
+  /// *currently* active subscription's product id off `CustomerInfo` for
+  /// [fetchActiveSubscriptionProductId] — the webhook (server-side) is still
+  /// the only place `isPremium` itself is ever granted.
+  static const _premiumEntitlementId = 'TriviaMeet Premium';
+
   static const _premiumOfferingId = 'premium';
   static const _quizCreditOfferingId = 'quiz_credit';
   static const _retryCreditOfferingId = 'retry_credit';
@@ -172,6 +180,23 @@ class PremiumRepositoryImpl implements PremiumRepository {
     } catch (e, st) {
       return Err(
         FriendlyError.from(e, st, context: 'fetch-subscription-plans-failed'),
+      );
+    }
+  }
+
+  @override
+  Future<Result<String?>> fetchActiveSubscriptionProductId() async {
+    try {
+      final info = await _purchasesService.getCustomerInfo();
+      final entitlement = info.entitlements.active[_premiumEntitlementId];
+      return Ok(entitlement?.productIdentifier);
+    } catch (e, st) {
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'fetch-active-subscription-product-id-failed',
+        ),
       );
     }
   }
@@ -306,6 +331,7 @@ class PremiumRepositoryImpl implements PremiumRepository {
   }) {
     return PurchasablePlan(
       identifier: package.identifier,
+      productIdentifier: package.storeProduct.identifier,
       priceString: package.storeProduct.priceString,
       period: period,
       quantity: quantity,

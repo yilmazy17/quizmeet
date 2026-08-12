@@ -151,10 +151,12 @@ class _QuizCreditsViewState extends State<_QuizCreditsView> {
                       ).textTheme.bodySmall?.copyWith(color: brand.muted),
                     ),
                   ],
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   TextButton(
                     style: TextButton.styleFrom(
                       visualDensity: VisualDensity.compact,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: Size.zero,
                       padding: const EdgeInsets.symmetric(vertical: 3),
                     ),
                     onPressed: state.isPurchasing

@@ -66,6 +66,8 @@ class PurchasesService {
 
   Future<Offerings> getOfferings() => Purchases.getOfferings();
 
+  Future<CustomerInfo> getCustomerInfo() => Purchases.getCustomerInfo();
+
   Future<PurchaseResult> purchasePackage(Package package) =>
       Purchases.purchase(PurchaseParams.package(package));
 

@@ -305,6 +305,7 @@
   "planAnnualPriceLabel": "{price} / yıl",
   "planAnnualBadge": "%50 TASARRUF",
   "subscribeAction": "Abone Ol",
+  "changePlanAction": "Tarifemi Değiştir",
 
   "photoPaywallTapToUnlock": "Görmek için tıklayın",
   "photoPaywallTitle": "{name} Adlı Kişinin Fotoğraflarını Gör",

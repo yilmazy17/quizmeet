@@ -121,7 +121,19 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
               _startTicker(status.timeUntilDailyReset);
             }
 
-            final plans = state.subscriptionPlans;
+            final isPremium = status?.isPremium == true;
+            // Already-premium solvers only reach this screen via the
+            // standalone Profile entry point, to switch plans — their
+            // current plan shouldn't be offered back to them.
+            final plans = isPremium
+                ? state.subscriptionPlans
+                      .where(
+                        (p) =>
+                            p.productIdentifier !=
+                            state.activeSubscriptionProductId,
+                      )
+                      .toList()
+                : state.subscriptionPlans;
             final selectedIndex = _selectedIndex == -1
                 ? (plans.isEmpty ? 0 : plans.length - 1)
                 : _selectedIndex.clamp(0, plans.isEmpty ? 0 : plans.length - 1);
@@ -273,7 +285,9 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
                   if (plans.isNotEmpty) ...[
                     const SizedBox(height: 14),
                     AppPrimaryButton(
-                      label: l10n.subscribeAction,
+                      label: isPremium
+                          ? l10n.changePlanAction
+                          : l10n.subscribeAction,
                       isLoading: state.isPurchasing,
                       onPressed: () => context.read<PremiumBloc>().add(
                         PremiumPurchaseRequested(plans[selectedIndex]),

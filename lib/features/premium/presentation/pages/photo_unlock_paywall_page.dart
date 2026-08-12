@@ -147,7 +147,7 @@ class _PhotoUnlockViewState extends State<_PhotoUnlockView> {
                         context,
                       ).textTheme.bodySmall?.copyWith(color: brand.muted),
                     ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   SubscriptionPurchaseFooter(
                     isLoading: state.isPurchasing,
                     onRestore: () => context.read<PremiumBloc>().add(

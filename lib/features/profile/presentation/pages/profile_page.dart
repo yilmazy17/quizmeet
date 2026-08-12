@@ -1018,11 +1018,8 @@ class _PremiumSectionState extends State<_PremiumSection> {
           title: isPremium
               ? l10n.profilePremiumActiveLabel
               : l10n.premiumPaywallTitle,
-          subtitle: isPremium ? null : l10n.profilePremiumRowSubtitle,
-          trailing: isPremium
-              ? Icon(Icons.check_circle_outline, color: gold.iconColor)
-              : null,
-          onTap: isPremium ? null : () => _openSubscribe(context),
+          subtitle: isPremium ? null : l10n.profilePremiumRowSubtitle,          
+          onTap: () => _openSubscribe(context),
         ),
         const SizedBox(height: 10),
         _PremiumRow(
@@ -1107,7 +1104,7 @@ class _PremiumRow extends StatelessWidget {
     this.subtitle,
     this.badgeText,
     this.featured = false,
-    this.trailing,
+    
     this.onTap,
   });
 
@@ -1117,7 +1114,7 @@ class _PremiumRow extends StatelessWidget {
   final String? subtitle;
   final String? badgeText;
   final bool featured;
-  final Widget? trailing;
+  
   final VoidCallback? onTap;
 
   @override
@@ -1213,7 +1210,7 @@ class _PremiumRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              trailing ??
+              
                   Icon(
                     Icons.chevron_right,
                     color: featured ? accent.iconColor : brand.muted,

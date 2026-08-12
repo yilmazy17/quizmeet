@@ -18,6 +18,14 @@ abstract class PremiumRepository {
   /// photo-unlock and daily-limit paywalls.
   Future<Result<List<PurchasablePlan>>> fetchSubscriptionPlans();
 
+  /// The store product id of the subscriber's currently active premium
+  /// entitlement (e.g. whichever of monthly/semiAnnual/annual is live right
+  /// now), or null if not premium / not determinable. Matches
+  /// [PurchasablePlan.productIdentifier] — used so an already-premium
+  /// solver reopening the subscribe paywall (to change plans) doesn't see
+  /// their own current plan offered back to them.
+  Future<Result<String?>> fetchActiveSubscriptionProductId();
+
   /// The one-time "extra retry credit" consumable packs (1/5/10), if
   /// configured — empty (not an error) if none are set up yet.
   Future<Result<List<PurchasablePlan>>> fetchRetryCreditPlans();

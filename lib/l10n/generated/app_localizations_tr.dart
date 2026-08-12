@@ -1006,6 +1006,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get subscribeAction => 'Abone Ol';
 
   @override
+  String get changePlanAction => 'Tarifemi Değiştir';
+
+  @override
   String get photoPaywallTapToUnlock => 'Görmek için tıklayın';
 
   @override

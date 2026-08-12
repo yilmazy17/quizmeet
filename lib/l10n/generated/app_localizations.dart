@@ -1859,6 +1859,12 @@ abstract class AppLocalizations {
   /// **'Subscribe'**
   String get subscribeAction;
 
+  /// No description provided for @changePlanAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change my plan'**
+  String get changePlanAction;
+
   /// No description provided for @photoPaywallTapToUnlock.
   ///
   /// In en, this message translates to:

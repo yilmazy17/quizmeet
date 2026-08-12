@@ -23,12 +23,23 @@ class PremiumBloc extends Bloc<PremiumEvent, PremiumState> {
       emit(state.copyWith(isLoading: false, failure: failure));
       return;
     }
+    final status = (statusResult as Ok).value;
     final plansResult = await _repository.fetchSubscriptionPlans();
     final retryPlansResult = await _repository.fetchRetryCreditPlans();
     final quizCreditPlansResult = await _repository.fetchQuizCreditPlans();
+    // Only needed to filter the subscribe paywall's plan list for an
+    // already-premium solver reopening it to change plans — skip the extra
+    // RevenueCat round-trip for everyone else.
+    final activeProductIdResult = status.isPremium
+        ? await _repository.fetchActiveSubscriptionProductId()
+        : null;
     emit(state.copyWith(
       isLoading: false,
-      status: (statusResult as Ok).value,
+      status: status,
+      activeSubscriptionProductId: activeProductIdResult?.when(
+        ok: (id) => id,
+        err: (_) => null,
+      ),
       subscriptionPlans: plansResult.when(ok: (plans) => plans, err: (_) => const []),
       retryCreditPlans: retryPlansResult.when(ok: (plans) => plans, err: (_) => const []),
       quizCreditPlans: quizCreditPlansResult.when(ok: (plans) => plans, err: (_) => const []),

@@ -1008,6 +1008,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscribeAction => 'Subscribe';
 
   @override
+  String get changePlanAction => 'Change my plan';
+
+  @override
   String get photoPaywallTapToUnlock => 'Tap to view';
 
   @override

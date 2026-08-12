@@ -452,6 +452,7 @@
   },
   "planAnnualBadge": "SAVE 50%",
   "subscribeAction": "Subscribe",
+  "changePlanAction": "Change my plan",
 
   "photoPaywallTapToUnlock": "Tap to view",
   "photoPaywallTitle": "View {name}'s Photos",
