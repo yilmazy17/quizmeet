@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -874,10 +873,6 @@ class _AccountConnectionsSection extends StatelessWidget {
         final googleLinked = state.linkedProviders.contains(
           AuthProviderType.google,
         );
-        final appleLinked = state.linkedProviders.contains(
-          AuthProviderType.apple,
-        );
-
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -906,28 +901,6 @@ class _AccountConnectionsSection extends StatelessWidget {
                             enabled ? cubit.linkGoogle() : cubit.unlinkGoogle();
                           },
                   ),
-                  if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    SwitchListTile.adaptive(
-                      secondary: const Icon(Icons.apple),
-                      title: Text(l10n.profileAppleAccountLabel),
-                      subtitle: Text(
-                        appleLinked
-                            ? l10n.profileAccountLinkedStatus
-                            : l10n.profileAccountNotLinkedStatus,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.copyWith(color: brand.muted),
-                      ),
-                      value: appleLinked,
-                      onChanged: state.isLinkingApple
-                          ? null
-                          : (enabled) {
-                              final cubit = context.read<LinkAccountsCubit>();
-                              enabled ? cubit.linkApple() : cubit.unlinkApple();
-                            },
-                    ),
-                  ],
                 ],
               ),
             ),

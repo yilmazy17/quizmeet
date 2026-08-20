@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -86,28 +85,6 @@ class _LinkAccountsView extends StatelessWidget {
                         ? null
                         : () => context.read<LinkAccountsCubit>().linkGoogle(),
                   ),
-                  if (defaultTargetPlatform != TargetPlatform.android) ...[
-                    const SizedBox(height: 10),
-                    AppSecondaryButton(
-                      label:
-                          state.linkedProviders.contains(AuthProviderType.apple)
-                          ? l10n.linkedWithAppleAction
-                          : l10n.linkWithAppleAction,
-                      isLoading: state.isLinkingApple,
-                      trailing:
-                          state.linkedProviders.contains(AuthProviderType.apple)
-                          ? const Icon(
-                              Icons.check_circle,
-                              color: Colors.green,
-                              size: 20,
-                            )
-                          : null,
-                      onPressed:
-                          state.linkedProviders.contains(AuthProviderType.apple)
-                          ? null
-                          : () => context.read<LinkAccountsCubit>().linkApple(),
-                    ),
-                  ],
                   const SizedBox(height: 24),
                   AppPrimaryButton(
                     label: l10n.continueAction,
