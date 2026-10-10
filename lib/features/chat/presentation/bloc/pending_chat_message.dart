@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../domain/entities/chat_quote.dart';
+
 /// Where a locally-sent message is in its round-trip to the server.
 enum PendingMessageStatus {
   /// The `sendChatMessage` Cloud Function call hasn't resolved yet.
@@ -31,6 +33,7 @@ class PendingChatMessage extends Equatable {
     required this.text,
     required this.createdAt,
     required this.status,
+    this.quote,
   });
 
   /// Client-generated, never sent to the server — just a stable key for
@@ -40,6 +43,7 @@ class PendingChatMessage extends Equatable {
   final String text;
   final DateTime createdAt;
   final PendingMessageStatus status;
+  final ChatQuote? quote;
 
   PendingChatMessage copyWith({PendingMessageStatus? status}) {
     return PendingChatMessage(
@@ -47,9 +51,10 @@ class PendingChatMessage extends Equatable {
       text: text,
       createdAt: createdAt,
       status: status ?? this.status,
+      quote: quote,
     );
   }
 
   @override
-  List<Object?> get props => [localId, text, createdAt, status];
+  List<Object?> get props => [localId, text, createdAt, status, quote];
 }

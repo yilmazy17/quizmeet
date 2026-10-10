@@ -23,6 +23,8 @@ abstract class AuthRepository {
   /// never as a way to create a new account.
   Future<Result<AppUser>> linkGoogleToCurrentUser();
   Future<Result<AppUser>> linkAppleToCurrentUser();
+  Future<Result<AppUser>> unlinkGoogleFromCurrentUser();
+  Future<Result<AppUser>> unlinkAppleFromCurrentUser();
 
   /// Sends an OTP to [phoneNumber]; the verification session is held
   /// internally until [verifyPhoneCode] is called.

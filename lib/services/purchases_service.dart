@@ -1,27 +1,39 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 /// Thin wrapper around the RevenueCat SDK. Repositories depend on this
 /// instead of touching `Purchases` directly.
 ///
-/// The API key comes from `REVENUECAT_API_KEY` in `env.json` (gitignored)
-/// via `--dart-define-from-file=env.json` — same pattern as
-/// `GOOGLE_MAPS_API_KEY`, see `location_repository_impl.dart`. RevenueCat's
-/// Flutter quickstart issues a single cross-platform project key that
-/// works for both iOS and Android (the SDK detects which store it's 
-/// running under at runtime) — unlike the older per-store-key model, no
-/// `Platform.isIOS` branching is needed here. Until a real key is filled
-/// in, [configure] is a no-op (offerings/purchase calls will fail —
-/// expected until a RevenueCat project + products exist).
+/// Public SDK keys come from `REVENUECAT_API_KEY_IOS` and
+/// `REVENUECAT_API_KEY_ANDROID` in the gitignored `env.json`, supplied via
+/// `--dart-define-from-file=env.json`. RevenueCat generates a different
+/// public key for each configured app/store, so the key must match the
+/// platform currently running. Until that platform's key is configured,
+/// [configure] is a no-op.
 class PurchasesService {
-  static const _apiKey = String.fromEnvironment('REVENUECAT_API_KEY');
+  static const _iosApiKey = String.fromEnvironment('REVENUECAT_API_KEY_IOS');
+  static const _androidApiKey = String.fromEnvironment(
+    'REVENUECAT_API_KEY_ANDROID',
+  );
 
-  bool _configured = false; 
+  bool _configured = false;
+
+  String get _apiKey => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS => _iosApiKey,
+    TargetPlatform.android => _androidApiKey,
+    _ => '',
+  };
 
   Future<void> configure() async {
-    if (_apiKey.isEmpty || _apiKey == 'YOUR_API_KEY_HERE') return;
-    await Purchases.configure(PurchasesConfiguration(_apiKey)
-    ..storeKitVersion = StoreKitVersion.storeKit1);
+    final apiKey = _apiKey;
+    if (apiKey.isEmpty || apiKey == 'YOUR_API_KEY_HERE') return;
+
+    final configuration = PurchasesConfiguration(apiKey);
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      configuration.storeKitVersion = StoreKitVersion.storeKit1;
+    }
+    await Purchases.configure(configuration);
     _configured = true;
   }
 
@@ -45,17 +57,24 @@ class PurchasesService {
       // emitting `AuthState.unauthenticated()`, stranding the app on the
       // splash screen indefinitely. Nothing to undo, so swallow just this
       // one expected case and rethrow anything else.
-      if (PurchasesErrorHelper.getErrorCode(e) != PurchasesErrorCode.logOutWithAnonymousUserError) rethrow;
+      if (PurchasesErrorHelper.getErrorCode(e) !=
+          PurchasesErrorCode.logOutWithAnonymousUserError) {
+        rethrow;
+      }
     }
   }
 
   Future<Offerings> getOfferings() => Purchases.getOfferings();
 
-  Future<PurchaseResult> purchasePackage(Package package) => Purchases.purchase(PurchaseParams.package(package));
+  Future<CustomerInfo> getCustomerInfo() => Purchases.getCustomerInfo();
+
+  Future<PurchaseResult> purchasePackage(Package package) =>
+      Purchases.purchase(PurchaseParams.package(package));
 
   Future<CustomerInfo> restorePurchases() => Purchases.restorePurchases();
 
   bool isUserCancelled(Object error) =>
       error is PlatformException &&
-      PurchasesErrorHelper.getErrorCode(error) == PurchasesErrorCode.purchaseCancelledError;
+      PurchasesErrorHelper.getErrorCode(error) ==
+          PurchasesErrorCode.purchaseCancelledError;
 }

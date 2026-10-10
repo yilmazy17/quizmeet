@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,10 +10,12 @@ import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/domain/moderation_types.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/app_secondary_button.dart';
+import '../../../../shared/widgets/report_modal.dart';
 import '../../../../shared/widgets/step_progress_bar.dart';
 import '../../../chat/presentation/pages/chat_thread_page.dart';
 import '../../../premium/domain/repositories/premium_repository.dart';
@@ -42,8 +46,13 @@ class QuizSolvePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          sl<QuizSolveBloc>()..add(QuizSolveStarted(targetId: targetId, targetDisplayName: targetDisplayName)),
+      create: (_) => sl<QuizSolveBloc>()
+        ..add(
+          QuizSolveStarted(
+            targetId: targetId,
+            targetDisplayName: targetDisplayName,
+          ),
+        ),
       child: _QuizSolveView(
         targetId: targetId,
         targetDisplayName: targetDisplayName,
@@ -53,56 +62,187 @@ class QuizSolvePage extends StatelessWidget {
   }
 }
 
-class _QuizSolveView extends StatelessWidget {
-  const _QuizSolveView({required this.targetId, required this.targetDisplayName, this.onMatchCreated});
+class _QuizSolveView extends StatefulWidget {
+  const _QuizSolveView({
+    required this.targetId,
+    required this.targetDisplayName,
+    this.onMatchCreated,
+  });
 
   final String targetId;
   final String targetDisplayName;
   final VoidCallback? onMatchCreated;
 
   @override
+  State<_QuizSolveView> createState() => _QuizSolveViewState();
+}
+
+class _QuizSolveViewState extends State<_QuizSolveView> {
+  bool _allowPop = false;
+  bool _isHandlingPop = false;
+
+  Future<void> _confirmAbandon() async {
+    if (_isHandlingPop) return;
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.quizSolveExitConfirmTitle),
+        content: Text(l10n.quizSolveExitConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancelAction),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(
+              l10n.quizSolveExitConfirmAction,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isHandlingPop = true);
+    final completion = Completer<bool>();
+    context.read<QuizSolveBloc>().add(
+      QuizSolveAbandonRequested(completion: completion),
+    );
+    final succeeded = await completion.future;
+    if (!mounted) return;
+    if (succeeded) {
+      setState(() => _allowPop = true);
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() => _isHandlingPop = false);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.genericErrorTitle)));
+  }
+
+  Future<void> _reportTarget() async {
+    final l10n = AppLocalizations.of(context);
+    final submitted = await ReportModal.show(
+      context,
+      targetUserId: widget.targetId,
+      sourceScreen: ReportSource.discover,
+      reportTypes: ReportType.values,
+    );
+    if (submitted != true || !mounted) return;
+
+    final bloc = context.read<QuizSolveBloc>();
+    final state = bloc.state;
+    final stillSolving =
+        !state.isLoading &&
+        state.quiz != null &&
+        state.result == null &&
+        !state.isSubmitting;
+
+    if (!stillSolving) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.reportSuccessMessage)));
+      return;
+    }
+
+    // Reporting mid-solve ends the attempt right here rather than letting
+    // it continue — the same zero-score submission `_confirmAbandon` uses
+    // for a manual exit, so it counts as a genuine failed attempt
+    // (cooldown/cap included) instead of just closing the page for free.
+    final completion = Completer<bool>();
+    bloc.add(QuizSolveAbandonRequested(completion: completion));
+    await completion.future;
+    if (!mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _allowPop = true);
+    Navigator.of(context).pop();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(l10n.quizSolveReportStoppedMessage)),
+      );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.quizSolvePageTitle(targetDisplayName))),
-      body: SafeArea(
-        child: BlocBuilder<QuizSolveBloc, QuizSolveState>(
-          builder: (context, state) {
-            if (state.isLoading) return const AppLoadingIndicator();
-
-            if (state.loadFailure != null) {
-              return _ErrorView(
-                message: _messageFor(state.loadFailure!, l10n),
-                onRetry: () => context
-                    .read<QuizSolveBloc>()
-                    .add(QuizSolveStarted(targetId: targetId, targetDisplayName: targetDisplayName)),
-              );
+    return BlocBuilder<QuizSolveBloc, QuizSolveState>(
+      builder: (context, state) {
+        final hasActiveQuiz =
+            !state.isLoading &&
+            state.quiz != null &&
+            state.result == null &&
+            state.actionFailure == null;
+        return PopScope(
+          canPop: _allowPop || !hasActiveQuiz,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && hasActiveQuiz && !state.isSubmitting) {
+              _confirmAbandon();
             }
-
-            if (state.result != null) {
-              return _ResultView(
-                result: state.result!,
-                quiz: state.quiz,
-                targetId: targetId,
-                targetDisplayName: targetDisplayName,
-                l10n: l10n,
-                onMatchCreated: onMatchCreated,
-                retryUsed: state.retryUsed,
-                enforceAttemptLimits: state.enforceAttemptLimits,
-              );
-            }
-
-            if (state.actionFailure != null) {
-              return _ErrorView(message: _messageFor(state.actionFailure!, l10n), onRetry: null);
-            }
-
-            final quiz = state.quiz;
-            if (quiz == null) return const SizedBox.shrink();
-            return _QuestionView(quiz: quiz, state: state);
           },
-        ),
-      ),
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(l10n.quizSolvePageTitle(widget.targetDisplayName)),
+              actions: [
+                IconButton(
+                  onPressed: _reportTarget,
+                  icon: const Icon(Icons.flag_outlined),
+                  tooltip: l10n.reportProfileAction,
+                ),
+              ],
+            ),
+            body: SafeArea(
+              child: Builder(
+                builder: (context) {
+                  if (state.isLoading) return const AppLoadingIndicator();
+
+                  if (state.loadFailure != null) {
+                    return _ErrorView(
+                      message: _messageFor(state.loadFailure!, l10n),
+                      onRetry: () => context.read<QuizSolveBloc>().add(
+                        QuizSolveStarted(
+                          targetId: widget.targetId,
+                          targetDisplayName: widget.targetDisplayName,
+                        ),
+                      ),
+                    );
+                  }
+
+                  if (state.result != null) {
+                    return _ResultView(
+                      result: state.result!,
+                      quiz: state.quiz,
+                      targetId: widget.targetId,
+                      targetDisplayName: widget.targetDisplayName,
+                      l10n: l10n,
+                      onMatchCreated: widget.onMatchCreated,
+                      retryUsed: state.retryUsed,
+                      enforceAttemptLimits: state.enforceAttemptLimits,
+                    );
+                  }
+
+                  if (state.actionFailure != null) {
+                    return _ErrorView(
+                      message: _messageFor(state.actionFailure!, l10n),
+                      onRetry: null,
+                    );
+                  }
+
+                  final quiz = state.quiz;
+                  if (quiz == null) return const SizedBox.shrink();
+                  return _QuestionView(quiz: quiz, state: state);
+                },
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -118,8 +258,9 @@ String _messageFor(Failure failure, AppLocalizations l10n) {
     'max-attempts-reached' => l10n.quizSolveMaxAttemptsMessage,
     'cooldown-active' => l10n.quizSolveCooldownMessage,
     'already-matched' => l10n.quizSolveAlreadyMatchedMessage,
-    'target-has-no-active-quiz' || 'quiz-not-active' || 'quiz-has-no-questions' =>
-      l10n.quizSolveQuizUnavailableMessage,
+    'target-has-no-active-quiz' ||
+    'quiz-not-active' ||
+    'quiz-has-no-questions' => l10n.quizSolveQuizUnavailableMessage,
     _ => l10n.genericErrorTitle,
   };
 }
@@ -144,14 +285,25 @@ class _QuestionView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          StepProgressBar(current: state.currentIndex, total: quiz.questions.length),
+          StepProgressBar(
+            current: state.currentIndex,
+            total: quiz.questions.length,
+          ),
           const SizedBox(height: 16),
           Text(
-            l10n.quizSolveQuestionCounter(state.currentIndex + 1, quiz.questions.length),
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: brand.muted),
+            l10n.quizSolveQuestionCounter(
+              state.currentIndex + 1,
+              quiz.questions.length,
+            ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(color: brand.muted),
           ),
           const SizedBox(height: 6),
-          Text(question.questionText, style: Theme.of(context).textTheme.headlineSmall),
+          Text(
+            question.questionText,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
           const SizedBox(height: 20),
           Expanded(
             child: ListView.separated(
@@ -164,8 +316,14 @@ class _QuestionView extends StatelessWidget {
                   onTap: () => bloc.add(QuizSolveOptionSelected(displayIndex)),
                   child: Row(
                     children: [
-                      Expanded(child: Text(question.options[order[displayIndex]])),
-                      if (isSelected) Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary),
+                      Expanded(
+                        child: Text(question.options[order[displayIndex]]),
+                      ),
+                      if (isSelected)
+                        Icon(
+                          Icons.check_circle,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                     ],
                   ),
                 );
@@ -174,9 +332,13 @@ class _QuestionView extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           AppPrimaryButton(
-            label: state.isLastQuestion ? l10n.quizSolveSubmitAction : l10n.continueAction,
+            label: state.isLastQuestion
+                ? l10n.quizSolveSubmitAction
+                : l10n.continueAction,
             isLoading: state.isSubmitting,
-            onPressed: state.canProceed ? () => bloc.add(const QuizSolveNextRequested()) : null,
+            onPressed: state.canProceed
+                ? () => bloc.add(const QuizSolveNextRequested())
+                : null,
           ),
         ],
       ),
@@ -222,35 +384,56 @@ class _ResultView extends StatelessWidget {
           children: [
             result.passed || quiz?.targetMainPhotoUrl == null
                 ? Icon(
-                    result.passed ? Icons.celebration : Icons.sentiment_dissatisfied,
+                    result.passed
+                        ? Icons.celebration
+                        : Icons.sentiment_dissatisfied,
                     size: 48,
-                    color: result.passed ? Theme.of(context).colorScheme.primary : brand.muted,
+                    color: result.passed
+                        ? Theme.of(context).colorScheme.primary
+                        : brand.muted,
                   )
                 : ClipRRect(
                     borderRadius: AppRadii.card,
                     child: SizedBox(
                       width: 160,
                       height: 160,
-                      child: Image.network(quiz!.targetMainPhotoUrl!, fit: BoxFit.cover),
+                      child: Image.network(
+                        quiz!.targetMainPhotoUrl!,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
             const SizedBox(height: 16),
             Text(
               result.passed
                   ? l10n.quizSolvePassedTitle
-                  : l10n.quizSolveFailedMessage(targetDisplayName, result.threshold - result.score),
-              style: result.passed ? Theme.of(context).textTheme.headlineSmall : Theme.of(context).textTheme.titleMedium,
+                  : l10n.quizSolveFailedMessage(
+                      targetDisplayName,
+                      result.threshold - result.score,
+                    ),
+              style: result.passed
+                  ? Theme.of(context).textTheme.headlineSmall
+                  : Theme.of(context).textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.quizSolveScoreSummary(result.score, result.questionCount, result.threshold),
+              l10n.quizSolveScoreSummary(
+                result.score,
+                result.questionCount,
+                result.threshold,
+              ),
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: brand.muted),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: brand.muted),
             ),
             if (matched) ...[
               const SizedBox(height: 24),
-              Text(quiz!.targetDisplayName, style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                quiz!.targetDisplayName,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 12),
               ClipRRect(
                 borderRadius: AppRadii.card,
@@ -259,7 +442,10 @@ class _ResultView extends StatelessWidget {
                   height: 220,
                   child: quiz!.targetMainPhotoUrl == null
                       ? ColoredBox(color: brand.elevatedSurface)
-                      : Image.network(quiz!.targetMainPhotoUrl!, fit: BoxFit.cover),
+                      : Image.network(
+                          quiz!.targetMainPhotoUrl!,
+                          fit: BoxFit.cover,
+                        ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -269,7 +455,10 @@ class _ResultView extends StatelessWidget {
                   onMatchCreated?.call();
                   Navigator.of(context).popUntil((route) => route.isFirst);
                   Navigator.of(context).push(
-                    FadePageRoute(builder: (_) => ChatThreadPage(attemptId: result.attemptId)),
+                    FadePageRoute(
+                      builder: (_) =>
+                          ChatThreadPage(attemptId: result.attemptId),
+                    ),
                   );
                 },
               ),
@@ -283,7 +472,10 @@ class _ResultView extends StatelessWidget {
               ),
             ] else if (!result.passed && retryUsed && enforceAttemptLimits) ...[
               const SizedBox(height: 24),
-              AppPrimaryButton(label: l10n.quizSolveDoneAction, onPressed: () => Navigator.of(context).pop()),
+              AppPrimaryButton(
+                label: l10n.quizSolveDoneAction,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ] else if (!result.passed) ...[
               const SizedBox(height: 24),
               _FailedResultActions(
@@ -297,7 +489,10 @@ class _ResultView extends StatelessWidget {
               ),
             ] else ...[
               const SizedBox(height: 24),
-              AppPrimaryButton(label: l10n.quizSolveDoneAction, onPressed: () => Navigator.of(context).pop()),
+              AppPrimaryButton(
+                label: l10n.quizSolveDoneAction,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ],
           ],
         ),
@@ -355,14 +550,18 @@ class _FailedResultActionsState extends State<_FailedResultActions> {
 
     var canRetryNow = status?.isPremium == true;
     if (!canRetryNow && (status?.extraRetryCredits ?? 0) > 0) {
-      final useResult = await sl<PremiumRepository>().useRetryCredit(widget.targetId);
+      final useResult = await sl<PremiumRepository>().useRetryCredit(
+        widget.targetId,
+      );
       if (!context.mounted) return;
       if (useResult case Err()) {
         setState(() => _isProcessing = false);
         if (!context.mounted) return;
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(widget.l10n.genericErrorTitle)));
+          ..showSnackBar(
+            SnackBar(content: Text(widget.l10n.genericErrorTitle)),
+          );
         return;
       }
       canRetryNow = true;
@@ -387,7 +586,13 @@ class _FailedResultActionsState extends State<_FailedResultActions> {
       setState(() => _isProcessing = true);
     }
 
-    bloc.add(QuizSolveStarted(targetId: widget.targetId, targetDisplayName: widget.targetDisplayName, isRetry: true));
+    bloc.add(
+      QuizSolveStarted(
+        targetId: widget.targetId,
+        targetDisplayName: widget.targetDisplayName,
+        isRetry: true,
+      ),
+    );
     if (mounted) setState(() => _isProcessing = false);
   }
 
@@ -428,7 +633,9 @@ class _ErrorView extends StatelessWidget {
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
             AppPrimaryButton(
-              label: onRetry != null ? l10n.retryAction : l10n.quizSolveDoneAction,
+              label: onRetry != null
+                  ? l10n.retryAction
+                  : l10n.quizSolveDoneAction,
               onPressed: onRetry ?? () => Navigator.of(context).pop(),
             ),
           ],

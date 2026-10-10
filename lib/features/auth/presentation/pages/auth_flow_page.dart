@@ -43,7 +43,9 @@ class _AuthFlowView extends StatelessWidget {
       body: SafeArea(
         child: BlocListener<AuthFlowBloc, AuthFlowState>(
           listenWhen: (previous, current) =>
-              current.actionFailure != null || (current.promptAccountCreation && !previous.promptAccountCreation),
+              (current.actionFailure != null &&
+                  current.actionFailure != previous.actionFailure) ||
+              (current.promptAccountCreation && !previous.promptAccountCreation),
           listener: (context, state) async {
             if (state.promptAccountCreation) {
               final bloc = context.read<AuthFlowBloc>();

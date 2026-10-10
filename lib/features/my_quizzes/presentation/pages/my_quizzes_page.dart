@@ -14,6 +14,7 @@ import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/app_secondary_button.dart';
 import '../../../../shared/widgets/premium_app_bar.dart';
 import '../../../../shared/widgets/premium_status_builder.dart';
+import '../../../../shared/domain/quiz_language.dart';
 import '../../../quiz_builder/data/category_cache_service.dart';
 import '../../../quiz_builder/domain/entities/category.dart';
 import '../../../quiz_builder/presentation/pages/quiz_builder_page.dart';
@@ -279,7 +280,6 @@ class _QuizCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final brand = context.quizmeetColors;
-    final locale = Localizations.localeOf(context).languageCode;
     final categoryList = categories;
 
     return AppCard(
@@ -296,12 +296,22 @@ class _QuizCard extends StatelessWidget {
               children: [
                 for (final categoryId in quiz.categoryIds)
                   AppChip(
-                    label: _nameFor(categoryList, categoryId, locale),
+                    label: _nameFor(
+                      categoryList,
+                      categoryId,
+                      quiz.language.code,
+                    ),
                     selected: false,
                   ),
               ],
             ),
           const SizedBox(height: 9),
+          AppChip(
+            label: quiz.language == QuizLanguage.turkish
+                ? l10n.quizLanguageTurkish
+                : l10n.quizLanguageEnglish,
+            selected: true,
+          ),
           Text(
             l10n.myQuizzesQuestionCount(quiz.questionCount),
             style: Theme.of(

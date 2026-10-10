@@ -28,9 +28,25 @@
   "@continueWithApple": {
     "description": "Apple sign-in button label."
   },
-  "authTermsNote": "By continuing, you agree to our Terms of Use.",
-  "@authTermsNote": {
-    "description": "Fine print shown under the sign-in buttons."
+  "authLegalPrefix": "By signing in or creating an account, you agree to our ",
+  "@authLegalPrefix": {
+    "description": "Text before the Terms of Use link on the landing page."
+  },
+  "authTermsOfUseLabel": "Terms of Use",
+  "@authTermsOfUseLabel": {
+    "description": "Clickable Terms of Use link label."
+  },
+  "authLegalBetween": " and acknowledge that you have read our ",
+  "@authLegalBetween": {
+    "description": "Text between the Terms of Use and Privacy Policy links."
+  },
+  "authPrivacyPolicyLabel": "Privacy Policy",
+  "@authPrivacyPolicyLabel": {
+    "description": "Clickable Privacy Policy link label."
+  },
+  "authLegalSuffix": ".",
+  "@authLegalSuffix": {
+    "description": "Text after the Privacy Policy link on the landing page."
   },
   "landingCreateAccountAction": "Create Account",
   "landingSignInAction": "Sign In",
@@ -92,10 +108,10 @@
 
   "onboardingStep2Title": "Who do you want to match with?",
   "interestedInGenderLabel": "Who do you want to see",
-  "meetableByGenderLabel": "Who can see you",
+  "meetableByGenderLabel": "Who would you like to connect with",
 
-  "onboardingStep3Title": "Add 5 photos",
-  "onboardingStep3Subtitle": "Your first photo will be your main photo",
+  "onboardingStep3Title": "Add your photos",
+  "onboardingStep3Subtitle": "Add 1 to 5 photos. Your first photo will be your main photo.",
   "mainPhotoLabel": "Main photo",
 
   "onboardingStep4Title": "Tell us about yourself",
@@ -134,29 +150,30 @@
   "zodiacAquarius": "Aquarius",
   "zodiacPisces": "Pisces",
 
-  "quizBuilderStep1Title": "Pick 5 interests",
-  "quizBuilderSelectedCount": "{count} / 5 selected",
+  "quizBuilderStep1Title": "Add a question to an interest",
+  "quizLanguageLabel": "Quiz Language",
+  "quizLanguageHelper": "Sample questions are shown in the language you select",
+  "quizBuilderLanguageLockedHint": "Changing the language now will reset your quiz and start it over from scratch",
+  "quizBuilderLanguageResetTitle": "Reset your quiz?",
+  "quizBuilderLanguageResetMessage": "Changing the language will clear every question you've added so far. This can't be undone.",
+  "quizBuilderLanguageResetConfirmAction": "Reset",
+  "quizLanguageTurkish": "Turkish",
+  "quizLanguageEnglish": "English",
+  "quizBuilderSelectedCount": "{count} / 5 added",
   "@quizBuilderSelectedCount": {
     "placeholders": {"count": {"type": "int"}}
   },
-  "quizBuilderPickCategoryHint": "Use the menu above to add a category",
+  "quizBuilderPickCategoryHint": "Pick a category above to write its question",
   "quizBuilderCategoryDropdownHint": "Please select...",
-  "quizBuilderDetailAction": "Details",
+  "quizBuilderSubcategoryDropdownHint": "Detail",
   "quizBuilderSelectedLabel": "Selected: {category}",
   "@quizBuilderSelectedLabel": {
     "placeholders": {"category": {"type": "String"}}
   },
+  "quizBuilderPreviousQuestionsLabel": "Previous questions (tap to edit)",
 
-  "quizBuilderStep2Title": "Add your questions",
-  "quizBuilderStep2Subtitle": "Every category needs at least 1 question — feel free to add more than one to any category",
-  "questionsAddedCount": "{count} questions added",
-  "@questionsAddedCount": {
-    "placeholders": {"count": {"type": "int"}}
-  },
-  "addQuestionAction": "+ Add",
-  "noQuestionsYetWarning": "No questions yet — at least 1 required",
-
-  "addQuestionPageTitle": "Add a question",
+  "quizBuilderStep2Subtitle": "Pick a category (and subcategory) and write its question together — add between 5 and 15 interests",
+  "addAnotherQuestionAction": "+ Add another question",
   "editQuestionPageTitle": "Edit question",
   "suggestAnotherQuestion": "↻ Suggest another question",
   "writeYourOwnQuestionHint": "No suggestion yet — write your own question",
@@ -167,10 +184,6 @@
   },
   "markCorrectAnswerHint": "Tap an option to mark it as the correct answer",
   "saveQuestionAction": "Save question",
-  "saveAndAddAnotherAction": "Save and add another to {category}",
-  "@saveAndAddAnotherAction": {
-    "placeholders": {"category": {"type": "String"}}
-  },
 
   "quizBuilderStep3Title": "Set your passing threshold",
   "quizBuilderStep3Subtitle": "The other person needs to get at least this many out of {total} right",
@@ -182,17 +195,38 @@
   "@totalQuestionsIndicator": {
     "placeholders": {"count": {"type": "int"}}
   },
-  "publishQuizAction": "Publish your quiz",
-  "questionCountForCategory": "{count} questions",
-  "@questionCountForCategory": {
-    "placeholders": {"count": {"type": "int"}}
+  "quizBuilderMinThresholdWarning": "For the best experience, the passing threshold can't be set lower than {min} out of {total}.",
+  "@quizBuilderMinThresholdWarning": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "total": {"type": "int"}
+    }
   },
+  "publishQuizAction": "Publish your quiz",
   "deleteAction": "Delete",
 
   "browsePageTitle": "Discover",
   "chatTabLabel": "Chat",
   "chatThreadChatTabLabel": "Chat",
   "chatThreadProfileTabLabel": "Profile",
+  "chatThreadQuizTabLabel": "Quiz",
+  "chatQuizReviewSubtitleAsSolver": "The quiz you solved to match with {name}",
+  "@chatQuizReviewSubtitleAsSolver": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "chatQuizReviewSubtitleAsTarget": "Your quiz that {name} solved to match with you",
+  "@chatQuizReviewSubtitleAsTarget": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "chatQuizReviewQuestionNumber": "Question {number}",
+  "@chatQuizReviewQuestionNumber": {
+    "placeholders": {"number": {"type": "int"}}
+  },
+  "chatQuizReviewEmptyMessage": "This quiz has no questions to show.",
+  "chatQuoteQuestionLabel": "Question",
+  "chatQuoteYouLabel": "You",
+  "chatQuoteQuestionAction": "Quote",
+  "chatQuoteQuestionAttachedMessage": "Question added — write your message and send.",
   "chatEmptyTitle": "No matches yet",
   "chatEmptySubtitle": "Solve someone's quiz in Discover to start a match",
   "chatFirstTouchSectionTitle": "First Touch",
@@ -224,11 +258,28 @@
   "@myQuizzesThresholdLabel": {
     "placeholders": {"threshold": {"type": "int"}, "count": {"type": "int"}}
   },
+  "quizAttemptsTabLabel": "Attempts",
+  "quizAttemptsEmptyTitle": "No attempts yet",
+  "quizAttemptsEmptySubtitle": "People who try and don't pass your quiz will show up here",
+  "quizAttemptsTriedCount": "{count, plural, one {Tried 1 time} other {Tried {count} times}}",
+  "@quizAttemptsTriedCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "quizAttemptsRemoveAction": "Remove",
+  "quizAttemptsLockedHint": "Solve or remove the first card to unlock this one",
   "profileTabLabel": "Profile",
+  "profileEditAction": "Edit profile",
+  "profileEditPageTitle": "Edit profile",
   "profileAboutSectionTitle": "About",
   "profileLocationLabel": "Location",
   "profileNoLocationSet": "Not set",
   "profileChangeLocationAction": "Change",
+  "profileConnectedAccountsTitle": "Connected accounts",
+  "profileGoogleAccountLabel": "Google account",
+  "profileAppleAccountLabel": "Apple account",
+  "profileAccountLinkedStatus": "Linked",
+  "profileAccountNotLinkedStatus": "Not linked",
+  "cannotUnlinkLastProviderMessage": "You cannot remove your only sign-in method, as you would lose access to your account.",
   "profileThemeLabel": "Theme",
   "profileThemeSystem": "Device",
   "profileThemeLight": "Light",
@@ -243,6 +294,54 @@
   "profileDeleteAccountAction": "Delete account",
   "profileDeleteAccountConfirmTitle": "Delete your account?",
   "profileDeleteAccountConfirmBody": "This permanently deletes your profile, quizzes, matches, messages, and photos. This can't be undone.",
+  "profilePhotosPendingMessage": "Your photos are being reviewed. Once at least one is approved, other people can discover your profile.",
+  "profilePhotosVisibleMessage": "{verifiedCount} approved photo(s) are visible to other people.",
+  "@profilePhotosVisibleMessage": {
+    "placeholders": {"verifiedCount": {"type": "int"}}
+  },
+  "profilePhotosVisibleWithPendingMessage": "{verifiedCount} approved photo(s) are visible. {pendingCount} photo(s) are still being reviewed.",
+  "@profilePhotosVisibleWithPendingMessage": {
+    "placeholders": {
+      "verifiedCount": {"type": "int"},
+      "pendingCount": {"type": "int"}
+    }
+  },
+  "photoStatusPending": "Under review",
+  "profileSendFeedbackAction": "Send feedback",
+  "feedbackModalTitle": "Send feedback",
+  "feedbackCategoryLabel": "Category",
+  "feedbackMessageLabel": "Your feedback",
+  "feedbackMessageHelper": "10–2000 characters",
+  "feedbackValidationMessage": "Please enter between 10 and 2000 characters.",
+  "feedbackSubmitAction": "Send",
+  "feedbackSuccessMessage": "Thanks — your feedback was sent.",
+  "feedbackTypeGeneral": "General",
+  "feedbackTypeBug": "Bug report",
+  "feedbackTypeFeatureRequest": "Feature request",
+  "feedbackTypeExperience": "App experience",
+  "feedbackTypeOther": "Other",
+  "cancelAction": "Cancel",
+  "chatOptionsTooltip": "Chat options",
+  "chatUnmatchAction": "Unmatch",
+  "chatUnmatchConfirmTitle": "Unmatch this person?",
+  "chatUnmatchConfirmBody": "This ends the match and removes the conversation from Chat.",
+  "chatUnmatchSuccessMessage": "Match ended.",
+  "reportUserAction": "Report user",
+  "reportProfileAction": "Report profile",
+  "reportModalTitle": "Submit a report",
+  "reportReasonLabel": "Reason",
+  "reportExplanationLabel": "Additional details (optional)",
+  "reportSubmitAction": "Report",
+  "reportSuccessMessage": "Your report was submitted.",
+  "quizSolveReportStoppedMessage": "Your report was submitted and the quiz was stopped.",
+  "reportTypeHarassment": "Harassment",
+  "reportTypeInappropriateContent": "Inappropriate content",
+  "reportTypeImpersonation": "Impersonation",
+  "reportTypeFakeAccount": "Fake account",
+  "reportTypeSpam": "Spam",
+  "reportTypeScam": "Scam or fraud",
+  "reportTypeHateSpeech": "Hate speech",
+  "reportTypeOther": "Other",
   "notImplementedMessage": "Not implemented yet",
   "browseEmptyTitle": "No one to show right now",
   "browseEmptySubtitle": "Check back later, or adjust your quiz categories to widen your matches",
@@ -261,6 +360,8 @@
     "placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}
   },
   "browseAgeFilterLabel": "Age",
+  "browseQuizLanguagesFilterLabel": "Quiz Languages",
+  "browseQuizLanguagesAll": "Turkish + English",
   "browseAgeValueYears": "{age}",
   "@browseAgeValueYears": {
     "placeholders": {"age": {"type": "int"}}
@@ -279,6 +380,9 @@
   "@browseSolveQuizAction": {
     "placeholders": {"name": {"type": "String"}}
   },
+  "browseTryNextPersonAction": "Try next person",
+  "browseSolveQuizShortAction": "Solve Quiz",
+  "browseNextAction": "Next",
   "browseDistanceAwayLabel": "{km} km away",
   "@browseDistanceAwayLabel": {
     "placeholders": {"km": {"type": "int"}}
@@ -314,6 +418,9 @@
   "quizSolveCooldownMessage": "You can try this person's quiz again later.",
   "quizSolveAlreadyMatchedMessage": "You're already matched with this person — check Chat.",
   "quizSolveQuizUnavailableMessage": "This quiz isn't available anymore.",
+  "quizSolveExitConfirmTitle": "Leave this quiz?",
+  "quizSolveExitConfirmBody": "If you leave now, you'll lose this quiz attempt and it will count as failed.",
+  "quizSolveExitConfirmAction": "Leave and use attempt",
 
   "locationPickerTitle": "Where are you?",
   "locationSearchHint": "Search for a place...",
@@ -326,12 +433,26 @@
   "notNowAction": "Not now",
   "paywallUnavailableMessage": "Plans aren't available right now — try again later.",
   "restorePurchasesAction": "Restore purchases",
+  "subscriptionRenewalNote": "Auto-renewable • Cancel anytime",
   "planMonthlyTitle": "1 Month",
+  "planMonthlyPriceLabel": "{price} / month",
+  "@planMonthlyPriceLabel": {
+    "placeholders": {"price": {"type": "String"}}
+  },
   "planSemiAnnualTitle": "6 Months",
+  "planSemiAnnualPriceLabel": "{price} / 6 months",
+  "@planSemiAnnualPriceLabel": {
+    "placeholders": {"price": {"type": "String"}}
+  },
   "planSemiAnnualBadge": "SAVE 33%",
   "planAnnualTitle": "12 Months",
+  "planAnnualPriceLabel": "{price} / year",
+  "@planAnnualPriceLabel": {
+    "placeholders": {"price": {"type": "String"}}
+  },
   "planAnnualBadge": "SAVE 50%",
   "subscribeAction": "Subscribe",
+  "changePlanAction": "Change my plan",
 
   "photoPaywallTapToUnlock": "Tap to view",
   "photoPaywallTitle": "View {name}'s Photos",
@@ -341,6 +462,9 @@
   "photoPaywallSubtitle": "Unlock every photo of everyone you discover with a subscription — no quiz required.",
   "photoPaywallBenefit1": "See everyone's photos without solving their quiz",
   "photoPaywallBenefit2": "Unlimited profile previews",
+
+  "candidatePhotosUnderVerificationTitle": "Photos are under verification",
+  "candidatePhotosUnderVerificationSubtitle": "Their photos aren't visible yet — check back once they're approved.",
 
   "dailyLimitPaywallTitle": "You're Out of Daily Quizzes",
   "dailyLimitPaywallSubtitle": "You've used today's {limit} free quiz attempts. Go Premium to solve without limits.",

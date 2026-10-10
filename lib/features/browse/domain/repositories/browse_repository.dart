@@ -1,4 +1,5 @@
 import '../../../../core/utils/result.dart';
+import '../../../../shared/domain/quiz_language.dart';
 import '../entities/browse_candidate.dart';
 
 abstract class BrowseRepository {
@@ -15,17 +16,29 @@ abstract class BrowseRepository {
     required int maxDistanceKm,
     required int minAgeYears,
     required int maxAgeYears,
+    required Set<QuizLanguage> quizLanguages,
   });
 
   /// Reads `users/{uid}.minDistanceKm`/`.maxDistanceKm`, defaulting to
   /// [kDefaultMinDistanceKm]/[kDefaultMaxDistanceKm] if unset.
   Future<Result<(int minDistanceKm, int maxDistanceKm)>> fetchDistanceRange();
 
-  Future<Result<void>> saveDistanceRange({required int minDistanceKm, required int maxDistanceKm});
+  Future<Result<void>> saveDistanceRange({
+    required int minDistanceKm,
+    required int maxDistanceKm,
+  });
 
   /// Reads `users/{uid}.minAgeYears`/`.maxAgeYears`, defaulting to
   /// [kDefaultMinAgeYears]/[kDefaultMaxAgeYears] if unset.
   Future<Result<(int minAgeYears, int maxAgeYears)>> fetchAgeRange();
 
-  Future<Result<void>> saveAgeRange({required int minAgeYears, required int maxAgeYears});
+  Future<Result<void>> saveAgeRange({
+    required int minAgeYears,
+    required int maxAgeYears,
+  });
+
+  /// Quiz languages shown in Discover. Defaults to every supported language.
+  Future<Result<Set<QuizLanguage>>> fetchQuizLanguages();
+
+  Future<Result<void>> saveQuizLanguages(Set<QuizLanguage> languages);
 }

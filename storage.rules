@@ -3,7 +3,7 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // Profile photos: users/{uid}/photos/{0..4}.jpg (see
+    // Profile photos: users/{uid}/photos/{photoId}.jpg (see
     // lib/services/storage_service.dart). Anyone can read a photo's URL if
     // they have it, since Firebase Storage download URLs already embed an
     // unguessable token and the app itself controls when a photo's URL is

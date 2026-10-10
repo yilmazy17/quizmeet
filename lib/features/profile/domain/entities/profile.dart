@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../shared/domain/user_photo.dart';
 import '../../../onboarding/domain/entities/gender.dart';
 import '../../../onboarding/domain/entities/onboarding_draft.dart';
 
@@ -20,8 +21,8 @@ class Profile extends Equatable {
   final DateTime? birthday;
   final Gender? gender;
 
-  /// Fixed-length list of [kOnboardingPhotoCount]; a null slot means empty.
-  final List<String?> photos;
+  /// Fixed-length editing slots; persisted records carry moderation state.
+  final List<UserPhoto?> photos;
   final ExtendedInfoDraft extendedInfo;
   final String? locationDisplayName;
 
@@ -29,7 +30,7 @@ class Profile extends Equatable {
     String? name,
     DateTime? birthday,
     Gender? gender,
-    List<String?>? photos,
+    List<UserPhoto?>? photos,
     ExtendedInfoDraft? extendedInfo,
     String? locationDisplayName,
   }) {
@@ -44,5 +45,12 @@ class Profile extends Equatable {
   }
 
   @override
-  List<Object?> get props => [name, birthday, gender, photos, extendedInfo, locationDisplayName];
+  List<Object?> get props => [
+    name,
+    birthday,
+    gender,
+    photos,
+    extendedInfo,
+    locationDisplayName,
+  ];
 }

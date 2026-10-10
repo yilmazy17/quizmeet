@@ -140,11 +140,35 @@ abstract class AppLocalizations {
   /// **'Continue with Apple'**
   String get continueWithApple;
 
-  /// Fine print shown under the sign-in buttons.
+  /// Text before the Terms of Use link on the landing page.
   ///
   /// In en, this message translates to:
-  /// **'By continuing, you agree to our Terms of Use.'**
-  String get authTermsNote;
+  /// **'By signing in or creating an account, you agree to our '**
+  String get authLegalPrefix;
+
+  /// Clickable Terms of Use link label.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get authTermsOfUseLabel;
+
+  /// Text between the Terms of Use and Privacy Policy links.
+  ///
+  /// In en, this message translates to:
+  /// **' and acknowledge that you have read our '**
+  String get authLegalBetween;
+
+  /// Clickable Privacy Policy link label.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get authPrivacyPolicyLabel;
+
+  /// Text after the Privacy Policy link on the landing page.
+  ///
+  /// In en, this message translates to:
+  /// **'.'**
+  String get authLegalSuffix;
 
   /// No description provided for @landingCreateAccountAction.
   ///
@@ -401,19 +425,19 @@ abstract class AppLocalizations {
   /// No description provided for @meetableByGenderLabel.
   ///
   /// In en, this message translates to:
-  /// **'Who can see you'**
+  /// **'Who would you like to connect with'**
   String get meetableByGenderLabel;
 
   /// No description provided for @onboardingStep3Title.
   ///
   /// In en, this message translates to:
-  /// **'Add 5 photos'**
+  /// **'Add your photos'**
   String get onboardingStep3Title;
 
   /// No description provided for @onboardingStep3Subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your first photo will be your main photo'**
+  /// **'Add 1 to 5 photos. Your first photo will be your main photo.'**
   String get onboardingStep3Subtitle;
 
   /// No description provided for @mainPhotoLabel.
@@ -635,19 +659,67 @@ abstract class AppLocalizations {
   /// No description provided for @quizBuilderStep1Title.
   ///
   /// In en, this message translates to:
-  /// **'Pick 5 interests'**
+  /// **'Add a question to an interest'**
   String get quizBuilderStep1Title;
+
+  /// No description provided for @quizLanguageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz Language'**
+  String get quizLanguageLabel;
+
+  /// No description provided for @quizLanguageHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample questions are shown in the language you select'**
+  String get quizLanguageHelper;
+
+  /// No description provided for @quizBuilderLanguageLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the language now will reset your quiz and start it over from scratch'**
+  String get quizBuilderLanguageLockedHint;
+
+  /// No description provided for @quizBuilderLanguageResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your quiz?'**
+  String get quizBuilderLanguageResetTitle;
+
+  /// No description provided for @quizBuilderLanguageResetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the language will clear every question you\'ve added so far. This can\'t be undone.'**
+  String get quizBuilderLanguageResetMessage;
+
+  /// No description provided for @quizBuilderLanguageResetConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get quizBuilderLanguageResetConfirmAction;
+
+  /// No description provided for @quizLanguageTurkish.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkish'**
+  String get quizLanguageTurkish;
+
+  /// No description provided for @quizLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get quizLanguageEnglish;
 
   /// No description provided for @quizBuilderSelectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} / 5 selected'**
+  /// **'{count} / 5 added'**
   String quizBuilderSelectedCount(int count);
 
   /// No description provided for @quizBuilderPickCategoryHint.
   ///
   /// In en, this message translates to:
-  /// **'Use the menu above to add a category'**
+  /// **'Pick a category above to write its question'**
   String get quizBuilderPickCategoryHint;
 
   /// No description provided for @quizBuilderCategoryDropdownHint.
@@ -656,11 +728,11 @@ abstract class AppLocalizations {
   /// **'Please select...'**
   String get quizBuilderCategoryDropdownHint;
 
-  /// No description provided for @quizBuilderDetailAction.
+  /// No description provided for @quizBuilderSubcategoryDropdownHint.
   ///
   /// In en, this message translates to:
-  /// **'Details'**
-  String get quizBuilderDetailAction;
+  /// **'Detail'**
+  String get quizBuilderSubcategoryDropdownHint;
 
   /// No description provided for @quizBuilderSelectedLabel.
   ///
@@ -668,41 +740,23 @@ abstract class AppLocalizations {
   /// **'Selected: {category}'**
   String quizBuilderSelectedLabel(String category);
 
-  /// No description provided for @quizBuilderStep2Title.
+  /// No description provided for @quizBuilderPreviousQuestionsLabel.
   ///
   /// In en, this message translates to:
-  /// **'Add your questions'**
-  String get quizBuilderStep2Title;
+  /// **'Previous questions (tap to edit)'**
+  String get quizBuilderPreviousQuestionsLabel;
 
   /// No description provided for @quizBuilderStep2Subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Every category needs at least 1 question — feel free to add more than one to any category'**
+  /// **'Pick a category (and subcategory) and write its question together — add between 5 and 15 interests'**
   String get quizBuilderStep2Subtitle;
 
-  /// No description provided for @questionsAddedCount.
+  /// No description provided for @addAnotherQuestionAction.
   ///
   /// In en, this message translates to:
-  /// **'{count} questions added'**
-  String questionsAddedCount(int count);
-
-  /// No description provided for @addQuestionAction.
-  ///
-  /// In en, this message translates to:
-  /// **'+ Add'**
-  String get addQuestionAction;
-
-  /// No description provided for @noQuestionsYetWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'No questions yet — at least 1 required'**
-  String get noQuestionsYetWarning;
-
-  /// No description provided for @addQuestionPageTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a question'**
-  String get addQuestionPageTitle;
+  /// **'+ Add another question'**
+  String get addAnotherQuestionAction;
 
   /// No description provided for @editQuestionPageTitle.
   ///
@@ -746,12 +800,6 @@ abstract class AppLocalizations {
   /// **'Save question'**
   String get saveQuestionAction;
 
-  /// No description provided for @saveAndAddAnotherAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Save and add another to {category}'**
-  String saveAndAddAnotherAction(String category);
-
   /// No description provided for @quizBuilderStep3Title.
   ///
   /// In en, this message translates to:
@@ -776,17 +824,17 @@ abstract class AppLocalizations {
   /// **'Total {count} questions'**
   String totalQuestionsIndicator(int count);
 
+  /// No description provided for @quizBuilderMinThresholdWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'For the best experience, the passing threshold can\'t be set lower than {min} out of {total}.'**
+  String quizBuilderMinThresholdWarning(int min, int total);
+
   /// No description provided for @publishQuizAction.
   ///
   /// In en, this message translates to:
   /// **'Publish your quiz'**
   String get publishQuizAction;
-
-  /// No description provided for @questionCountForCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} questions'**
-  String questionCountForCategory(int count);
 
   /// No description provided for @deleteAction.
   ///
@@ -817,6 +865,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile'**
   String get chatThreadProfileTabLabel;
+
+  /// No description provided for @chatThreadQuizTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get chatThreadQuizTabLabel;
+
+  /// No description provided for @chatQuizReviewSubtitleAsSolver.
+  ///
+  /// In en, this message translates to:
+  /// **'The quiz you solved to match with {name}'**
+  String chatQuizReviewSubtitleAsSolver(String name);
+
+  /// No description provided for @chatQuizReviewSubtitleAsTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Your quiz that {name} solved to match with you'**
+  String chatQuizReviewSubtitleAsTarget(String name);
+
+  /// No description provided for @chatQuizReviewQuestionNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {number}'**
+  String chatQuizReviewQuestionNumber(int number);
+
+  /// No description provided for @chatQuizReviewEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This quiz has no questions to show.'**
+  String get chatQuizReviewEmptyMessage;
+
+  /// No description provided for @chatQuoteQuestionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get chatQuoteQuestionLabel;
+
+  /// No description provided for @chatQuoteYouLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get chatQuoteYouLabel;
+
+  /// No description provided for @chatQuoteQuestionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote'**
+  String get chatQuoteQuestionAction;
+
+  /// No description provided for @chatQuoteQuestionAttachedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Question added — write your message and send.'**
+  String get chatQuoteQuestionAttachedMessage;
 
   /// No description provided for @chatEmptyTitle.
   ///
@@ -968,11 +1070,59 @@ abstract class AppLocalizations {
   /// **'Pass with {threshold}/{count}'**
   String myQuizzesThresholdLabel(int threshold, int count);
 
+  /// No description provided for @quizAttemptsTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts'**
+  String get quizAttemptsTabLabel;
+
+  /// No description provided for @quizAttemptsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No attempts yet'**
+  String get quizAttemptsEmptyTitle;
+
+  /// No description provided for @quizAttemptsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'People who try and don\'t pass your quiz will show up here'**
+  String get quizAttemptsEmptySubtitle;
+
+  /// No description provided for @quizAttemptsTriedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Tried 1 time} other {Tried {count} times}}'**
+  String quizAttemptsTriedCount(int count);
+
+  /// No description provided for @quizAttemptsRemoveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get quizAttemptsRemoveAction;
+
+  /// No description provided for @quizAttemptsLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve or remove the first card to unlock this one'**
+  String get quizAttemptsLockedHint;
+
   /// No description provided for @profileTabLabel.
   ///
   /// In en, this message translates to:
   /// **'Profile'**
   String get profileTabLabel;
+
+  /// No description provided for @profileEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEditAction;
+
+  /// No description provided for @profileEditPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEditPageTitle;
 
   /// No description provided for @profileAboutSectionTitle.
   ///
@@ -997,6 +1147,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change'**
   String get profileChangeLocationAction;
+
+  /// No description provided for @profileConnectedAccountsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected accounts'**
+  String get profileConnectedAccountsTitle;
+
+  /// No description provided for @profileGoogleAccountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Google account'**
+  String get profileGoogleAccountLabel;
+
+  /// No description provided for @profileAppleAccountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple account'**
+  String get profileAppleAccountLabel;
+
+  /// No description provided for @profileAccountLinkedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get profileAccountLinkedStatus;
+
+  /// No description provided for @profileAccountNotLinkedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked'**
+  String get profileAccountNotLinkedStatus;
+
+  /// No description provided for @cannotUnlinkLastProviderMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot remove your only sign-in method, as you would lose access to your account.'**
+  String get cannotUnlinkLastProviderMessage;
 
   /// No description provided for @profileThemeLabel.
   ///
@@ -1082,6 +1268,243 @@ abstract class AppLocalizations {
   /// **'This permanently deletes your profile, quizzes, matches, messages, and photos. This can\'t be undone.'**
   String get profileDeleteAccountConfirmBody;
 
+  /// No description provided for @profilePhotosPendingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos are being reviewed. Once at least one is approved, other people can discover your profile.'**
+  String get profilePhotosPendingMessage;
+
+  /// No description provided for @profilePhotosVisibleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{verifiedCount} approved photo(s) are visible to other people.'**
+  String profilePhotosVisibleMessage(int verifiedCount);
+
+  /// No description provided for @profilePhotosVisibleWithPendingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{verifiedCount} approved photo(s) are visible. {pendingCount} photo(s) are still being reviewed.'**
+  String profilePhotosVisibleWithPendingMessage(
+    int verifiedCount,
+    int pendingCount,
+  );
+
+  /// No description provided for @photoStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get photoStatusPending;
+
+  /// No description provided for @profileSendFeedbackAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get profileSendFeedbackAction;
+
+  /// No description provided for @feedbackModalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get feedbackModalTitle;
+
+  /// No description provided for @feedbackCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get feedbackCategoryLabel;
+
+  /// No description provided for @feedbackMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your feedback'**
+  String get feedbackMessageLabel;
+
+  /// No description provided for @feedbackMessageHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'10–2000 characters'**
+  String get feedbackMessageHelper;
+
+  /// No description provided for @feedbackValidationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter between 10 and 2000 characters.'**
+  String get feedbackValidationMessage;
+
+  /// No description provided for @feedbackSubmitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get feedbackSubmitAction;
+
+  /// No description provided for @feedbackSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks — your feedback was sent.'**
+  String get feedbackSuccessMessage;
+
+  /// No description provided for @feedbackTypeGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get feedbackTypeGeneral;
+
+  /// No description provided for @feedbackTypeBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug report'**
+  String get feedbackTypeBug;
+
+  /// No description provided for @feedbackTypeFeatureRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature request'**
+  String get feedbackTypeFeatureRequest;
+
+  /// No description provided for @feedbackTypeExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'App experience'**
+  String get feedbackTypeExperience;
+
+  /// No description provided for @feedbackTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get feedbackTypeOther;
+
+  /// No description provided for @cancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelAction;
+
+  /// No description provided for @chatOptionsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat options'**
+  String get chatOptionsTooltip;
+
+  /// No description provided for @chatUnmatchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmatch'**
+  String get chatUnmatchAction;
+
+  /// No description provided for @chatUnmatchConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmatch this person?'**
+  String get chatUnmatchConfirmTitle;
+
+  /// No description provided for @chatUnmatchConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This ends the match and removes the conversation from Chat.'**
+  String get chatUnmatchConfirmBody;
+
+  /// No description provided for @chatUnmatchSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Match ended.'**
+  String get chatUnmatchSuccessMessage;
+
+  /// No description provided for @reportUserAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Report user'**
+  String get reportUserAction;
+
+  /// No description provided for @reportProfileAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Report profile'**
+  String get reportProfileAction;
+
+  /// No description provided for @reportModalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit a report'**
+  String get reportModalTitle;
+
+  /// No description provided for @reportReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reportReasonLabel;
+
+  /// No description provided for @reportExplanationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional details (optional)'**
+  String get reportExplanationLabel;
+
+  /// No description provided for @reportSubmitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportSubmitAction;
+
+  /// No description provided for @reportSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report was submitted.'**
+  String get reportSuccessMessage;
+
+  /// No description provided for @quizSolveReportStoppedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report was submitted and the quiz was stopped.'**
+  String get quizSolveReportStoppedMessage;
+
+  /// No description provided for @reportTypeHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment'**
+  String get reportTypeHarassment;
+
+  /// No description provided for @reportTypeInappropriateContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate content'**
+  String get reportTypeInappropriateContent;
+
+  /// No description provided for @reportTypeImpersonation.
+  ///
+  /// In en, this message translates to:
+  /// **'Impersonation'**
+  String get reportTypeImpersonation;
+
+  /// No description provided for @reportTypeFakeAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake account'**
+  String get reportTypeFakeAccount;
+
+  /// No description provided for @reportTypeSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam'**
+  String get reportTypeSpam;
+
+  /// No description provided for @reportTypeScam.
+  ///
+  /// In en, this message translates to:
+  /// **'Scam or fraud'**
+  String get reportTypeScam;
+
+  /// No description provided for @reportTypeHateSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Hate speech'**
+  String get reportTypeHateSpeech;
+
+  /// No description provided for @reportTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reportTypeOther;
+
   /// No description provided for @notImplementedMessage.
   ///
   /// In en, this message translates to:
@@ -1136,6 +1559,18 @@ abstract class AppLocalizations {
   /// **'Age'**
   String get browseAgeFilterLabel;
 
+  /// No description provided for @browseQuizLanguagesFilterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz Languages'**
+  String get browseQuizLanguagesFilterLabel;
+
+  /// No description provided for @browseQuizLanguagesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkish + English'**
+  String get browseQuizLanguagesAll;
+
   /// No description provided for @browseAgeValueYears.
   ///
   /// In en, this message translates to:
@@ -1171,6 +1606,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Solve {name}\'s quiz'**
   String browseSolveQuizAction(String name);
+
+  /// No description provided for @browseTryNextPersonAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Try next person'**
+  String get browseTryNextPersonAction;
+
+  /// No description provided for @browseSolveQuizShortAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve Quiz'**
+  String get browseSolveQuizShortAction;
+
+  /// No description provided for @browseNextAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get browseNextAction;
 
   /// No description provided for @browseDistanceAwayLabel.
   ///
@@ -1268,6 +1721,24 @@ abstract class AppLocalizations {
   /// **'This quiz isn\'t available anymore.'**
   String get quizSolveQuizUnavailableMessage;
 
+  /// No description provided for @quizSolveExitConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this quiz?'**
+  String get quizSolveExitConfirmTitle;
+
+  /// No description provided for @quizSolveExitConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you leave now, you\'ll lose this quiz attempt and it will count as failed.'**
+  String get quizSolveExitConfirmBody;
+
+  /// No description provided for @quizSolveExitConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave and use attempt'**
+  String get quizSolveExitConfirmAction;
+
   /// No description provided for @locationPickerTitle.
   ///
   /// In en, this message translates to:
@@ -1328,17 +1799,35 @@ abstract class AppLocalizations {
   /// **'Restore purchases'**
   String get restorePurchasesAction;
 
+  /// No description provided for @subscriptionRenewalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-renewable • Cancel anytime'**
+  String get subscriptionRenewalNote;
+
   /// No description provided for @planMonthlyTitle.
   ///
   /// In en, this message translates to:
   /// **'1 Month'**
   String get planMonthlyTitle;
 
+  /// No description provided for @planMonthlyPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / month'**
+  String planMonthlyPriceLabel(String price);
+
   /// No description provided for @planSemiAnnualTitle.
   ///
   /// In en, this message translates to:
   /// **'6 Months'**
   String get planSemiAnnualTitle;
+
+  /// No description provided for @planSemiAnnualPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / 6 months'**
+  String planSemiAnnualPriceLabel(String price);
 
   /// No description provided for @planSemiAnnualBadge.
   ///
@@ -1352,6 +1841,12 @@ abstract class AppLocalizations {
   /// **'12 Months'**
   String get planAnnualTitle;
 
+  /// No description provided for @planAnnualPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / year'**
+  String planAnnualPriceLabel(String price);
+
   /// No description provided for @planAnnualBadge.
   ///
   /// In en, this message translates to:
@@ -1363,6 +1858,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subscribe'**
   String get subscribeAction;
+
+  /// No description provided for @changePlanAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change my plan'**
+  String get changePlanAction;
 
   /// No description provided for @photoPaywallTapToUnlock.
   ///
@@ -1393,6 +1894,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlimited profile previews'**
   String get photoPaywallBenefit2;
+
+  /// No description provided for @candidatePhotosUnderVerificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos are under verification'**
+  String get candidatePhotosUnderVerificationTitle;
+
+  /// No description provided for @candidatePhotosUnderVerificationSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Their photos aren\'t visible yet — check back once they\'re approved.'**
+  String get candidatePhotosUnderVerificationSubtitle;
 
   /// No description provided for @dailyLimitPaywallTitle.
   ///

@@ -8,7 +8,12 @@ import 'presentation/bloc/onboarding_bloc.dart';
 Future<void> setupOnboardingInjector() async {
   sl.registerLazySingleton<StorageService>(() => StorageService());
   sl.registerLazySingleton<OnboardingRepository>(
-    () => OnboardingRepositoryImpl(authService: sl<AuthService>(), storageService: sl<StorageService>()),
+    () => OnboardingRepositoryImpl(
+      authService: sl<AuthService>(),
+      storageService: sl<StorageService>(),
+    ),
   );
-  sl.registerFactory<OnboardingBloc>(() => OnboardingBloc(sl<OnboardingRepository>()));
+  sl.registerFactory<OnboardingBloc>(
+    () => OnboardingBloc(sl<OnboardingRepository>()),
+  );
 }

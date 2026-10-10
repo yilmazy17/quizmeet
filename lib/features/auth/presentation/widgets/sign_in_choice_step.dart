@@ -22,27 +22,23 @@ class SignInChoiceStep extends StatelessWidget {
           label: l10n.continueWithGoogle,
           isLoading: state.isSubmitting,
           leading: _ProviderDot(color: null),
-          onPressed: () => context.read<AuthFlowBloc>().add(const AuthFlowGoogleSignInRequested()),
-        ),
-        const SizedBox(height: 10),
-        AppSecondaryButton(
-          label: l10n.continueWithApple,
-          isLoading: state.isSubmitting,
-          leading: _ProviderDot(color: Theme.of(context).colorScheme.onSurface),
-          onPressed: () => context.read<AuthFlowBloc>().add(const AuthFlowAppleSignInRequested()),
+          onPressed: () => context.read<AuthFlowBloc>().add(
+            const AuthFlowGoogleSignInRequested(),
+          ),
         ),
         const SizedBox(height: 10),
         AppSecondaryButton(
           label: l10n.continueWithPhoneNumber,
-          onPressed: () => context.read<AuthFlowBloc>().add(const AuthFlowPhoneSignInTapped()),
+          onPressed: () => context.read<AuthFlowBloc>().add(
+            const AuthFlowPhoneSignInTapped(),
+          ),
         ),
       ],
     );
   }
 }
 
-/// The design's abstract `.dot-ic` OAuth button icon: a gradient-filled
-/// square for Google, or a solid `ink`-colored one (`.dark-ic`) for Apple.
+/// The design's abstract `.dot-ic` OAuth button icon.
 class _ProviderDot extends StatelessWidget {
   const _ProviderDot({required this.color});
 

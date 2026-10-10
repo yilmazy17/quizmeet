@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
-import '../../domain/entities/purchasable_plan.dart';
 
 /// A single compact tier in the 3-up "1 Month / 6 Months / 12 Months" row
 /// shown at the top of every subscription paywall — distinct from
@@ -14,14 +13,14 @@ class PlanTile extends StatelessWidget {
   const PlanTile({
     super.key,
     required this.title,
-    required this.plan,
+    required this.priceLabel,
     required this.selected,
     required this.onTap,
     this.badge,
   });
 
   final String title;
-  final PurchasablePlan plan;
+  final String priceLabel;
   final bool selected;
   final VoidCallback onTap;
   final String? badge;
@@ -37,11 +36,14 @@ class PlanTile extends StatelessWidget {
         borderRadius: AppRadii.card,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
           decoration: BoxDecoration(
             borderRadius: AppRadii.card,
             color: selected ? null : Theme.of(context).colorScheme.surface,
-            border: Border.all(color: selected ? Colors.transparent : brand.border, width: selected ? 2 : 1.5),
+            border: Border.all(
+              color: selected ? Colors.transparent : brand.border,
+              width: selected ? 2 : 1.5,
+            ),
             gradient: selected ? brand.gradient : null,
           ),
           child: Stack(
@@ -54,18 +56,26 @@ class PlanTile extends StatelessWidget {
                   Text(
                     title,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: selected ? brand.onGradient.withValues(alpha: 0.85) : brand.muted,
-                        ),
+                      fontWeight: FontWeight.w700,
+                      color: selected
+                          ? brand.onGradient.withValues(alpha: 0.85)
+                          : brand.muted,
+                    ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    plan.priceString,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: selected ? brand.onGradient : Theme.of(context).colorScheme.primary,
-                        ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      priceLabel,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: selected
+                            ? brand.onGradient
+                            : Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -73,15 +83,21 @@ class PlanTile extends StatelessWidget {
                 Positioned(
                   top: -20,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(gradient: brand.gradient, borderRadius: AppRadii.pill),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: brand.gradient,
+                      borderRadius: AppRadii.pill,
+                    ),
                     child: Text(
                       badge!,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: brand.onGradient,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 9,
-                          ),
+                        color: brand.onGradient,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 9,
+                      ),
                     ),
                   ),
                 ),

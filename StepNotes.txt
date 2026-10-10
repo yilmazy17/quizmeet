@@ -23,15 +23,16 @@
 
 
 
-Gemini
-
-
+- TR
 - Category Slection Step : Kendi Quiz'ini Oluştur! 🎯
-    TriviaMeet'te kontrol sende! Seninle eşleşmek isteyenlerin yanıtlayacağı 5 ilgi alanını seçerek başla.
-    Biz senin için "Genel" kategorisini ekledik. Burada "Sevgilin telefonunun şifresini istedi, ne yaparsın?" gibi tamamen sana özel durum soruları sorabilir, eşleşeceğin kişinin senin sınırlarına veya Red Flag'lerine nasıl tepki vereceğini ölçebilirsin. Unutma, buradaki sorular tamamen senin tarzını yansıtıyor ve özgürsün.
+    Seninle eşleşmek isteyenlerin yanıtlayacağı 5 ilgi alanını seçerek başla.
+    Biz senin için "Genel" kategorisini ekledik. Burada "Sevgilin telefonunun şifresini istedi, ne yaparsın?" 
+    gibi tamamen sana özel durum soruları sorabilir, 
+    eşleşeceğin kişinin senin sınırlarına veya Red Flag'lerine nasıl tepki vereceğini ölçebilirsin. 
+    Unutma, buradaki sorular tamamen senin tarzını yansıtıyor ve özgürsün.
     Şimdi ilgi alanlarını seç bakalım!
 
-- CategoryListStep : Seçtiğin kategorileri burada görebilirsin. Eşleşmeye başlayabilmek için her kategoriye en az 1 soru eklemen gerekiyor. 
+- CategoryListStep : Seçtiğin ilgi alanlarını burada görebilirsin. Eşleşmeye başlayabilmek için her ilgi alanına en az 1 soru eklemen gerekiyor. 
     Dilersen daha fazla soru ekleyerek testini daha eğlenceli hale getirebilirsin!
 
 - AddQuestionPage : Senin için örnek bir soru hazırladık, dilersen değiştirebilirsin. Sorunu ve 3 seçeneğini yazdıktan sonra, doğru olan şıkkın solundaki kutucuğu işaretlemeyi unutma.
@@ -39,3 +40,19 @@ Gemini
 
 - ThresholdReviewStep : Eşleşeceğin kişilerin testinden en az kaç doğru yapması gerektiğini buradan seçebilirsin. İster önerilen eşiği kullan, ister "Mükemmel uyumu arıyorum, hepsi doğru olmalı!" de.
     "Quizini Yayınla" butonuna basarak aramıza katılabilir, çevrendeki insanların testlerini çözmeye başlayabilirsin!
+
+- EN
+- Category Slection Step : Create Your Own Quiz! 🎯
+    Start by selecting 5 interest categories that people who want to match with you will answer.
+    We’ve already added the "General" category for you. Here, you can ask personalized situational questions like "Your partner asks for your phone password, what do you do?" to see how potential matches react to your boundaries or Red Flags.
+    Remember, these questions are all about your style—feel free to express yourself!
+    Now, go ahead and pick your categories!
+
+- CategoryListStep : You can view your selected categories here. To start matching, you need to add at least 1 question to each category.
+    Feel free to add more questions to make your quiz even more fun!
+
+- AddQuestionPage : We’ve prepared a sample question for you, but feel free to edit it. After entering your question and 3 choices, don't forget to check the box to the left of the correct answer.
+    When you're ready, tap "Save" to move on to other categories or add another question to this one.
+
+- ThresholdReviewStep : Choose the minimum number of correct answers potential matches must get on your quiz. You can use the recommended threshold or go all in with "I'm looking for perfection—all answers must be correct!"
+    Tap "Publish Quiz" to join in and start taking quizzes from people around you! 

@@ -14,6 +14,7 @@
       "$attemptId": {
         ".read": "auth != null && (root.child('chatParticipants').child($attemptId).child('solverId').val() === auth.uid || root.child('chatParticipants').child($attemptId).child('targetId').val() === auth.uid)",
         ".write": false,
+        ".indexOn": ["createdAt"],
         "$messageId": {
           ".validate": "newData.hasChildren(['senderId', 'text', 'createdAt'])"
         }

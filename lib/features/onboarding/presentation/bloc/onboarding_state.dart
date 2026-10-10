@@ -28,11 +28,15 @@ class OnboardingState extends Equatable {
   bool get isLastStep => currentStep == kOnboardingStepCount - 1;
 
   bool get canProceedFromCurrentStep => switch (currentStep) {
-        0 => draft.fullName.trim().isNotEmpty && draft.birthday != null && draft.gender != null,
-        1 => draft.interestedInGender != null && draft.meetableByGender != null,
-        2 => draft.hasAllPhotos,
-        _ => true,
-      };
+    0 =>
+      draft.fullName.trim().isNotEmpty &&
+          draft.birthday != null &&
+          isEligibleOnboardingBirthday(draft.birthday!, DateTime.now()) &&
+          draft.gender != null,
+    1 => draft.interestedInGender != null && draft.meetableByGender != null,
+    2 => draft.hasMinimumPhotos && uploadingSlots.isEmpty,
+    _ => true,
+  };
 
   OnboardingState copyWith({
     int? currentStep,
@@ -48,11 +52,20 @@ class OnboardingState extends Equatable {
       draft: draft ?? this.draft,
       uploadingSlots: uploadingSlots ?? this.uploadingSlots,
       isSubmitting: isSubmitting ?? this.isSubmitting,
-      actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
+      actionFailure: clearActionFailure
+          ? null
+          : (actionFailure ?? this.actionFailure),
       isComplete: isComplete ?? this.isComplete,
     );
   }
 
   @override
-  List<Object?> get props => [currentStep, draft, uploadingSlots, isSubmitting, actionFailure, isComplete];
+  List<Object?> get props => [
+    currentStep,
+    draft,
+    uploadingSlots,
+    isSubmitting,
+    actionFailure,
+    isComplete,
+  ];
 }

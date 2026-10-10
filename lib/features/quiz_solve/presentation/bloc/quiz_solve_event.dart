@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 
 sealed class QuizSolveEvent extends Equatable {
@@ -8,7 +10,11 @@ sealed class QuizSolveEvent extends Equatable {
 }
 
 class QuizSolveStarted extends QuizSolveEvent {
-  const QuizSolveStarted({required this.targetId, required this.targetDisplayName, this.isRetry = false});
+  const QuizSolveStarted({
+    required this.targetId,
+    required this.targetDisplayName,
+    this.isRetry = false,
+  });
 
   final String targetId;
   final String targetDisplayName;
@@ -35,4 +41,16 @@ class QuizSolveOptionSelected extends QuizSolveEvent {
 /// last one.
 class QuizSolveNextRequested extends QuizSolveEvent {
   const QuizSolveNextRequested();
+}
+
+/// Records leaving an in-progress quiz as a failed attempt before allowing
+/// the route to close. The completion value lets the page stay open if the
+/// server could not persist the attempt.
+class QuizSolveAbandonRequested extends QuizSolveEvent {
+  const QuizSolveAbandonRequested({required this.completion});
+
+  final Completer<bool> completion;
+
+  @override
+  List<Object?> get props => [completion];
 }

@@ -14,7 +14,7 @@ güncellenmesi gerekir):**
 | `premium` offering'indeki paket tipleri | `Monthly`, `Six Month`, `Annual` |
 | `quiz_credit` offering'indeki **custom identifier**'lar | `quiz_credit_1`, `quiz_credit_5`, `quiz_credit_10` (tekil "credit", harfi harfine böyle) |
 | `retry_credit` offering'indeki **custom identifier**'lar | `retry_credit_1`, `retry_credit_5`, `retry_credit_10` (tekil "credit", harfi harfine böyle) |
-| API key'in konacağı yer | `env.json` → `REVENUECAT_API_KEY` (tek key, Flutter için iOS+Android ortak) |
+| API key'lerin konacağı yer | `env.json` → `REVENUECAT_API_KEY_IOS` ve `REVENUECAT_API_KEY_ANDROID` |
 | Webhook doğrulama secret'ı | Cloud Functions secret `REVENUECAT_WEBHOOK_AUTH_HEADER` — bkz. §2.3 |
 
 ---
@@ -39,8 +39,9 @@ test edebilmek.
 ### 1.2 API key'i projeye ekle
 
 1. RevenueCat panelinde **Project Settings → API Keys**.
-2. Public SDK key'i kopyala → `env.json`'da `REVENUECAT_API_KEY` alanına
-   yapıştır.
+2. iOS ve Android uygulamalarının Public SDK key'lerini kopyala →
+   `env.json`'daki `REVENUECAT_API_KEY_IOS` ve
+   `REVENUECAT_API_KEY_ANDROID` alanlarına yapıştır.
 3. `env.json` gitignored, sadece senin makinende kalıyor — commit'lenmiyor.
 
 > Not: Bu key sandbox/production ayrımı yapmaz, aynı key hem test hem
@@ -207,9 +208,8 @@ isimle aranan offering bekliyor: `premium`, `quiz_credit`, `retry_credit`.
      Cloud Functions secret olarak kaydet:
      `firebase functions:secrets:set REVENUECAT_WEBHOOK_AUTH_HEADER`
      (komut senden değeri interaktif olarak isteyecek).
-   - Deploy sonrası Firebase Console → Functions'tan `revenueCatWebhook`
-     fonksiyonunun **Trigger URL**'sini kopyala (`https://.../revenueCatWebhook`
-     formatında).
+   - RevenueCat webhook URL'si:
+     `https://europe-west1-quizmeet-prod-21429.cloudfunctions.net/revenueCatWebhook`.
    - RevenueCat panelinde **Integrations → Webhooks** → "Add webhook":
      - **Webhook URL**: yukarıda kopyaladığın Trigger URL.
      - **Authorization header value**: `firebase functions:secrets:set`
@@ -236,7 +236,8 @@ isimle aranan offering bekliyor: `premium`, `quiz_credit`, `retry_credit`.
 ## Hızlı kontrol listesi
 
 - [ ] RevenueCat projesi (Flutter seçildi, tek proje iOS+Android'i kapsıyor)
-- [ ] `env.json`'a gerçek `REVENUECAT_API_KEY`
+- [ ] `env.json`'a gerçek `REVENUECAT_API_KEY_IOS` ve
+      `REVENUECAT_API_KEY_ANDROID`
 - [ ] App Store Connect: 3 abonelik + 6 consumable ürün, sandbox tester
 - [ ] Play Console: internal testing'e yüklü build, 1 subscription (3 base
       plan) + 6 consumable ürün, license tester

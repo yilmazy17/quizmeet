@@ -5,6 +5,73 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isValidPendingPhoto(photo) {
+      return photo is map
+        && photo.keys().hasAll(['id', 'url', 'isVerified', 'order'])
+        && photo.keys().hasOnly(['id', 'url', 'isVerified', 'status', 'order'])
+        && photo.id is string
+        && photo.id.size() > 0
+        && photo.url is string
+        && photo.url.size() > 0
+        && photo.isVerified == false
+        && photo.order is int
+        && photo.order >= 0
+        && photo.order < 5
+        && (!('status' in photo) || photo.status == 'pending');
+    }
+
+    function isValidInitialPhotoList(photos) {
+      return photos is list
+        && photos.size() >= 1
+        && photos.size() <= 5
+        && isValidPendingPhoto(photos[0])
+        && (photos.size() < 2 || isValidPendingPhoto(photos[1]))
+        && (photos.size() < 3 || isValidPendingPhoto(photos[2]))
+        && (photos.size() < 4 || isValidPendingPhoto(photos[3]))
+        && (photos.size() < 5 || isValidPendingPhoto(photos[4]));
+    }
+
+    function matchesApprovedPhoto(photo, existingPhotos, index) {
+      return existingPhotos.size() > index
+        && existingPhotos[index] is map
+        && existingPhotos[index].id == photo.id
+        && existingPhotos[index].url == photo.url
+        && existingPhotos[index].isVerified == true;
+    }
+
+    function isPreservedApprovedPhoto(photo, existingPhotos) {
+      return photo is map
+        && photo.keys().hasAll(['id', 'url', 'isVerified', 'order'])
+        && photo.keys().hasOnly(['id', 'url', 'isVerified', 'status', 'order'])
+        && photo.isVerified == true
+        && (!('status' in photo) || photo.status == 'approved')
+        && photo.order is int
+        && photo.order >= 0
+        && photo.order < 5
+        && (matchesApprovedPhoto(photo, existingPhotos, 0)
+          || matchesApprovedPhoto(photo, existingPhotos, 1)
+          || matchesApprovedPhoto(photo, existingPhotos, 2)
+          || matchesApprovedPhoto(photo, existingPhotos, 3)
+          || matchesApprovedPhoto(photo, existingPhotos, 4));
+    }
+
+    function isValidProfilePhoto(photo, existingPhotos) {
+      return isValidPendingPhoto(photo)
+        || isPreservedApprovedPhoto(photo, existingPhotos);
+    }
+
+    function isValidProfilePhotoList(photos, existingPhotos) {
+      return photos is list
+        && existingPhotos is list
+        && photos.size() >= 1
+        && photos.size() <= 5
+        && isValidProfilePhoto(photos[0], existingPhotos)
+        && (photos.size() < 2 || isValidProfilePhoto(photos[1], existingPhotos))
+        && (photos.size() < 3 || isValidProfilePhoto(photos[2], existingPhotos))
+        && (photos.size() < 4 || isValidProfilePhoto(photos[3], existingPhotos))
+        && (photos.size() < 5 || isValidProfilePhoto(photos[4], existingPhotos));
+    }
+
     // `isPremium`/`extraQuizCredits`/`extraRetryCredits`/`revenueCatAppUserId`
     // are written only by the `revenueCatWebhook` Cloud Function (Admin SDK,
     // bypasses these rules), driven by a RevenueCat-verified purchase event
@@ -17,11 +84,24 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if isSignedIn();
       allow create: if isSignedIn() && request.auth.uid == uid &&
+        isValidInitialPhotoList(request.resource.data.photos) &&
         !request.resource.data.keys().hasAny(['isPremium', 'extraQuizCredits', 'extraRetryCredits', 'revenueCatAppUserId']);
       allow update: if isSignedIn() && request.auth.uid == uid &&
         !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['isPremium', 'extraQuizCredits', 'extraRetryCredits', 'revenueCatAppUserId']);
+          .hasAny(['isPremium', 'extraQuizCredits', 'extraRetryCredits', 'revenueCatAppUserId']) &&
+        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['photos']) ||
+          (!('photos' in resource.data)
+            ? isValidInitialPhotoList(request.resource.data.photos)
+            : isValidProfilePhotoList(
+                request.resource.data.photos,
+                resource.data.photos
+              )));
       allow delete: if isSignedIn() && request.auth.uid == uid;
+
+      match /devices/{deviceId} {
+        allow read, create, update, delete: if isSignedIn()
+          && request.auth.uid == uid;
+      }
     }
 
     // Admin-seeded taxonomy — read-only from clients.
@@ -64,9 +144,11 @@ service cloud.firestore {
       }
 
       // Correct answers: only the quiz owner (reviewing/editing their own
-      // quiz) may read these directly. Everyone else — including a solving
-      // client — must go through the `submitQuizAttempt` Cloud Function,
-      // which uses the Admin SDK and bypasses these rules entirely.
+      // quiz) may read these directly. Everyone else — a solving client, or
+      // a matched counterparty reviewing this quiz from Chat's "Quiz" tab —
+      // must go through `submitQuizAttempt`/`getMatchedQuizReview`
+      // respectively, both of which use the Admin SDK and bypass these
+      // rules entirely.
       match /answers/{questionId} {
         allow read: if isSignedIn() && request.auth.uid == resource.data.ownerId;
         allow create, update: if isSignedIn() && request.auth.uid == request.resource.data.ownerId;
@@ -103,6 +185,70 @@ service cloud.firestore {
     match /constants/{docId} {
       allow read: if isSignedIn();
       allow write: if false;
+    }
+
+    match /reports/{reportId} {
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'reportedUserId', 'reporterUserId', 'chatId', 'reason',
+          'category', 'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.reporterUserId == request.auth.uid
+        && request.resource.data.reportedUserId is string
+        && request.resource.data.reportedUserId != request.auth.uid
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 2000
+        && request.resource.data.category in [
+          'harassment', 'inappropriate_content', 'impersonation',
+          'fake_account', 'spam', 'scam', 'hate_speech', 'other'
+        ]
+        && request.resource.data.status == 'open'
+        && (!('chatId' in request.resource.data) || (
+          request.resource.data.chatId is string
+          && exists(/databases/$(database)/documents/quizAttempts/$(request.resource.data.chatId))
+          && (get(/databases/$(database)/documents/quizAttempts/$(request.resource.data.chatId)).data.solverId == request.auth.uid
+            || get(/databases/$(database)/documents/quizAttempts/$(request.resource.data.chatId)).data.targetId == request.auth.uid)
+        ));
+      allow read, update, delete: if false;
+    }
+
+    match /feedbacks/{feedbackId} {
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'userId', 'message', 'category', 'status', 'appVersion',
+          'platform', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 10
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.category in [
+          'general', 'bug', 'feature_request', 'experience', 'other'
+        ]
+        && request.resource.data.status == 'open'
+        && (!('platform' in request.resource.data)
+          || request.resource.data.platform in ['ios', 'android']);
+      allow read, update, delete: if false;
+    }
+
+    // Admin-created queue consumed by `sendAnnouncement`; mobile clients
+    // neither need to read nor write announcement jobs.
+    match /announcements/{announcementId} {
+      allow read, write: if false;
+    }
+
+    // Written only by the unauthenticated `joinWaitingList` Cloud Function
+    // (Admin SDK bypasses these rules) for the triviameet.com landing page;
+    // no client, signed in or not, reads or writes these directly.
+    match /waitingList/{entryId} {
+      allow read, write: if false;
+    }
+
+    // Per-IP rate-limit counters for `joinWaitingList` — server-internal
+    // bookkeeping only.
+    match /waitingListRateLimits/{ip} {
+      allow read, write: if false;
     }
 
     match /{document=**} {

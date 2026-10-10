@@ -8,6 +8,7 @@ enum PlanPeriod { monthly, semiAnnual, annual, oneTime }
 class PurchasablePlan extends Equatable {
   const PurchasablePlan({
     required this.identifier,
+    required this.productIdentifier,
     required this.priceString,
     required this.period,
     this.quantity = 1,
@@ -16,6 +17,12 @@ class PurchasablePlan extends Equatable {
   /// The RevenueCat package identifier — passed back to
   /// `PremiumRepository.purchase()` to buy this exact plan.
   final String identifier;
+
+  /// The underlying store product id (App Store/Play product), used to
+  /// match this plan against `PremiumRepository.fetchActiveSubscriptionProductId()`
+  /// — unlike [identifier], this is stable across offerings and is what
+  /// RevenueCat's `CustomerInfo.activeSubscriptions` reports.
+  final String productIdentifier;
 
   /// Localized, store-formatted price (e.g. "₺79,99").
   final String priceString;
@@ -28,5 +35,5 @@ class PurchasablePlan extends Equatable {
   final int quantity;
 
   @override
-  List<Object?> get props => [identifier, priceString, period, quantity];
+  List<Object?> get props => [identifier, productIdentifier, priceString, period, quantity];
 }

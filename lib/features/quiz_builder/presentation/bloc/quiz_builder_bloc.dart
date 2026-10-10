@@ -10,12 +10,12 @@ import 'quiz_builder_state.dart';
 class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
   QuizBuilderBloc(this._repository) : super(const QuizBuilderState()) {
     on<QuizBuilderStarted>(_onStarted);
-    on<QuizBuilderCategoryToggled>(_onCategoryToggled);
-    on<QuizBuilderCategoryRemoved>(_onCategoryRemoved);
-    on<QuizBuilderCategoryFocused>(_onCategoryFocused);
-    on<QuizBuilderSubcategoryChosen>(_onSubcategoryChosen);
-    on<QuizBuilderStepNextRequested>(_onStepNext);
-    on<QuizBuilderStepBackRequested>(_onStepBack);
+    on<QuizBuilderLanguageChanged>(_onLanguageChanged);
+    on<QuizBuilderPendingCategoryChosen>(_onPendingCategoryChosen);
+    on<QuizBuilderPendingSubcategoryChosen>(_onPendingSubcategoryChosen);
+    on<QuizBuilderSlotEditRequested>(_onSlotEditRequested);
+    on<QuizBuilderSlotEditCancelled>(_onSlotEditCancelled);
+    on<QuizBuilderAddAnotherQuestionRequested>(_onAddAnotherQuestionRequested);
     on<QuizBuilderQuestionAdded>(_onQuestionAdded);
     on<QuizBuilderQuestionUpdated>(_onQuestionUpdated);
     on<QuizBuilderQuestionRemoved>(_onQuestionRemoved);
@@ -25,6 +25,34 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
   }
 
   final QuizBuilderRepository _repository;
+
+  /// Changing the language once questions already exist would leave
+  /// already-written questions in the wrong language, so it wipes the draft
+  /// back to a blank one instead of just swapping the field — the widget
+  /// confirms this with the user before dispatching (see
+  /// `_LanguageSelector`).
+  void _onLanguageChanged(
+    QuizBuilderLanguageChanged event,
+    Emitter<QuizBuilderState> emit,
+  ) {
+    if (event.language == state.draft.language) return;
+    final hasProgress = state.draft.questions.isNotEmpty;
+    emit(
+      state.copyWith(
+        draft: hasProgress
+            ? QuizDraft(
+                language: event.language,
+                editingQuizId: state.draft.editingQuizId,
+              )
+            : state.draft.copyWith(language: event.language),
+        step: QuizBuilderStep.interestQuestion,
+        clearEditingLocalId: true,
+        clearPendingCategoryId: true,
+        clearPendingSubcategoryId: true,
+        seedSuggestions: const [],
+      ),
+    );
+  }
 
   Future<void> _onStarted(
     QuizBuilderStarted event,
@@ -45,11 +73,9 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
       if (hasGeneral) {
         const categoryId = 'general';
 
-        // 1. Kategoriyi seçilenlere ekle
-        final selections = [...state.draft.categorySelections];
-        selections.add(const QuizCategorySelection(categoryId: categoryId));
-
-        // 2. Focused yap ve alt kategorilerini yükle
+        // First slot defaults to the "general" category so it's always
+        // covered — user still picks its subcategory and writes its
+        // question themselves.
         final subResult = await _repository.fetchSubcategories(categoryId);
         Map<String, List<Subcategory>> subMap = {};
 
@@ -61,8 +87,7 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
           state.copyWith(
             categories: categories,
             isLoadingCategories: false,
-            draft: state.draft.copyWith(categorySelections: selections),
-            focusedCategoryId: categoryId,
+            pendingCategoryId: categoryId,
             subcategoriesByCategory: subMap,
           ),
         );
@@ -75,7 +100,9 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
       }
     }
 
-    // Edit işlemleri aynen kalıyor...
+    // Edit işlemleri aynen kalıyor... — an already-published quiz always
+    // has all 5 interest+question slots filled, so editing jumps straight
+    // to review; each slot is then reachable there via "edit".
     final draftResult = await _repository.loadQuizForEdit(editingQuizId);
     draftResult.when(
       ok: (draft) => emit(
@@ -83,6 +110,9 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
           categories: categories,
           isLoadingCategories: false,
           draft: draft,
+          step: draft.hasMinimumQuestions
+              ? QuizBuilderStep.review
+              : QuizBuilderStep.interestQuestion,
         ),
       ),
       err: (failure) => emit(
@@ -95,58 +125,16 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     );
   }
 
-  void _onCategoryRemoved(
-    QuizBuilderCategoryRemoved event,
-    Emitter<QuizBuilderState> emit,
-  ) {
-    final selections = [...state.draft.categorySelections];
-    final existingIndex = selections.indexWhere(
-      (s) => s.categoryId == event.categoryId,
-    );
-
-    if (existingIndex == -1) return;
-
-    selections.removeAt(existingIndex);
-
-    final updatedQuestions = state.draft.questions
-        .where((q) => q.categoryId != event.categoryId)
-        .toList();
-
-    emit(
-      state.copyWith(
-        draft: state.draft.copyWith(
-          categorySelections: selections,
-          questions: updatedQuestions, // <-- Temizlenmiş sorular
-        ),
-        clearFocusedCategoryId: state.focusedCategoryId == event.categoryId,
-      ),
-    );
-  }
-
-  void _onCategoryToggled(
-    QuizBuilderCategoryToggled event,
-    Emitter<QuizBuilderState> emit,
-  ) {
-    final selections = [...state.draft.categorySelections];
-    if (selections.length >= kQuizCategoryCount) return;
-    selections.add(QuizCategorySelection(categoryId: event.categoryId));
-    emit(
-      state.copyWith(
-        draft: state.draft.copyWith(categorySelections: selections),
-      ),
-    );
-  }
-
-  Future<void> _onCategoryFocused(
-    QuizBuilderCategoryFocused event,
+  Future<void> _onPendingCategoryChosen(
+    QuizBuilderPendingCategoryChosen event,
     Emitter<QuizBuilderState> emit,
   ) async {
-    // Tapping "Detaylandır" on the already-expanded card collapses it.
-    if (state.focusedCategoryId == event.categoryId) {
-      emit(state.copyWith(clearFocusedCategoryId: true));
-      return;
-    }
-    emit(state.copyWith(focusedCategoryId: event.categoryId));
+    emit(
+      state.copyWith(
+        pendingCategoryId: event.categoryId,
+        clearPendingSubcategoryId: true,
+      ),
+    );
     if (state.subcategoriesByCategory.containsKey(event.categoryId)) return;
 
     emit(state.copyWith(loadingSubcategoriesFor: event.categoryId));
@@ -170,70 +158,123 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     );
   }
 
-  void _onSubcategoryChosen(
-    QuizBuilderSubcategoryChosen event,
+  void _onPendingSubcategoryChosen(
+    QuizBuilderPendingSubcategoryChosen event,
     Emitter<QuizBuilderState> emit,
   ) {
-    final selections = state.draft.categorySelections.map((s) {
-      if (s.categoryId != event.categoryId) return s;
-      return event.subcategoryId == null
-          ? s.copyWith(clearSubcategory: true)
-          : s.copyWith(subcategoryId: event.subcategoryId);
-    }).toList();
     emit(
       state.copyWith(
-        draft: state.draft.copyWith(categorySelections: selections),
+        pendingSubcategoryId: event.subcategoryId,
+        clearPendingSubcategoryId: event.subcategoryId == null,
       ),
     );
   }
 
-  void _onStepNext(
-    QuizBuilderStepNextRequested event,
+  Future<void> _onSlotEditRequested(
+    QuizBuilderSlotEditRequested event,
     Emitter<QuizBuilderState> emit,
-  ) {
-    switch (state.step) {
-      case QuizBuilderStep.categorySelection:
-        if (!state.canProceedFromCategorySelection) return;
-        emit(state.copyWith(step: QuizBuilderStep.categoryList));
-      case QuizBuilderStep.categoryList:
-        if (!state.canProceedFromCategoryList) return;
-        final defaultThreshold = (state.draft.totalQuestionCount / 2)
-            .ceil()
-            .clamp(1, state.draft.totalQuestionCount);
-        emit(
-          state.copyWith(
-            step: QuizBuilderStep.review,
-            draft: state.draft.copyWith(threshold: defaultThreshold),
-          ),
-        );
-      case QuizBuilderStep.review:
-        return;
+  ) async {
+    final question = state.draft.questions.firstWhere(
+      (q) => q.localId == event.localId,
+    );
+    emit(
+      state.copyWith(
+        step: QuizBuilderStep.interestQuestion,
+        editingLocalId: question.localId,
+        pendingCategoryId: question.categoryId,
+        pendingSubcategoryId: question.subcategoryId,
+        clearPendingSubcategoryId: question.subcategoryId == null,
+      ),
+    );
+    if (state.subcategoriesByCategory.containsKey(question.categoryId)) {
+      return;
     }
+    emit(state.copyWith(loadingSubcategoriesFor: question.categoryId));
+    final result = await _repository.fetchSubcategories(question.categoryId);
+    result.when(
+      ok: (subs) => emit(
+        state.copyWith(
+          subcategoriesByCategory: {
+            ...state.subcategoriesByCategory,
+            question.categoryId: subs,
+          },
+          clearLoadingSubcategoriesFor: true,
+        ),
+      ),
+      err: (failure) => emit(
+        state.copyWith(
+          clearLoadingSubcategoriesFor: true,
+          actionFailure: failure,
+        ),
+      ),
+    );
   }
 
-  void _onStepBack(
-    QuizBuilderStepBackRequested event,
+  void _onSlotEditCancelled(
+    QuizBuilderSlotEditCancelled event,
     Emitter<QuizBuilderState> emit,
   ) {
-    switch (state.step) {
-      case QuizBuilderStep.categorySelection:
-        return;
-      case QuizBuilderStep.categoryList:
-        emit(state.copyWith(step: QuizBuilderStep.categorySelection));
-      case QuizBuilderStep.review:
-        emit(state.copyWith(step: QuizBuilderStep.categoryList));
-    }
+    // Below the minimum, there's no review step to return to yet — an
+    // earlier slot can now be reopened for editing before the 5th question
+    // is even saved, so cancelling that edit must land back on a fresh new
+    // slot instead of jumping to review.
+    emit(
+      state.copyWith(
+        step: state.draft.hasMinimumQuestions
+            ? QuizBuilderStep.review
+            : QuizBuilderStep.interestQuestion,
+        clearEditingLocalId: true,
+        clearPendingCategoryId: true,
+        clearPendingSubcategoryId: true,
+      ),
+    );
+  }
+
+  void _onAddAnotherQuestionRequested(
+    QuizBuilderAddAnotherQuestionRequested event,
+    Emitter<QuizBuilderState> emit,
+  ) {
+    if (state.draft.hasMaximumQuestions) return;
+    emit(
+      state.copyWith(
+        step: QuizBuilderStep.interestQuestion,
+        clearEditingLocalId: true,
+        clearPendingCategoryId: true,
+        clearPendingSubcategoryId: true,
+      ),
+    );
   }
 
   void _onQuestionAdded(
     QuizBuilderQuestionAdded event,
     Emitter<QuizBuilderState> emit,
   ) {
+    final questions = [...state.draft.questions, event.question];
+    final reachedMinimum = questions.length >= kMinQuizQuestionCount;
+    // Only seed a default threshold the first time the minimum is reached —
+    // adding a 6th+ question later (via "add another question" on review)
+    // must not clobber a threshold the user already adjusted there. It's
+    // still reclamped up (never down) on every add, though: growing the
+    // draft raises the required minimum, and an old threshold below it must
+    // not survive silently.
+    final justReachedMinimum =
+        state.draft.questions.length < kMinQuizQuestionCount && reachedMinimum;
+    int? newThreshold;
+    if (reachedMinimum) {
+      final minRequired = minRecommendedThreshold(questions.length);
+      newThreshold = justReachedMinimum
+          ? minRequired
+          : state.draft.threshold.clamp(minRequired, questions.length);
+    }
     emit(
       state.copyWith(
         draft: state.draft.copyWith(
-          questions: [...state.draft.questions, event.question],
+          questions: questions,
+          threshold: newThreshold,
         ),
+        step: reachedMinimum ? QuizBuilderStep.review : state.step,
+        clearPendingCategoryId: true,
+        clearPendingSubcategoryId: true,
       ),
     );
   }
@@ -245,7 +286,21 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     final questions = state.draft.questions
         .map((q) => q.localId == event.question.localId ? event.question : q)
         .toList();
-    emit(state.copyWith(draft: state.draft.copyWith(questions: questions)));
+    // Editing an earlier slot never changes the count, so whether we land
+    // on review vs. a fresh new slot depends on whether the minimum was
+    // already met before this edit started.
+    final hasMinimum = questions.length >= kMinQuizQuestionCount;
+    emit(
+      state.copyWith(
+        draft: state.draft.copyWith(questions: questions),
+        step: hasMinimum
+            ? QuizBuilderStep.review
+            : QuizBuilderStep.interestQuestion,
+        clearEditingLocalId: true,
+        clearPendingCategoryId: true,
+        clearPendingSubcategoryId: true,
+      ),
+    );
   }
 
   void _onQuestionRemoved(
@@ -255,13 +310,21 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     final questions = state.draft.questions
         .where((q) => q.localId != event.localId)
         .toList();
+    final minRequired = questions.length < kMinQuizQuestionCount
+        ? 1
+        : minRecommendedThreshold(questions.length);
     final threshold = state.draft.threshold.clamp(
-      1,
+      minRequired,
       questions.isEmpty ? 1 : questions.length,
     );
+    final belowMinimum = questions.length < kMinQuizQuestionCount;
     emit(
       state.copyWith(
         draft: state.draft.copyWith(questions: questions, threshold: threshold),
+        step: belowMinimum ? QuizBuilderStep.interestQuestion : state.step,
+        clearEditingLocalId: true,
+        clearPendingCategoryId: true,
+        clearPendingSubcategoryId: true,
       ),
     );
   }
@@ -270,8 +333,20 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     QuizBuilderThresholdChanged event,
     Emitter<QuizBuilderState> emit,
   ) {
-    final clamped = event.threshold.clamp(1, state.draft.totalQuestionCount);
-    emit(state.copyWith(draft: state.draft.copyWith(threshold: clamped)));
+    final total = state.draft.totalQuestionCount;
+    final minRequired = minRecommendedThreshold(total);
+    final belowMinimum = event.threshold < minRequired;
+    final clamped = event.threshold.clamp(minRequired, total);
+    emit(
+      state.copyWith(
+        draft: state.draft.copyWith(threshold: clamped),
+        // Only ever flips false -> true, and never resets — the warning is
+        // shown at most once per quiz-creation session (see the page-level
+        // listener), regardless of how many more times the user tries to
+        // go below the minimum afterward.
+        minThresholdWarningShown: belowMinimum ? true : null,
+      ),
+    );
   }
 
   Future<void> _onPublishRequested(
@@ -297,7 +372,7 @@ class QuizBuilderBloc extends Bloc<QuizBuilderEvent, QuizBuilderState> {
     final result = await _repository.fetchSeedSuggestions(
       categoryId: event.categoryId,
       subcategoryId: event.subcategoryId,
-      languageCode: event.languageCode,
+      language: event.language,
     );
     result.when(
       ok: (suggestions) => emit(

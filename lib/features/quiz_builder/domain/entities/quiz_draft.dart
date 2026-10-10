@@ -1,12 +1,24 @@
 import 'package:equatable/equatable.dart';
 
-const kQuizCategoryCount = 5;
+import '../../../../shared/domain/quiz_language.dart';
+
+/// A quiz must have at least this many interest+question slots to publish.
+const kMinQuizQuestionCount = 5;
+
+/// A quiz may have at most this many interest+question slots.
+const kMaxQuizQuestionCount = 15;
 
 /// A user may have at most this many quizzes at once (one active, the rest
 /// inactive) — see My Quizzes' "create new"/"delete" flows.
 const kMaxQuizzesPerOwner = 3;
 
-/// One of the 5 category slots chosen for a quiz. [subcategoryId] is
+/// The lowest passing threshold allowed for a quiz with [questionCount]
+/// questions — a strict majority, so a quiz can never be trivially easy to
+/// pass. Matches the product's fixed table (5→3, 6-7→4, 8-9→5, 10-12→6-7,
+/// 13-15→7-8); the user can still raise it, just never lower it past this.
+int minRecommendedThreshold(int questionCount) => (questionCount ~/ 2) + 1;
+
+/// One of the category slots (5-15) chosen for a quiz. [subcategoryId] is
 /// optional — a category can be picked without narrowing to a subcategory.
 class QuizCategorySelection extends Equatable {
   const QuizCategorySelection({required this.categoryId, this.subcategoryId});
@@ -14,10 +26,15 @@ class QuizCategorySelection extends Equatable {
   final String categoryId;
   final String? subcategoryId;
 
-  QuizCategorySelection copyWith({String? subcategoryId, bool clearSubcategory = false}) {
+  QuizCategorySelection copyWith({
+    String? subcategoryId,
+    bool clearSubcategory = false,
+  }) {
     return QuizCategorySelection(
       categoryId: categoryId,
-      subcategoryId: clearSubcategory ? null : (subcategoryId ?? this.subcategoryId),
+      subcategoryId: clearSubcategory
+          ? null
+          : (subcategoryId ?? this.subcategoryId),
     );
   }
 
@@ -48,18 +65,25 @@ class QuizQuestionDraft extends Equatable {
   final int correctOptionIndex;
 
   @override
-  List<Object?> get props => [localId, categoryId, subcategoryId, questionText, options, correctOptionIndex];
+  List<Object?> get props => [
+    localId,
+    categoryId,
+    subcategoryId,
+    questionText,
+    options,
+    correctOptionIndex,
+  ];
 }
 
 class QuizDraft extends Equatable {
   const QuizDraft({
-    this.categorySelections = const [],
+    this.language = QuizLanguage.turkish,
     this.questions = const [],
     this.threshold = 1,
     this.editingQuizId,
   });
 
-  final List<QuizCategorySelection> categorySelections;
+  final QuizLanguage language;
   final List<QuizQuestionDraft> questions;
   final int threshold;
 
@@ -71,21 +95,32 @@ class QuizDraft extends Equatable {
 
   int get totalQuestionCount => questions.length;
 
-  bool get hasAllCategorySelected => categorySelections.length == kQuizCategoryCount;
+  /// Each question is authored together with its own interest
+  /// (category+subcategory) — see the interest+question combined flow —
+  /// so the quiz's category list is just each question's category, in
+  /// order. The same top-level category may appear more than once (e.g.
+  /// two different subcategories of the same interest).
+  List<QuizCategorySelection> get categorySelections => questions
+      .map(
+        (q) => QuizCategorySelection(
+          categoryId: q.categoryId,
+          subcategoryId: q.subcategoryId,
+        ),
+      )
+      .toList();
 
-  int questionCountFor(String categoryId) => questions.where((q) => q.categoryId == categoryId).length;
+  bool get hasMinimumQuestions => questions.length >= kMinQuizQuestionCount;
 
-  bool get everyCategoryHasAtLeastOneQuestion =>
-      hasAllCategorySelected && categorySelections.every((c) => questionCountFor(c.categoryId) > 0);
+  bool get hasMaximumQuestions => questions.length >= kMaxQuizQuestionCount;
 
   QuizDraft copyWith({
-    List<QuizCategorySelection>? categorySelections,
+    QuizLanguage? language,
     List<QuizQuestionDraft>? questions,
     int? threshold,
     String? editingQuizId,
   }) {
     return QuizDraft(
-      categorySelections: categorySelections ?? this.categorySelections,
+      language: language ?? this.language,
       questions: questions ?? this.questions,
       threshold: threshold ?? this.threshold,
       editingQuizId: editingQuizId ?? this.editingQuizId,
@@ -93,5 +128,5 @@ class QuizDraft extends Equatable {
   }
 
   @override
-  List<Object?> get props => [categorySelections, questions, threshold, editingQuizId];
+  List<Object?> get props => [language, questions, threshold, editingQuizId];
 }

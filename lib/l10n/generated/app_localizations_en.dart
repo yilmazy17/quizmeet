@@ -30,7 +30,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithApple => 'Continue with Apple';
 
   @override
-  String get authTermsNote => 'By continuing, you agree to our Terms of Use.';
+  String get authLegalPrefix =>
+      'By signing in or creating an account, you agree to our ';
+
+  @override
+  String get authTermsOfUseLabel => 'Terms of Use';
+
+  @override
+  String get authLegalBetween => ' and acknowledge that you have read our ';
+
+  @override
+  String get authPrivacyPolicyLabel => 'Privacy Policy';
+
+  @override
+  String get authLegalSuffix => '.';
 
   @override
   String get landingCreateAccountAction => 'Create Account';
@@ -171,14 +184,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get interestedInGenderLabel => 'Who do you want to see';
 
   @override
-  String get meetableByGenderLabel => 'Who can see you';
+  String get meetableByGenderLabel => 'Who would you like to connect with';
 
   @override
-  String get onboardingStep3Title => 'Add 5 photos';
+  String get onboardingStep3Title => 'Add your photos';
 
   @override
   String get onboardingStep3Subtitle =>
-      'Your first photo will be your main photo';
+      'Add 1 to 5 photos. Your first photo will be your main photo.';
 
   @override
   String get mainPhotoLabel => 'Main photo';
@@ -290,22 +303,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zodiacPisces => 'Pisces';
 
   @override
-  String get quizBuilderStep1Title => 'Pick 5 interests';
+  String get quizBuilderStep1Title => 'Add a question to an interest';
+
+  @override
+  String get quizLanguageLabel => 'Quiz Language';
+
+  @override
+  String get quizLanguageHelper =>
+      'Sample questions are shown in the language you select';
+
+  @override
+  String get quizBuilderLanguageLockedHint =>
+      'Changing the language now will reset your quiz and start it over from scratch';
+
+  @override
+  String get quizBuilderLanguageResetTitle => 'Reset your quiz?';
+
+  @override
+  String get quizBuilderLanguageResetMessage =>
+      'Changing the language will clear every question you\'ve added so far. This can\'t be undone.';
+
+  @override
+  String get quizBuilderLanguageResetConfirmAction => 'Reset';
+
+  @override
+  String get quizLanguageTurkish => 'Turkish';
+
+  @override
+  String get quizLanguageEnglish => 'English';
 
   @override
   String quizBuilderSelectedCount(int count) {
-    return '$count / 5 selected';
+    return '$count / 5 added';
   }
 
   @override
   String get quizBuilderPickCategoryHint =>
-      'Use the menu above to add a category';
+      'Pick a category above to write its question';
 
   @override
   String get quizBuilderCategoryDropdownHint => 'Please select...';
 
   @override
-  String get quizBuilderDetailAction => 'Details';
+  String get quizBuilderSubcategoryDropdownHint => 'Detail';
 
   @override
   String quizBuilderSelectedLabel(String category) {
@@ -313,25 +353,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quizBuilderStep2Title => 'Add your questions';
+  String get quizBuilderPreviousQuestionsLabel =>
+      'Previous questions (tap to edit)';
 
   @override
   String get quizBuilderStep2Subtitle =>
-      'Every category needs at least 1 question — feel free to add more than one to any category';
+      'Pick a category (and subcategory) and write its question together — add between 5 and 15 interests';
 
   @override
-  String questionsAddedCount(int count) {
-    return '$count questions added';
-  }
-
-  @override
-  String get addQuestionAction => '+ Add';
-
-  @override
-  String get noQuestionsYetWarning => 'No questions yet — at least 1 required';
-
-  @override
-  String get addQuestionPageTitle => 'Add a question';
+  String get addAnotherQuestionAction => '+ Add another question';
 
   @override
   String get editQuestionPageTitle => 'Edit question';
@@ -359,11 +389,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveQuestionAction => 'Save question';
 
   @override
-  String saveAndAddAnotherAction(String category) {
-    return 'Save and add another to $category';
-  }
-
-  @override
   String get quizBuilderStep3Title => 'Set your passing threshold';
 
   @override
@@ -380,12 +405,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get publishQuizAction => 'Publish your quiz';
+  String quizBuilderMinThresholdWarning(int min, int total) {
+    return 'For the best experience, the passing threshold can\'t be set lower than $min out of $total.';
+  }
 
   @override
-  String questionCountForCategory(int count) {
-    return '$count questions';
-  }
+  String get publishQuizAction => 'Publish your quiz';
 
   @override
   String get deleteAction => 'Delete';
@@ -401,6 +426,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatThreadProfileTabLabel => 'Profile';
+
+  @override
+  String get chatThreadQuizTabLabel => 'Quiz';
+
+  @override
+  String chatQuizReviewSubtitleAsSolver(String name) {
+    return 'The quiz you solved to match with $name';
+  }
+
+  @override
+  String chatQuizReviewSubtitleAsTarget(String name) {
+    return 'Your quiz that $name solved to match with you';
+  }
+
+  @override
+  String chatQuizReviewQuestionNumber(int number) {
+    return 'Question $number';
+  }
+
+  @override
+  String get chatQuizReviewEmptyMessage =>
+      'This quiz has no questions to show.';
+
+  @override
+  String get chatQuoteQuestionLabel => 'Question';
+
+  @override
+  String get chatQuoteYouLabel => 'You';
+
+  @override
+  String get chatQuoteQuestionAction => 'Quote';
+
+  @override
+  String get chatQuoteQuestionAttachedMessage =>
+      'Question added — write your message and send.';
 
   @override
   String get chatEmptyTitle => 'No matches yet';
@@ -489,7 +549,41 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get quizAttemptsTabLabel => 'Attempts';
+
+  @override
+  String get quizAttemptsEmptyTitle => 'No attempts yet';
+
+  @override
+  String get quizAttemptsEmptySubtitle =>
+      'People who try and don\'t pass your quiz will show up here';
+
+  @override
+  String quizAttemptsTriedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tried $count times',
+      one: 'Tried 1 time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizAttemptsRemoveAction => 'Remove';
+
+  @override
+  String get quizAttemptsLockedHint =>
+      'Solve or remove the first card to unlock this one';
+
+  @override
   String get profileTabLabel => 'Profile';
+
+  @override
+  String get profileEditAction => 'Edit profile';
+
+  @override
+  String get profileEditPageTitle => 'Edit profile';
 
   @override
   String get profileAboutSectionTitle => 'About';
@@ -502,6 +596,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileChangeLocationAction => 'Change';
+
+  @override
+  String get profileConnectedAccountsTitle => 'Connected accounts';
+
+  @override
+  String get profileGoogleAccountLabel => 'Google account';
+
+  @override
+  String get profileAppleAccountLabel => 'Apple account';
+
+  @override
+  String get profileAccountLinkedStatus => 'Linked';
+
+  @override
+  String get profileAccountNotLinkedStatus => 'Not linked';
+
+  @override
+  String get cannotUnlinkLastProviderMessage =>
+      'You cannot remove your only sign-in method, as you would lose access to your account.';
 
   @override
   String get profileThemeLabel => 'Theme';
@@ -548,6 +661,134 @@ class AppLocalizationsEn extends AppLocalizations {
       'This permanently deletes your profile, quizzes, matches, messages, and photos. This can\'t be undone.';
 
   @override
+  String get profilePhotosPendingMessage =>
+      'Your photos are being reviewed. Once at least one is approved, other people can discover your profile.';
+
+  @override
+  String profilePhotosVisibleMessage(int verifiedCount) {
+    return '$verifiedCount approved photo(s) are visible to other people.';
+  }
+
+  @override
+  String profilePhotosVisibleWithPendingMessage(
+    int verifiedCount,
+    int pendingCount,
+  ) {
+    return '$verifiedCount approved photo(s) are visible. $pendingCount photo(s) are still being reviewed.';
+  }
+
+  @override
+  String get photoStatusPending => 'Under review';
+
+  @override
+  String get profileSendFeedbackAction => 'Send feedback';
+
+  @override
+  String get feedbackModalTitle => 'Send feedback';
+
+  @override
+  String get feedbackCategoryLabel => 'Category';
+
+  @override
+  String get feedbackMessageLabel => 'Your feedback';
+
+  @override
+  String get feedbackMessageHelper => '10–2000 characters';
+
+  @override
+  String get feedbackValidationMessage =>
+      'Please enter between 10 and 2000 characters.';
+
+  @override
+  String get feedbackSubmitAction => 'Send';
+
+  @override
+  String get feedbackSuccessMessage => 'Thanks — your feedback was sent.';
+
+  @override
+  String get feedbackTypeGeneral => 'General';
+
+  @override
+  String get feedbackTypeBug => 'Bug report';
+
+  @override
+  String get feedbackTypeFeatureRequest => 'Feature request';
+
+  @override
+  String get feedbackTypeExperience => 'App experience';
+
+  @override
+  String get feedbackTypeOther => 'Other';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get chatOptionsTooltip => 'Chat options';
+
+  @override
+  String get chatUnmatchAction => 'Unmatch';
+
+  @override
+  String get chatUnmatchConfirmTitle => 'Unmatch this person?';
+
+  @override
+  String get chatUnmatchConfirmBody =>
+      'This ends the match and removes the conversation from Chat.';
+
+  @override
+  String get chatUnmatchSuccessMessage => 'Match ended.';
+
+  @override
+  String get reportUserAction => 'Report user';
+
+  @override
+  String get reportProfileAction => 'Report profile';
+
+  @override
+  String get reportModalTitle => 'Submit a report';
+
+  @override
+  String get reportReasonLabel => 'Reason';
+
+  @override
+  String get reportExplanationLabel => 'Additional details (optional)';
+
+  @override
+  String get reportSubmitAction => 'Report';
+
+  @override
+  String get reportSuccessMessage => 'Your report was submitted.';
+
+  @override
+  String get quizSolveReportStoppedMessage =>
+      'Your report was submitted and the quiz was stopped.';
+
+  @override
+  String get reportTypeHarassment => 'Harassment';
+
+  @override
+  String get reportTypeInappropriateContent => 'Inappropriate content';
+
+  @override
+  String get reportTypeImpersonation => 'Impersonation';
+
+  @override
+  String get reportTypeFakeAccount => 'Fake account';
+
+  @override
+  String get reportTypeSpam => 'Spam';
+
+  @override
+  String get reportTypeScam => 'Scam or fraud';
+
+  @override
+  String get reportTypeHateSpeech => 'Hate speech';
+
+  @override
+  String get reportTypeOther => 'Other';
+
+  @override
   String get notImplementedMessage => 'Not implemented yet';
 
   @override
@@ -582,6 +823,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get browseAgeFilterLabel => 'Age';
 
   @override
+  String get browseQuizLanguagesFilterLabel => 'Quiz Languages';
+
+  @override
+  String get browseQuizLanguagesAll => 'Turkish + English';
+
+  @override
   String browseAgeValueYears(int age) {
     return '$age';
   }
@@ -606,6 +853,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String browseSolveQuizAction(String name) {
     return 'Solve $name\'s quiz';
   }
+
+  @override
+  String get browseTryNextPersonAction => 'Try next person';
+
+  @override
+  String get browseSolveQuizShortAction => 'Solve Quiz';
+
+  @override
+  String get browseNextAction => 'Next';
 
   @override
   String browseDistanceAwayLabel(int km) {
@@ -673,6 +929,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'This quiz isn\'t available anymore.';
 
   @override
+  String get quizSolveExitConfirmTitle => 'Leave this quiz?';
+
+  @override
+  String get quizSolveExitConfirmBody =>
+      'If you leave now, you\'ll lose this quiz attempt and it will count as failed.';
+
+  @override
+  String get quizSolveExitConfirmAction => 'Leave and use attempt';
+
+  @override
   String get locationPickerTitle => 'Where are you?';
 
   @override
@@ -706,10 +972,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restorePurchasesAction => 'Restore purchases';
 
   @override
+  String get subscriptionRenewalNote => 'Auto-renewable • Cancel anytime';
+
+  @override
   String get planMonthlyTitle => '1 Month';
 
   @override
+  String planMonthlyPriceLabel(String price) {
+    return '$price / month';
+  }
+
+  @override
   String get planSemiAnnualTitle => '6 Months';
+
+  @override
+  String planSemiAnnualPriceLabel(String price) {
+    return '$price / 6 months';
+  }
 
   @override
   String get planSemiAnnualBadge => 'SAVE 33%';
@@ -718,10 +997,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planAnnualTitle => '12 Months';
 
   @override
+  String planAnnualPriceLabel(String price) {
+    return '$price / year';
+  }
+
+  @override
   String get planAnnualBadge => 'SAVE 50%';
 
   @override
   String get subscribeAction => 'Subscribe';
+
+  @override
+  String get changePlanAction => 'Change my plan';
 
   @override
   String get photoPaywallTapToUnlock => 'Tap to view';
@@ -741,6 +1028,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoPaywallBenefit2 => 'Unlimited profile previews';
+
+  @override
+  String get candidatePhotosUnderVerificationTitle =>
+      'Photos are under verification';
+
+  @override
+  String get candidatePhotosUnderVerificationSubtitle =>
+      'Their photos aren\'t visible yet — check back once they\'re approved.';
 
   @override
   String get dailyLimitPaywallTitle => 'You\'re Out of Daily Quizzes';

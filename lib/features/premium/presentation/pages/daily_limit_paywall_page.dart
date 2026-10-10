@@ -16,6 +16,7 @@ import '../bloc/premium_state.dart';
 import '../widgets/paywall_benefit_row.dart';
 import '../widgets/paywall_gradient_icon.dart';
 import '../widgets/paywall_sheet.dart';
+import '../widgets/subscription_purchase_footer.dart';
 import '../widgets/subscription_tier_picker.dart';
 import 'quiz_credits_paywall_page.dart';
 
@@ -116,10 +117,23 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
           builder: (context, state) {
             if (state.isLoading) return const AppLoadingIndicator();
             final status = state.status;
-            if (!widget.standalone && status != null)
+            if (!widget.standalone && status != null) {
               _startTicker(status.timeUntilDailyReset);
+            }
 
-            final plans = state.subscriptionPlans;
+            final isPremium = status?.isPremium == true;
+            // Already-premium solvers only reach this screen via the
+            // standalone Profile entry point, to switch plans — their
+            // current plan shouldn't be offered back to them.
+            final plans = isPremium
+                ? state.subscriptionPlans
+                      .where(
+                        (p) =>
+                            p.productIdentifier !=
+                            state.activeSubscriptionProductId,
+                      )
+                      .toList()
+                : state.subscriptionPlans;
             final selectedIndex = _selectedIndex == -1
                 ? (plans.isEmpty ? 0 : plans.length - 1)
                 : _selectedIndex.clamp(0, plans.isEmpty ? 0 : plans.length - 1);
@@ -128,7 +142,7 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
                 : status.dailySolveCount.clamp(0, kFreeDailySolveLimit);
 
             return Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -141,7 +155,7 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
                       icon: const Icon(Icons.close),
                     ),
                   ),
-                  SizedBox(height: 50),
+                  const SizedBox(height: 24),
                   Expanded(
                     child: SingleChildScrollView(
                       child: Column(
@@ -182,7 +196,7 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
                                 ],
                               ),
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 12),
                           ] else ...[
                             const PaywallGradientIcon(icon: Icons.bolt),
                             const SizedBox(height: 16),
@@ -191,7 +205,7 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.headlineSmall,
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 6),
                             Text(
                               l10n.dailyLimitPaywallSubtitle(
                                 kFreeDailySolveLimit,
@@ -202,7 +216,7 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
                             ),
                           ],
                           if (!widget.standalone) ...[
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 14),
                             Row(
                               children: [
                                 Text(
@@ -246,7 +260,7 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
                               ),
                             ),
                           ],
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 16),
                           PaywallBenefitRow(
                             text: l10n.premiumBenefitUnlimitedSolve,
                           ),
@@ -254,9 +268,9 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
                           PaywallBenefitRow(
                             text: l10n.premiumBenefitUnlimitedRetries,
                           ),
-                          const SizedBox(height: 40),
+                          const SizedBox(height: 20),
                           if (plans.isNotEmpty) ...[
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 14),
                             SubscriptionTierPicker(
                               plans: plans,
                               selectedIndex: selectedIndex,
@@ -271,7 +285,9 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
                   if (plans.isNotEmpty) ...[
                     const SizedBox(height: 14),
                     AppPrimaryButton(
-                      label: l10n.subscribeAction,
+                      label: isPremium
+                          ? l10n.changePlanAction
+                          : l10n.subscribeAction,
                       isLoading: state.isPurchasing,
                       onPressed: () => context.read<PremiumBloc>().add(
                         PremiumPurchaseRequested(plans[selectedIndex]),
@@ -297,20 +313,28 @@ class _DailyLimitViewState extends State<_DailyLimitView> {
                       ).textTheme.bodySmall?.copyWith(color: brand.muted),
                     ),
                   ],
+                  const SizedBox(height: 4),
+                  SubscriptionPurchaseFooter(
+                    isLoading: state.isPurchasing,
+                    onRestore: () => context.read<PremiumBloc>().add(
+                      const PremiumRestoreRequested(),
+                    ),
+                  ),
                   if (!widget.standalone) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 4),
                     TextButton(
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: Size.zero,
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                      ),
                       onPressed: state.isPurchasing
                           ? null
                           : () => _openQuizCredits(context),
                       child: Text(l10n.dailyLimitBuyCreditsPrompt),
                     ),
                   ],
-                  const SizedBox(height: 6),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    child: Text(l10n.notNowAction),
-                  ),
                 ],
               ),
             );

@@ -44,13 +44,22 @@ class ProfileState extends Equatable {
       profile: profile ?? this.profile,
       uploadingSlots: uploadingSlots ?? this.uploadingSlots,
       failure: clearFailure ? null : (failure ?? this.failure),
-      actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
+      actionFailure: clearActionFailure
+          ? null
+          : (actionFailure ?? this.actionFailure),
       isSigningOut: isSigningOut ?? this.isSigningOut,
       isDeletingAccount: isDeletingAccount ?? this.isDeletingAccount,
     );
   }
 
   @override
-  List<Object?> get props =>
-      [isLoading, profile, uploadingSlots, failure, actionFailure, isSigningOut, isDeletingAccount];
+  List<Object?> get props => [
+    isLoading,
+    profile,
+    uploadingSlots,
+    failure,
+    actionFailure,
+    isSigningOut,
+    isDeletingAccount,
+  ];
 }

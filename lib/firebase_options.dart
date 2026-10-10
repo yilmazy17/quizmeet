@@ -64,6 +64,7 @@ class DefaultFirebaseOptions {
     projectId: 'quizmeet-prod-21429',
     databaseURL: 'https://quizmeet-prod-21429-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'quizmeet-prod-21429.firebasestorage.app',
+    androidClientId: '35793494495-0l3e5tp2cjv14nilllhpe50tcminlnsq.apps.googleusercontent.com',
     iosClientId: '35793494495-t9790jc0kg9od7m70lmjfkpusme9thbe.apps.googleusercontent.com',
     iosBundleId: 'com.softrick.quizmeet',
   );

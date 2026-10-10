@@ -1,20 +1,21 @@
 import 'dart:io';
 import 'dart:isolate';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:path_provider/path_provider.dart';
 
 class StorageService {
   StorageService({FirebaseStorage? storage})
-      : _storage = storage ?? FirebaseStorage.instance;
+    : _storage = storage ?? FirebaseStorage.instance;
 
   final FirebaseStorage _storage;
 
   /// Ana yükleme fonksiyonu (Main Thread üzerinde çalışır)
   Future<String> uploadUserPhoto({
     required String uid,
-    required int slotIndex,
+    required String photoId,
     required File file,
   }) async {
     // 1. Ağır görsel işleme/sıkıştırma adımını Isolate'e devret
@@ -30,7 +31,7 @@ class StorageService {
     }
 
     // 3. Firebase Storage yüklemesini yap
-    final ref = _storage.ref('users/$uid/photos/$slotIndex.jpg');
+    final ref = _storage.ref('users/$uid/photos/$photoId.jpg');
 
     await ref.putFile(
       processedFile,
@@ -62,7 +63,8 @@ class StorageService {
           BackgroundIsolateBinaryMessenger.ensureInitialized(rootToken);
         }
 
-        final targetPath = '$tempDirPath/isolated_${DateTime.now().microsecondsSinceEpoch}.jpg';
+        final targetPath =
+            '$tempDirPath/isolated_${DateTime.now().microsecondsSinceEpoch}.jpg';
 
         final XFile? result = await FlutterImageCompress.compressAndGetFile(
           inputFile.absolute.path,
@@ -79,7 +81,7 @@ class StorageService {
 
       return outputPath != null ? File(outputPath) : inputFile;
     } catch (e) {
-      print('Isolate görsel işleme hatası: $e');
+      debugPrint('Isolate görsel işleme hatası: $e');
       return inputFile;
     }
   }

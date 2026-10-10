@@ -45,49 +45,51 @@ class _LinkAccountsView extends StatelessWidget {
             listener: (context, state) {
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(content: Text(_messageFor(state.notice!, l10n))));
+                ..showSnackBar(
+                  SnackBar(content: Text(_messageFor(state.notice!, l10n))),
+                );
             },
             builder: (context, state) {
               return Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(l10n.linkAccountsTitle, style: Theme.of(context).textTheme.headlineSmall),
+                  Text(
+                    l10n.linkAccountsTitle,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     l10n.linkAccountsSubtitle,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: brand.muted),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: brand.muted),
                   ),
                   const SizedBox(height: 28),
                   AppSecondaryButton(
-                    label: state.linkedProviders.contains(AuthProviderType.google)
+                    label:
+                        state.linkedProviders.contains(AuthProviderType.google)
                         ? l10n.linkedWithGoogleAction
                         : l10n.linkWithGoogleAction,
                     isLoading: state.isLinkingGoogle,
-                    trailing: state.linkedProviders.contains(AuthProviderType.google)
-                        ? const Icon(Icons.check_circle, color: Colors.green, size: 20)
+                    trailing:
+                        state.linkedProviders.contains(AuthProviderType.google)
+                        ? const Icon(
+                            Icons.check_circle,
+                            color: Colors.green,
+                            size: 20,
+                          )
                         : null,
-                    onPressed: state.linkedProviders.contains(AuthProviderType.google)
+                    onPressed:
+                        state.linkedProviders.contains(AuthProviderType.google)
                         ? null
                         : () => context.read<LinkAccountsCubit>().linkGoogle(),
-                  ),
-                  const SizedBox(height: 10),
-                  AppSecondaryButton(
-                    label: state.linkedProviders.contains(AuthProviderType.apple)
-                        ? l10n.linkedWithAppleAction
-                        : l10n.linkWithAppleAction,
-                    isLoading: state.isLinkingApple,
-                    trailing: state.linkedProviders.contains(AuthProviderType.apple)
-                        ? const Icon(Icons.check_circle, color: Colors.green, size: 20)
-                        : null,
-                    onPressed: state.linkedProviders.contains(AuthProviderType.apple)
-                        ? null
-                        : () => context.read<LinkAccountsCubit>().linkApple(),
                   ),
                   const SizedBox(height: 24),
                   AppPrimaryButton(
                     label: l10n.continueAction,
-                    onPressed: () => context.read<AppGateCubit>().dismissAccountLinkPrompt(),
+                    onPressed: () =>
+                        context.read<AppGateCubit>().dismissAccountLinkPrompt(),
                   ),
                 ],
               );
@@ -100,7 +102,8 @@ class _LinkAccountsView extends StatelessWidget {
 
   String _messageFor(Failure failure, AppLocalizations l10n) {
     if (failure is BusinessRuleFailure &&
-        (failure.code == 'credential-already-in-use' || failure.code == 'provider-already-linked')) {
+        (failure.code == 'credential-already-in-use' ||
+            failure.code == 'provider-already-linked')) {
       return l10n.credentialAlreadyLinkedMessage;
     }
     return l10n.genericErrorTitle;

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injector.dart';
-import '../../../../core/router/fade_page_route.dart';
 import '../../../../core/theme/app_radii.dart';
 import '../../../../core/theme/quizmeet_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../routes.dart';
 import '../../../../shared/widgets/app_avatar.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_loading_indicator.dart';
@@ -16,7 +17,6 @@ import '../../domain/entities/chat_thread_summary.dart';
 import '../bloc/chat_list_bloc.dart';
 import '../bloc/chat_list_event.dart';
 import '../bloc/chat_list_state.dart';
-import 'chat_thread_page.dart';
 
 class ChatListPage extends StatelessWidget {
   const ChatListPage({super.key});
@@ -239,11 +239,8 @@ class _ThreadRowState extends State<_ThreadRow>
 
     return AppCard(
       borderRadius: AppRadii.listRow,
-      onTap: () => Navigator.of(context).push(
-        FadePageRoute(
-          builder: (_) => ChatThreadPage(attemptId: thread.attemptId),
-        ),
-      ),
+      onTap: () =>
+          context.push('${AppRoutePaths.homeChat}/${thread.attemptId}'),
       child: Row(
         children: [
           AppAvatar(

@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
@@ -12,18 +13,35 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 /// should import these SDKs directly.
 class AuthService {
   AuthService({fb_auth.FirebaseAuth? firebaseAuth})
-      : _firebaseAuth = firebaseAuth ?? fb_auth.FirebaseAuth.instance;
+    : _firebaseAuth = firebaseAuth ?? fb_auth.FirebaseAuth.instance;
 
   final fb_auth.FirebaseAuth _firebaseAuth;
   bool _googleSignInInitialized = false;
 
-  Stream<fb_auth.User?> authStateChanges() => _firebaseAuth.authStateChanges();
+  static const _googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SIGN_IN_SERVER_CLIENT_ID',
+  );
+
+  Stream<fb_auth.User?> authStateChanges() {
+    return _firebaseAuth.authStateChanges();
+  }
 
   fb_auth.User? get currentUser => _firebaseAuth.currentUser;
 
   Future<void> _ensureGoogleSignInInitialized() async {
     if (_googleSignInInitialized) return;
-    await GoogleSignIn.instance.initialize();
+    final serverClientId = defaultTargetPlatform == TargetPlatform.android
+        ? _googleServerClientId
+        : '';
+    if (defaultTargetPlatform == TargetPlatform.android &&
+        serverClientId.isEmpty) {
+      throw StateError(
+        'GOOGLE_SIGN_IN_SERVER_CLIENT_ID is required on Android.',
+      );
+    }
+    await GoogleSignIn.instance.initialize(
+      serverClientId: serverClientId.isEmpty ? null : serverClientId,
+    );
     _googleSignInInitialized = true;
   }
 
@@ -43,7 +61,8 @@ class AuthService {
   /// whatever display name Apple provided (only ever returned on a user's
   /// very first authorization) — applying that name is the caller's job,
   /// once it knows whether it just signed in or linked.
-  Future<(fb_auth.AuthCredential credential, String? displayName)> getAppleCredential() async {
+  Future<(fb_auth.AuthCredential credential, String? displayName)>
+  getAppleCredential() async {
     final rawNonce = _generateNonce();
     final hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
 
@@ -55,23 +74,30 @@ class AuthService {
       nonce: hashedNonce,
     );
 
-    final oauthCredential = fb_auth.OAuthProvider('apple.com').credential(
-      idToken: appleCredential.identityToken,
-      rawNonce: rawNonce,
-    );
-    final fullName = [appleCredential.givenName, appleCredential.familyName]
-        .whereType<String>()
-        .join(' ')
-        .trim();
+    final oauthCredential = fb_auth.OAuthProvider(
+      'apple.com',
+    ).credential(idToken: appleCredential.identityToken, rawNonce: rawNonce);
+    final fullName = [
+      appleCredential.givenName,
+      appleCredential.familyName,
+    ].whereType<String>().join(' ').trim();
     return (oauthCredential, fullName.isEmpty ? null : fullName);
   }
 
-  Future<fb_auth.UserCredential> signInWithCredential(fb_auth.AuthCredential credential) {
+  Future<fb_auth.UserCredential> signInWithCredential(
+    fb_auth.AuthCredential credential,
+  ) {
     return _firebaseAuth.signInWithCredential(credential);
   }
 
-  Future<fb_auth.UserCredential> linkWithCredential(fb_auth.AuthCredential credential) {
+  Future<fb_auth.UserCredential> linkWithCredential(
+    fb_auth.AuthCredential credential,
+  ) {
     return _firebaseAuth.currentUser!.linkWithCredential(credential);
+  }
+
+  Future<fb_auth.User> unlinkProvider(String providerId) {
+    return _firebaseAuth.currentUser!.unlink(providerId);
   }
 
   /// Refreshes the current user's cached data (display name, `providerData`,
@@ -109,8 +135,12 @@ class AuthService {
   }
 
   String _generateNonce([int length = 32]) {
-    const charset = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._';
+    const charset =
+        '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._';
     final random = Random.secure();
-    return List.generate(length, (_) => charset[random.nextInt(charset.length)]).join();
+    return List.generate(
+      length,
+      (_) => charset[random.nextInt(charset.length)],
+    ).join();
   }
 }

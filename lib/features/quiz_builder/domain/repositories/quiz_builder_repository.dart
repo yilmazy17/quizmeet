@@ -1,4 +1,5 @@
 import '../../../../core/utils/result.dart';
+import '../../../../shared/domain/quiz_language.dart';
 import '../entities/category.dart';
 import '../entities/quiz_draft.dart';
 import '../entities/seed_question_suggestion.dart';
@@ -15,7 +16,7 @@ abstract class QuizBuilderRepository {
   Future<Result<List<SeedQuestionSuggestion>>> fetchSeedSuggestions({
     required String categoryId,
     String? subcategoryId,
-    required String languageCode,
+    required QuizLanguage language,
   });
 
   /// Writes the quiz + its questions and makes it the user's active quiz.

@@ -5,25 +5,29 @@ import '../domain/entities/extended_info_options.dart';
 /// onboarding's own edit step and anywhere else these fields are displayed
 /// (e.g. `CandidateProfilePreviewPage`), so the wording only lives in one
 /// place.
-String relationshipGoalLabel(AppLocalizations l10n, RelationshipGoal goal) => switch (goal) {
+String relationshipGoalLabel(AppLocalizations l10n, RelationshipGoal goal) =>
+    switch (goal) {
       RelationshipGoal.serious => l10n.relationshipGoalSerious,
       RelationshipGoal.casual => l10n.relationshipGoalCasual,
       RelationshipGoal.notSureYet => l10n.relationshipGoalNotSureYet,
     };
 
-String smokingLabel(AppLocalizations l10n, SmokingStatus status) => switch (status) {
+String smokingLabel(AppLocalizations l10n, SmokingStatus status) =>
+    switch (status) {
       SmokingStatus.notUsing => l10n.smokingNotUsing,
       SmokingStatus.social => l10n.smokingSocial,
       SmokingStatus.regular => l10n.smokingRegular,
     };
 
-    String drinkingLabel(AppLocalizations l10n, DrinkingStatus status) => switch (status) {
+String drinkingLabel(AppLocalizations l10n, DrinkingStatus status) =>
+    switch (status) {
       DrinkingStatus.notUsing => l10n.drinkingNotUsing,
       DrinkingStatus.social => l10n.drinkingSocial,
       DrinkingStatus.regular => l10n.drinkingRegular,
     };
 
-String zodiacSignLabel(AppLocalizations l10n, ZodiacSign sign) => switch (sign) {
+String zodiacSignLabel(AppLocalizations l10n, ZodiacSign sign) =>
+    switch (sign) {
       ZodiacSign.aries => l10n.zodiacAries,
       ZodiacSign.taurus => l10n.zodiacTaurus,
       ZodiacSign.gemini => l10n.zodiacGemini,

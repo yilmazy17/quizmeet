@@ -30,8 +30,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get continueWithApple => 'Apple ile devam et';
 
   @override
-  String get authTermsNote =>
-      'Devam ederek Kullanım Şartları\'nı kabul etmiş olursun.';
+  String get authLegalPrefix => 'Giriş yaparak veya bir hesap oluşturarak ';
+
+  @override
+  String get authTermsOfUseLabel => 'Kullanım Koşullarımızı';
+
+  @override
+  String get authLegalBetween => ' kabul etmiş ve ';
+
+  @override
+  String get authPrivacyPolicyLabel => 'Gizlilik Politikamızı';
+
+  @override
+  String get authLegalSuffix => ' okuduğunuzu onaylamış olursunuz.';
 
   @override
   String get landingCreateAccountAction => 'Hesap Oluştur';
@@ -176,10 +187,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get meetableByGenderLabel => 'Seni kimler görebilsin';
 
   @override
-  String get onboardingStep3Title => '5 fotoğraf ekle';
+  String get onboardingStep3Title => 'Fotoğraflarını ekle';
 
   @override
-  String get onboardingStep3Subtitle => 'İlk fotoğraf ana fotoğrafın olacak';
+  String get onboardingStep3Subtitle =>
+      '1 ile 5 fotoğraf ekle. İlk fotoğraf ana fotoğrafın olacak.';
 
   @override
   String get mainPhotoLabel => 'Ana Fotoğraf';
@@ -291,22 +303,48 @@ class AppLocalizationsTr extends AppLocalizations {
   String get zodiacPisces => 'Balık';
 
   @override
-  String get quizBuilderStep1Title => '5 ilgi alanı seç';
+  String get quizBuilderStep1Title => 'İlgi alanına soru ekle';
+
+  @override
+  String get quizLanguageLabel => 'Quiz Dili';
+
+  @override
+  String get quizLanguageHelper => 'Örnek sorular seçtiğin dilde gösterilir';
+
+  @override
+  String get quizBuilderLanguageLockedHint =>
+      'Dili şimdi değiştirmek quizini sıfırlar ve baştan başlatır';
+
+  @override
+  String get quizBuilderLanguageResetTitle => 'Quizin sıfırlansın mı?';
+
+  @override
+  String get quizBuilderLanguageResetMessage =>
+      'Dili değiştirmek şimdiye kadar eklediğin tüm soruları silecek. Bu geri alınamaz.';
+
+  @override
+  String get quizBuilderLanguageResetConfirmAction => 'Sıfırla';
+
+  @override
+  String get quizLanguageTurkish => 'Türkçe';
+
+  @override
+  String get quizLanguageEnglish => 'İngilizce';
 
   @override
   String quizBuilderSelectedCount(int count) {
-    return '$count / 5 seçildi';
+    return '$count / 5 eklendi';
   }
 
   @override
   String get quizBuilderPickCategoryHint =>
-      'Kategori eklemek için yukarıdaki menüyü kullan';
+      'Sorusunu yazmak için yukarıdan bir kategori seç';
 
   @override
   String get quizBuilderCategoryDropdownHint => 'Lütfen seçiniz...';
 
   @override
-  String get quizBuilderDetailAction => 'Detaylandır';
+  String get quizBuilderSubcategoryDropdownHint => 'Detay';
 
   @override
   String quizBuilderSelectedLabel(String category) {
@@ -314,25 +352,15 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get quizBuilderStep2Title => 'Sorularını ekle';
+  String get quizBuilderPreviousQuestionsLabel =>
+      'Önceki sorular (düzenlemek için dokun)';
 
   @override
   String get quizBuilderStep2Subtitle =>
-      'Her kategoriye en az 1 soru şart — istersen bir kategoriye birden fazla soru ekleyebilirsin';
+      'Bir kategori (ve varsa alt kategori) seç ve sorusunu birlikte yaz — en az 5, en fazla 15 ilgi alanı ekleyebilirsin';
 
   @override
-  String questionsAddedCount(int count) {
-    return '$count soru eklendi';
-  }
-
-  @override
-  String get addQuestionAction => '+ Ekle';
-
-  @override
-  String get noQuestionsYetWarning => 'Henüz soru eklenmedi — en az 1 gerekli';
-
-  @override
-  String get addQuestionPageTitle => 'Soru ekle';
+  String get addAnotherQuestionAction => '+ Başka soru ekle';
 
   @override
   String get editQuestionPageTitle => 'Soruyu düzenle';
@@ -359,11 +387,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get saveQuestionAction => 'Soruyu Kaydet';
 
   @override
-  String saveAndAddAnotherAction(String category) {
-    return 'Kaydet ve $category\'e başka soru ekle';
-  }
-
-  @override
   String get quizBuilderStep3Title => 'Geçme eşiğini belirle';
 
   @override
@@ -380,12 +403,12 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get publishQuizAction => 'Quizini Yayınla';
+  String quizBuilderMinThresholdWarning(int min, int total) {
+    return 'En iyi deneyim için geçme eşiği $total sorudan $min altına düşürülemez.';
+  }
 
   @override
-  String questionCountForCategory(int count) {
-    return '$count soru';
-  }
+  String get publishQuizAction => 'Quizini Yayınla';
 
   @override
   String get deleteAction => 'Sil';
@@ -401,6 +424,40 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get chatThreadProfileTabLabel => 'Profil';
+
+  @override
+  String get chatThreadQuizTabLabel => 'Quiz';
+
+  @override
+  String chatQuizReviewSubtitleAsSolver(String name) {
+    return '$name ile eşleşmek için çözdüğün quiz';
+  }
+
+  @override
+  String chatQuizReviewSubtitleAsTarget(String name) {
+    return '$name\'in seninle eşleşmek için çözdüğü quizin';
+  }
+
+  @override
+  String chatQuizReviewQuestionNumber(int number) {
+    return '$number. Soru';
+  }
+
+  @override
+  String get chatQuizReviewEmptyMessage => 'Bu quizde gösterilecek soru yok.';
+
+  @override
+  String get chatQuoteQuestionLabel => 'Soru';
+
+  @override
+  String get chatQuoteYouLabel => 'Sen';
+
+  @override
+  String get chatQuoteQuestionAction => 'Alıntıla';
+
+  @override
+  String get chatQuoteQuestionAttachedMessage =>
+      'Soru eklendi — mesajını yaz ve gönder.';
 
   @override
   String get chatEmptyTitle => 'Henüz eşleşme yok';
@@ -489,7 +546,41 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get quizAttemptsTabLabel => 'Denemeler';
+
+  @override
+  String get quizAttemptsEmptyTitle => 'Henüz deneme yok';
+
+  @override
+  String get quizAttemptsEmptySubtitle =>
+      'Quizini deneyip geçemeyenler burada görünecek';
+
+  @override
+  String quizAttemptsTriedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kez denedi',
+      one: '1 kez denedi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizAttemptsRemoveAction => 'Kaldır';
+
+  @override
+  String get quizAttemptsLockedHint =>
+      'Bu kartın kilidini açmak için ilkini çöz veya kaldır';
+
+  @override
   String get profileTabLabel => 'Profil';
+
+  @override
+  String get profileEditAction => 'Profili düzenle';
+
+  @override
+  String get profileEditPageTitle => 'Profili düzenle';
 
   @override
   String get profileAboutSectionTitle => 'Hakkında';
@@ -502,6 +593,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileChangeLocationAction => 'Değiştir';
+
+  @override
+  String get profileConnectedAccountsTitle => 'Bağlı hesaplar';
+
+  @override
+  String get profileGoogleAccountLabel => 'Google hesabı';
+
+  @override
+  String get profileAppleAccountLabel => 'Apple hesabı';
+
+  @override
+  String get profileAccountLinkedStatus => 'Bağlı';
+
+  @override
+  String get profileAccountNotLinkedStatus => 'Bağlı değil';
+
+  @override
+  String get cannotUnlinkLastProviderMessage =>
+      'Hesabınıza erişimi kaybetmemek için tek giriş yönteminizi kaldıramazsınız.';
 
   @override
   String get profileThemeLabel => 'Tema';
@@ -548,6 +658,135 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu işlem profilini, quizlerini, eşleşmelerini, mesajlarını ve fotoğraflarını kalıcı olarak siler. Bu işlem geri alınamaz.';
 
   @override
+  String get profilePhotosPendingMessage =>
+      'Fotoğrafların onay sürecinde. En az bir fotoğrafın onaylandığında diğer kişiler profilini keşfedebilir.';
+
+  @override
+  String profilePhotosVisibleMessage(int verifiedCount) {
+    return 'Onaylanan $verifiedCount fotoğrafın diğer kişilere gösteriliyor.';
+  }
+
+  @override
+  String profilePhotosVisibleWithPendingMessage(
+    int verifiedCount,
+    int pendingCount,
+  ) {
+    return 'Onaylanan $verifiedCount fotoğrafın gösteriliyor. $pendingCount fotoğrafın hâlâ onay sürecinde.';
+  }
+
+  @override
+  String get photoStatusPending => 'Onay bekliyor';
+
+  @override
+  String get profileSendFeedbackAction => 'Geri bildirim gönder';
+
+  @override
+  String get feedbackModalTitle => 'Geri bildirim gönder';
+
+  @override
+  String get feedbackCategoryLabel => 'Kategori';
+
+  @override
+  String get feedbackMessageLabel => 'Geri bildirimin';
+
+  @override
+  String get feedbackMessageHelper => '10–2000 karakter';
+
+  @override
+  String get feedbackValidationMessage =>
+      'Lütfen 10–2000 karakter arasında bir mesaj yaz.';
+
+  @override
+  String get feedbackSubmitAction => 'Gönder';
+
+  @override
+  String get feedbackSuccessMessage =>
+      'Teşekkürler — geri bildirimin gönderildi.';
+
+  @override
+  String get feedbackTypeGeneral => 'Genel';
+
+  @override
+  String get feedbackTypeBug => 'Hata bildirimi';
+
+  @override
+  String get feedbackTypeFeatureRequest => 'Özellik isteği';
+
+  @override
+  String get feedbackTypeExperience => 'Uygulama deneyimi';
+
+  @override
+  String get feedbackTypeOther => 'Diğer';
+
+  @override
+  String get cancelAction => 'İptal';
+
+  @override
+  String get chatOptionsTooltip => 'Sohbet seçenekleri';
+
+  @override
+  String get chatUnmatchAction => 'Eşleşmeyi kaldır';
+
+  @override
+  String get chatUnmatchConfirmTitle => 'Bu eşleşme kaldırılsın mı?';
+
+  @override
+  String get chatUnmatchConfirmBody =>
+      'Eşleşme sona erer ve konuşma Sohbet ekranından kaldırılır.';
+
+  @override
+  String get chatUnmatchSuccessMessage => 'Eşleşme sona erdi.';
+
+  @override
+  String get reportUserAction => 'Kullanıcıyı şikayet et';
+
+  @override
+  String get reportProfileAction => 'Profili şikayet et';
+
+  @override
+  String get reportModalTitle => 'Şikayet gönder';
+
+  @override
+  String get reportReasonLabel => 'Sebep';
+
+  @override
+  String get reportExplanationLabel => 'Ek açıklama (isteğe bağlı)';
+
+  @override
+  String get reportSubmitAction => 'Şikayet et';
+
+  @override
+  String get reportSuccessMessage => 'Şikayetin gönderildi.';
+
+  @override
+  String get quizSolveReportStoppedMessage =>
+      'Şikayetin gönderildi ve quiz durduruldu.';
+
+  @override
+  String get reportTypeHarassment => 'Taciz';
+
+  @override
+  String get reportTypeInappropriateContent => 'Uygunsuz içerik';
+
+  @override
+  String get reportTypeImpersonation => 'Başkasının kimliğine bürünme';
+
+  @override
+  String get reportTypeFakeAccount => 'Sahte hesap';
+
+  @override
+  String get reportTypeSpam => 'Spam';
+
+  @override
+  String get reportTypeScam => 'Dolandırıcılık';
+
+  @override
+  String get reportTypeHateSpeech => 'Nefret söylemi';
+
+  @override
+  String get reportTypeOther => 'Diğer';
+
+  @override
   String get notImplementedMessage => 'Henüz eklenmedi';
 
   @override
@@ -582,6 +821,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get browseAgeFilterLabel => 'Yaş';
 
   @override
+  String get browseQuizLanguagesFilterLabel => 'Quiz Dilleri';
+
+  @override
+  String get browseQuizLanguagesAll => 'Türkçe + İngilizce';
+
+  @override
   String browseAgeValueYears(int age) {
     return '$age';
   }
@@ -606,6 +851,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String browseSolveQuizAction(String name) {
     return '$name adlı kişinin quizini çöz';
   }
+
+  @override
+  String get browseTryNextPersonAction => 'Sıradaki kişiyi dene';
+
+  @override
+  String get browseSolveQuizShortAction => 'Quiz\'i Çöz';
+
+  @override
+  String get browseNextAction => 'Sonraki';
 
   @override
   String browseDistanceAwayLabel(int km) {
@@ -672,6 +926,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get quizSolveQuizUnavailableMessage => 'Bu quiz artık mevcut değil.';
 
   @override
+  String get quizSolveExitConfirmTitle => 'Quizden çıkmak istiyor musun?';
+
+  @override
+  String get quizSolveExitConfirmBody =>
+      'Şimdi çıkarsan bu çözme hakkını kaybedeceksin ve denemen başarısız sayılacak.';
+
+  @override
+  String get quizSolveExitConfirmAction => 'Çık ve hakkımı kullan';
+
+  @override
   String get locationPickerTitle => 'Neredesin?';
 
   @override
@@ -705,10 +969,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get restorePurchasesAction => 'Satın alımı geri yükle';
 
   @override
+  String get subscriptionRenewalNote =>
+      'Otomatik yenilenir • İstediğin zaman iptal et';
+
+  @override
   String get planMonthlyTitle => '1 Ay';
 
   @override
+  String planMonthlyPriceLabel(String price) {
+    return '$price / ay';
+  }
+
+  @override
   String get planSemiAnnualTitle => '6 Ay';
+
+  @override
+  String planSemiAnnualPriceLabel(String price) {
+    return '$price / 6 ay';
+  }
 
   @override
   String get planSemiAnnualBadge => '%33 TASARRUF';
@@ -717,10 +995,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get planAnnualTitle => '12 Ay';
 
   @override
+  String planAnnualPriceLabel(String price) {
+    return '$price / yıl';
+  }
+
+  @override
   String get planAnnualBadge => '%50 TASARRUF';
 
   @override
   String get subscribeAction => 'Abone Ol';
+
+  @override
+  String get changePlanAction => 'Tarifemi Değiştir';
 
   @override
   String get photoPaywallTapToUnlock => 'Görmek için tıklayın';
@@ -739,6 +1025,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get photoPaywallBenefit2 => 'Sınırsız profil önizleme';
+
+  @override
+  String get candidatePhotosUnderVerificationTitle =>
+      'Fotoğraflar doğrulama aşamasında';
+
+  @override
+  String get candidatePhotosUnderVerificationSubtitle =>
+      'Fotoğrafları henüz görünür değil — onaylandığında tekrar kontrol et.';
 
   @override
   String get dailyLimitPaywallTitle => 'Günlük Quiz Hakların Bitti';

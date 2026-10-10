@@ -1,9 +1,22 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../shared/domain/user_photo.dart';
+
 import 'extended_info_options.dart';
 import 'gender.dart';
 
-const kOnboardingPhotoCount = 5;
+const kMinimumOnboardingAge = 18;
+
+/// The newest birthday that belongs to someone old enough to onboard.
+DateTime latestEligibleBirthday(DateTime today) =>
+    DateTime(today.year - kMinimumOnboardingAge, today.month, today.day);
+
+bool isEligibleOnboardingBirthday(DateTime birthday, DateTime today) {
+  final dateOnly = DateTime(birthday.year, birthday.month, birthday.day);
+  return !dateOnly.isAfter(latestEligibleBirthday(today));
+}
+
+const kOnboardingPhotoCount = kMaximumUserPhotoCount;
 
 class ExtendedInfoDraft extends Equatable {
   const ExtendedInfoDraft({
@@ -49,7 +62,16 @@ class ExtendedInfoDraft extends Equatable {
   }
 
   @override
-  List<Object?> get props => [job, school, height, relationshipGoal, smoking,drinking, religion, zodiacSign];
+  List<Object?> get props => [
+    job,
+    school,
+    height,
+    relationshipGoal,
+    smoking,
+    drinking,
+    religion,
+    zodiacSign,
+  ];
 }
 
 class OnboardingDraft extends Equatable {
@@ -59,7 +81,7 @@ class OnboardingDraft extends Equatable {
     this.gender,
     this.interestedInGender,
     this.meetableByGender,
-    this.photoUrls = const [null, null, null, null, null],
+    this.photos = const [null, null, null, null, null],
     this.extendedInfo = const ExtendedInfoDraft(),
   });
 
@@ -69,13 +91,13 @@ class OnboardingDraft extends Equatable {
   final GenderFilter? interestedInGender;
   final GenderFilter? meetableByGender;
 
-  /// Fixed-length list of [kOnboardingPhotoCount]; a null slot means no
-  /// photo uploaded yet. Index 0 is always the main photo.
-  final List<String?> photoUrls;
+  /// Fixed-length editing slots. Only populated records are persisted.
+  final List<UserPhoto?> photos;
 
   final ExtendedInfoDraft extendedInfo;
 
-  bool get hasAllPhotos => photoUrls.every((url) => url != null && url.isNotEmpty);
+  int get photoCount => photos.whereType<UserPhoto>().length;
+  bool get hasMinimumPhotos => photoCount >= kMinimumUserPhotoCount;
 
   OnboardingDraft copyWith({
     String? fullName,
@@ -83,7 +105,7 @@ class OnboardingDraft extends Equatable {
     Gender? gender,
     GenderFilter? interestedInGender,
     GenderFilter? meetableByGender,
-    List<String?>? photoUrls,
+    List<UserPhoto?>? photos,
     ExtendedInfoDraft? extendedInfo,
   }) {
     return OnboardingDraft(
@@ -92,19 +114,19 @@ class OnboardingDraft extends Equatable {
       gender: gender ?? this.gender,
       interestedInGender: interestedInGender ?? this.interestedInGender,
       meetableByGender: meetableByGender ?? this.meetableByGender,
-      photoUrls: photoUrls ?? this.photoUrls,
+      photos: photos ?? this.photos,
       extendedInfo: extendedInfo ?? this.extendedInfo,
     );
   }
 
   @override
   List<Object?> get props => [
-        fullName,
-        birthday,
-        gender,
-        interestedInGender,
-        meetableByGender,
-        photoUrls,
-        extendedInfo,
-      ];
+    fullName,
+    birthday,
+    gender,
+    interestedInGender,
+    meetableByGender,
+    photos,
+    extendedInfo,
+  ];
 }

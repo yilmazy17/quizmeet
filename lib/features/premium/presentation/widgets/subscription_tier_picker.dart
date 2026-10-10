@@ -35,8 +35,8 @@ class SubscriptionTierPicker extends StatelessWidget {
           Expanded(
             child: PlanTile(
               title: _titleFor(plans[i].period, l10n),
+              priceLabel: _priceLabelFor(plans[i], l10n),
               badge: _badgeFor(plans[i].period, l10n),
-              plan: plans[i],
               selected: i == selectedIndex,
               onTap: () => onSelect(i),
             ),
@@ -46,16 +46,28 @@ class SubscriptionTierPicker extends StatelessWidget {
     );
   }
 
-  String _titleFor(PlanPeriod period, AppLocalizations l10n) => switch (period) {
+  String _titleFor(PlanPeriod period, AppLocalizations l10n) =>
+      switch (period) {
         PlanPeriod.monthly => l10n.planMonthlyTitle,
         PlanPeriod.semiAnnual => l10n.planSemiAnnualTitle,
         PlanPeriod.annual => l10n.planAnnualTitle,
         PlanPeriod.oneTime => '',
       };
 
-  String? _badgeFor(PlanPeriod period, AppLocalizations l10n) => switch (period) {
+  String? _badgeFor(PlanPeriod period, AppLocalizations l10n) =>
+      switch (period) {
         PlanPeriod.semiAnnual => l10n.planSemiAnnualBadge,
         PlanPeriod.annual => l10n.planAnnualBadge,
         _ => null,
+      };
+
+  String _priceLabelFor(PurchasablePlan plan, AppLocalizations l10n) =>
+      switch (plan.period) {
+        PlanPeriod.monthly => l10n.planMonthlyPriceLabel(plan.priceString),
+        PlanPeriod.semiAnnual => l10n.planSemiAnnualPriceLabel(
+          plan.priceString,
+        ),
+        PlanPeriod.annual => l10n.planAnnualPriceLabel(plan.priceString),
+        PlanPeriod.oneTime => plan.priceString,
       };
 }

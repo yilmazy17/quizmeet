@@ -3,10 +3,14 @@ import { getAuth } from "firebase-admin/auth";
 import { getDatabase, ServerValue } from "firebase-admin/database";
 import { FieldValue, getFirestore, Timestamp, Transaction } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
+import { getMessaging, MulticastMessage } from "firebase-admin/messaging";
 import { defineSecret } from "firebase-functions/params";
+import { setGlobalOptions } from "firebase-functions/v2";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
+import { onDocumentCreated, onDocumentUpdated } from "firebase-functions/v2/firestore";
 
 initializeApp();
+setGlobalOptions({ region: "europe-west1" });
 
 // The project uses a non-default, named Firestore database — see
 // lib/services/firestore_paths.dart on the client side, which reads/writes
@@ -28,6 +32,233 @@ const PENDING_REPLY_EXPIRY_MS = 15 * 24 * 60 * 60 * 1000; // 15 days
 const COOLDOWN_MS = 45 * 24 * 60 * 60 * 1000; // ~1.5 months
 const FREE_DAILY_SOLVE_LIMIT = 5;
 const DAILY_SOLVE_WINDOW_MS = 24 * 60 * 60 * 1000; // rolling 24h, not calendar-day
+// Granted once when users/{uid} is first created. Change this value and
+// redeploy `initializeNewUserCredits` to adjust the welcome retry balance.
+const DEFAULT_NEW_USER_RETRY_CREDITS = 1;
+const MAX_USER_PHOTOS = 5;
+
+const INVALID_TOKEN_CODES = new Set([
+  "messaging/invalid-registration-token",
+  "messaging/registration-token-not-registered",
+]);
+
+interface PushContent {
+  title: string;
+  body: string;
+  data: Record<string, string>;
+}
+
+type NotificationLanguage = "tr" | "en";
+type PushContentResolver = (language: NotificationLanguage) => PushContent;
+
+function notificationLanguage(value: unknown): NotificationLanguage {
+  return value === "en" ? "en" : "tr";
+}
+
+/** Sends to every active installation of one user and removes tokens that
+ * FCM says can never become valid again. Notification + data payloads make
+ * Android/iOS display the push while backgrounded/terminated, while the
+ * Flutter foreground listener renders the same payload as a local push. */
+async function sendPushToUser(uid: string, content: PushContent | PushContentResolver): Promise<void> {
+  const devices = await db.collection("users").doc(uid).collection("devices").get();
+  const tokenDocs = devices.docs.filter((doc) => typeof doc.data().token === "string");
+  if (tokenDocs.length === 0) return;
+
+  const groups = new Map<NotificationLanguage, typeof tokenDocs>();
+  for (const tokenDoc of tokenDocs) {
+    const language = notificationLanguage(tokenDoc.data().languageCode);
+    groups.set(language, [...(groups.get(language) ?? []), tokenDoc]);
+  }
+
+  for (const [language, languageDocs] of groups) {
+    const resolvedContent = typeof content === "function" ? content(language) : content;
+    for (let offset = 0; offset < languageDocs.length; offset += 500) {
+      const chunk = languageDocs.slice(offset, offset + 500);
+      const message: MulticastMessage = {
+        tokens: chunk.map((doc) => doc.data().token as string),
+        notification: { title: resolvedContent.title, body: resolvedContent.body },
+        data: resolvedContent.data,
+        android: {
+          priority: "high",
+          notification: { channelId: "triviameet_notifications" },
+        },
+        apns: { payload: { aps: { sound: "default", badge: 1 } } },
+      };
+      const response = await getMessaging().sendEachForMulticast(message);
+      const invalidRefs = response.responses
+        .map((result, index) => (!result.success && INVALID_TOKEN_CODES.has(result.error?.code ?? "") ? chunk[index].ref : null))
+        .filter((ref): ref is FirebaseFirestore.DocumentReference => ref !== null);
+      await Promise.all(invalidRefs.map((ref) => ref.delete()));
+    }
+  }
+}
+
+async function displayName(uid: string): Promise<string> {
+  const snapshot = await db.collection("users").doc(uid).get();
+  const name = snapshot.data()?.name;
+  return typeof name === "string" && name.trim().length > 0 ? name.trim().split(/\s+/)[0] : "Biri";
+}
+
+/** Grants the configurable welcome retry balance when the profile document
+ * is first created. This runs with Admin SDK privileges because credit fields
+ * are intentionally client-write-protected by Firestore rules. The
+ * transaction only initializes a missing field, so it can never overwrite a
+ * balance already granted by RevenueCat or another trusted backend flow. */
+export const initializeNewUserCredits = onDocumentCreated(
+  { document: "users/{uid}", database: "default" },
+  async (event) => {
+    const userRef = event.data?.ref;
+    if (!userRef) return;
+
+    await db.runTransaction(async (tx) => {
+      const snapshot = await tx.get(userRef);
+      if (!snapshot.exists || snapshot.data()?.extraRetryCredits != null) return;
+      tx.update(userRef, {
+        extraRetryCredits: DEFAULT_NEW_USER_RETRY_CREDITS,
+      });
+    });
+  },
+);
+
+interface UserPhotoRecord {
+  id: string;
+  url: string;
+  isVerified: boolean;
+  status: "pending" | "approved" | "rejected";
+  order: number;
+  [key: string]: unknown;
+}
+
+/**
+ * The only mobile-client path for changing photos after onboarding. Existing
+ * moderation fields are preserved by photo id; a new/replaced photo always
+ * starts pending and unverified. Firestore rules deny direct client updates
+ * to `users/{uid}.photos`, so a modified app cannot self-approve a photo.
+ */
+export const updateUserPhotos = onCall(async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "sign-in-required");
+
+  const rawPhotos = request.data?.photos;
+  if (!Array.isArray(rawPhotos) || rawPhotos.length < 1 || rawPhotos.length > MAX_USER_PHOTOS) {
+    throw new HttpsError("invalid-argument", "photo-count-must-be-between-1-and-5");
+  }
+
+  const userRef = db.collection("users").doc(uid);
+  const snapshot = await userRef.get();
+  if (!snapshot.exists) throw new HttpsError("not-found", "profile-not-found");
+
+  const existingRaw = snapshot.data()?.photos;
+  const existing = new Map<string, UserPhotoRecord>();
+  if (Array.isArray(existingRaw)) {
+    existingRaw.forEach((value, index) => {
+      if (typeof value === "string" && value.trim().length > 0) {
+        existing.set(`legacy_${index}`, {
+          id: `legacy_${index}`,
+          url: value.trim(),
+          isVerified: false,
+          status: "pending",
+          order: index,
+        });
+      } else if (value && typeof value === "object") {
+        const record = value as Partial<UserPhotoRecord>;
+        if (typeof record.id === "string" && typeof record.url === "string") {
+          existing.set(record.id, {
+            ...record,
+            id: record.id,
+            url: record.url,
+            isVerified: record.isVerified === true,
+            status: record.status === "approved" || record.status === "rejected" ? record.status : "pending",
+            order: Number.isInteger(record.order) ? record.order! : index,
+          });
+        }
+      }
+    });
+  }
+
+  const ids = new Set<string>();
+  const orders = new Set<number>();
+  const nextPhotos: UserPhotoRecord[] = rawPhotos.map((value: unknown) => {
+    if (!value || typeof value !== "object") {
+      throw new HttpsError("invalid-argument", "invalid-photo");
+    }
+    const input = value as { id?: unknown; url?: unknown; order?: unknown };
+    if (
+      typeof input.id !== "string" ||
+      !/^[A-Za-z0-9_-]{1,128}$/.test(input.id) ||
+      typeof input.url !== "string" ||
+      input.url.length === 0 ||
+      !Number.isInteger(input.order) ||
+      (input.order as number) < 0 ||
+      (input.order as number) >= MAX_USER_PHOTOS ||
+      ids.has(input.id) ||
+      orders.has(input.order as number)
+    ) {
+      throw new HttpsError("invalid-argument", "invalid-photo");
+    }
+    ids.add(input.id);
+    orders.add(input.order as number);
+
+    const previous = existing.get(input.id);
+    if (previous?.url === input.url) {
+      return { ...previous, order: input.order as number };
+    }
+
+    let decodedPath = "";
+    try {
+      const parsed = new URL(input.url);
+      if (parsed.protocol !== "https:") throw new Error("invalid protocol");
+      decodedPath = decodeURIComponent(parsed.pathname);
+    } catch (_) {
+      throw new HttpsError("invalid-argument", "invalid-photo-url");
+    }
+    const expectedPath = `/users/${uid}/photos/${input.id}.jpg`;
+    if (!decodedPath.includes(expectedPath)) {
+      throw new HttpsError("permission-denied", "photo-must-belong-to-user");
+    }
+
+    return {
+      id: input.id,
+      url: input.url,
+      isVerified: false,
+      status: "pending",
+      order: input.order as number,
+    };
+  });
+
+  nextPhotos.sort((a, b) => a.order - b.order);
+  await userRef.update({ photos: nextPhotos });
+  return { photos: nextPhotos };
+});
+
+/** Removes Storage objects after either the mobile callable or an admin
+ * removes/replaces a photo record. Moderation can therefore delete the map
+ * in Firestore without leaving the uploaded file behind. */
+export const cleanupRemovedUserPhotos = onDocumentUpdated(
+  { document: "users/{uid}", database: "default" },
+  async (event) => {
+    const before = event.data?.before.data()?.photos;
+    const after = event.data?.after.data()?.photos;
+    if (!Array.isArray(before)) return;
+
+    const afterIds = new Set(
+      Array.isArray(after)
+        ? after
+          .map((value) => value && typeof value === "object" ? (value as { id?: unknown }).id : null)
+          .filter((id): id is string => typeof id === "string")
+        : [],
+    );
+    const removedIds = before
+      .map((value) => value && typeof value === "object" ? (value as { id?: unknown }).id : null)
+      .filter((id): id is string => typeof id === "string" && !id.startsWith("legacy_") && !afterIds.has(id));
+
+    await Promise.all(
+      removedIds.map((id) =>
+        getStorage().bucket().file(`users/${event.params.uid}/photos/${id}.jpg`).delete({ ignoreNotFound: true }),
+      ),
+    );
+  },
+);
 
 // --- RevenueCat webhook config (see `revenueCatWebhook` below) ---
 
@@ -326,15 +557,89 @@ export const submitQuizAttempt = onCall<SubmitQuizAttemptRequest, Promise<Submit
       // rules require this node to exist and name the two participants
       // before either side can read/send anything for this attemptId.
       await rtdb.ref(`chatParticipants/${result.attemptId}`).set({ solverId, targetId });
+      try {
+        const solverName = await displayName(solverId);
+        await sendPushToUser(targetId, (language) => ({
+          title: language === "tr" ? "Yeni bir eşleşme! 🎉" : "It's a match! 🎉",
+          body: language === "tr"
+            ? `${solverName} quizini çözdü ve seninle eşleşti.`
+            : `${solverName} solved your quiz and matched with you.`,
+          data: { type: "match", attemptId: result.attemptId, userId: solverId },
+        }));
+      } catch (error) {
+        // A notification outage must never roll back a valid match.
+        console.error("match-notification-failed", error);
+      }
     }
 
     return result;
   },
 );
 
+interface UnmatchUserRequest {
+  attemptId: string;
+}
+
+/** Ends a live match using the same failed-attempt state and cooldown that
+ * a non-passing quiz result creates. Chat messages remain available to the
+ * Admin SDK for report review, while removing RTDB participants immediately
+ * revokes both users' client access to the old conversation. */
+export const unmatchUser = onCall<UnmatchUserRequest, Promise<{ unmatched: true }>>(async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) {
+    throw new HttpsError("unauthenticated", "Sign in required.");
+  }
+  const { attemptId } = request.data ?? ({} as UnmatchUserRequest);
+  if (typeof attemptId !== "string" || attemptId.length === 0) {
+    throw new HttpsError("invalid-argument", "attemptId is required.");
+  }
+
+  const attemptRef = db.collection("quizAttempts").doc(attemptId);
+  await db.runTransaction(async (tx: Transaction) => {
+    const snapshot = await tx.get(attemptRef);
+    const data = snapshot.data();
+    if (!data) {
+      throw new HttpsError("not-found", "attempt-not-found");
+    }
+    if (data.solverId !== uid && data.targetId !== uid) {
+      throw new HttpsError("permission-denied", "not-a-participant");
+    }
+    if (data.passed !== true || data.status !== "pendingReply") {
+      throw new HttpsError("failed-precondition", "match-not-active");
+    }
+    const now = Timestamp.now();
+    tx.update(attemptRef, {
+      passed: false,
+      status: "failed",
+      expiresAt: null,
+      cooldownUntil: Timestamp.fromMillis(now.toMillis() + COOLDOWN_MS),
+      unmatchedById: uid,
+      unmatchedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+  });
+
+  await rtdb.ref(`chatParticipants/${attemptId}`).remove();
+  return { unmatched: true };
+});
+
+/** Either a quoted prior message (`kind: "message"`) or a quoted quiz
+ * question pulled from the Chat thread's "Quiz" tab (`kind: "question"`).
+ * The client sends the display text itself (it already has the source —
+ * an already-rendered message or `getMatchedQuizReview` question — in
+ * memory), so this only re-validates shape/length/participant, never
+ * re-derives the text server-side. */
+interface QuoteInput {
+  kind: "message" | "question";
+  text: string;
+  /** Required for `kind: "message"` — whose message is being quoted. */
+  senderId?: string;
+}
+
 interface SendChatMessageRequest {
   attemptId: string;
   text: string;
+  quote?: QuoteInput;
 }
 
 interface SendChatMessageResponse {
@@ -342,6 +647,7 @@ interface SendChatMessageResponse {
 }
 
 const MAX_MESSAGE_LENGTH = 2000;
+const MAX_QUOTE_TEXT_LENGTH = 300;
 
 /**
  * The only way a chat message ever gets written — enforces a role-neutral
@@ -358,7 +664,7 @@ export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMe
     throw new HttpsError("unauthenticated", "Sign in required.");
   }
 
-  const { attemptId, text } = request.data ?? ({} as SendChatMessageRequest);
+  const { attemptId, text, quote: rawQuote } = request.data ?? ({} as SendChatMessageRequest);
   if (typeof attemptId !== "string" || attemptId.length === 0) {
     throw new HttpsError("invalid-argument", "attemptId is required.");
   }
@@ -368,6 +674,11 @@ export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMe
   }
 
   const attemptRef = db.collection("quizAttempts").doc(attemptId);
+
+  // Populated inside the transaction below (message-quote validation needs
+  // `attempt.solverId`/`attempt.targetId`, only available once fetched);
+  // read back afterward to attach to the RTDB write.
+  let validatedQuote: QuoteInput | null = null;
 
   // Validate + update thread metadata in Firestore first — only once that
   // commits (meaning the send is actually allowed) do we write the message
@@ -389,6 +700,33 @@ export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMe
       // scheduled sweep, not built yet) or a future block/report flow would
       // move it elsewhere.
       throw new HttpsError("failed-precondition", "match-not-active");
+    }
+
+    if (rawQuote !== undefined && rawQuote !== null) {
+      if (typeof rawQuote !== "object" || Array.isArray(rawQuote)) {
+        throw new HttpsError("invalid-argument", "Malformed quote.");
+      }
+      const quoteInput = rawQuote as unknown as Record<string, unknown>;
+      const kind = quoteInput.kind;
+      if (kind !== "message" && kind !== "question") {
+        throw new HttpsError("invalid-argument", "Malformed quote.");
+      }
+      const rawText = quoteInput.text;
+      const quoteText = typeof rawText === "string" ? rawText.trim().slice(0, MAX_QUOTE_TEXT_LENGTH) : "";
+      const rawSourceId = quoteInput.sourceId;
+      const sourceId = typeof rawSourceId === "string" ? rawSourceId.trim().slice(0, 200) : "";
+      if (quoteText.length === 0) {
+        throw new HttpsError("invalid-argument", "Malformed quote.");
+      }
+      if (kind === "message") {
+        const quoteSenderId = quoteInput.senderId;
+        if (quoteSenderId !== attempt.solverId && quoteSenderId !== attempt.targetId) {
+          throw new HttpsError("invalid-argument", "Malformed quote.");
+        }
+        validatedQuote = { kind, text: quoteText, senderId: quoteSenderId as string, ...(sourceId && { sourceId }) };
+      } else {
+        validatedQuote = { kind, text: quoteText, ...(sourceId && { sourceId }) };
+      }
     }
 
     const update: Record<string, unknown> = {
@@ -416,10 +754,206 @@ export const sendChatMessage = onCall<SendChatMessageRequest, Promise<SendChatMe
   });
 
   const messageRef = rtdb.ref(`chatMessages/${attemptId}`).push();
-  await messageRef.set({ senderId: callerId, text: trimmed, createdAt: ServerValue.TIMESTAMP });
+  await messageRef.set({
+    senderId: callerId,
+    text: trimmed,
+    createdAt: ServerValue.TIMESTAMP,
+    ...(validatedQuote ? { quote: validatedQuote } : {}),
+  });
+
+  try {
+    const attempt = (await attemptRef.get()).data();
+    if (attempt) {
+      const recipientId = callerId === attempt.solverId ? attempt.targetId as string : attempt.solverId as string;
+      const senderName = await displayName(callerId);
+      await sendPushToUser(recipientId, {
+        title: senderName,
+        body: trimmed.length > 120 ? `${trimmed.substring(0, 117)}...` : trimmed,
+        data: { type: "message", attemptId, senderId: callerId, messageId: messageRef.key as string },
+      });
+    }
+  } catch (error) {
+    // Message delivery is authoritative; push is only its best-effort alert.
+    console.error("message-notification-failed", error);
+  }
 
   return { messageId: messageRef.key as string };
 });
+
+interface GetMatchedQuizReviewRequest {
+  attemptId: string;
+}
+
+interface QuizReviewQuestion {
+  questionId: string;
+  categoryId: string;
+  subcategoryId: string | null;
+  questionText: string;
+  options: string[];
+  correctOptionIndex: number;
+}
+
+interface GetMatchedQuizReviewResponse {
+  quizId: string;
+  questions: QuizReviewQuestion[];
+}
+
+/**
+ * Lets each side of a live match review the *other's* quiz — questions
+ * together with which option was correct — from the Chat thread's "Quiz"
+ * tab. `firestore.rules` restricts `quizzes/{id}/answers/*` to that quiz's
+ * owner alone (a solving client must never see the correct answer client
+ * side), so the non-owner participant has no direct read path to it; this
+ * function is that path, gated on the same "is this actually a live match"
+ * check `unmatchUser`/`sendChatMessage` already use — both participants of
+ * a passed, still-`pendingReply` attempt may call it for either side's
+ * quiz, since that's exactly the condition that got them here.
+ */
+export const getMatchedQuizReview = onCall<GetMatchedQuizReviewRequest, Promise<GetMatchedQuizReviewResponse>>(
+  async (request) => {
+    const uid = request.auth?.uid;
+    if (!uid) {
+      throw new HttpsError("unauthenticated", "Sign in required.");
+    }
+
+    const { attemptId } = request.data ?? ({} as GetMatchedQuizReviewRequest);
+    if (typeof attemptId !== "string" || attemptId.length === 0) {
+      throw new HttpsError("invalid-argument", "attemptId is required.");
+    }
+
+    const attemptSnap = await db.collection("quizAttempts").doc(attemptId).get();
+    const attempt = attemptSnap.data();
+    if (!attempt) {
+      throw new HttpsError("not-found", "attempt-not-found");
+    }
+    if (uid !== attempt.solverId && uid !== attempt.targetId) {
+      throw new HttpsError("permission-denied", "not-a-participant");
+    }
+    if (attempt.passed !== true || attempt.status !== "pendingReply") {
+      throw new HttpsError("failed-precondition", "match-not-active");
+    }
+
+    const quizId = attempt.quizId as string;
+    const quizRef = db.collection("quizzes").doc(quizId);
+    const [questionsSnap, answersSnap] = await Promise.all([
+      quizRef.collection("questions").get(),
+      quizRef.collection("answers").get(),
+    ]);
+
+    const correctByQuestionId = new Map<string, number>();
+    for (const doc of answersSnap.docs) {
+      const correctOptionIndex = doc.data().correctOptionIndex;
+      if (typeof correctOptionIndex === "number") {
+        correctByQuestionId.set(doc.id, correctOptionIndex);
+      }
+    }
+
+    const questions: QuizReviewQuestion[] = [];
+    for (const doc of questionsSnap.docs) {
+      const correctOptionIndex = correctByQuestionId.get(doc.id);
+      // A question without a paired answer doc can't be reviewed
+      // meaningfully — shouldn't happen (they're written together in the
+      // same batch in `publishQuiz`), but skip rather than surface a
+      // half-formed row if it ever does.
+      if (correctOptionIndex === undefined) continue;
+      const data = doc.data();
+      questions.push({
+        questionId: doc.id,
+        categoryId: data.categoryId as string,
+        subcategoryId: (data.subcategoryId as string | undefined) ?? null,
+        questionText: data.questionText as string,
+        options: ((data.options as string[] | undefined) ?? []).map(String),
+        correctOptionIndex,
+      });
+    }
+
+    return { quizId, questions };
+  },
+);
+
+/** Admin changes reports to `closed` or `actioned`. The reporter cannot read
+ * report documents directly, so this push is their completion signal. */
+export const notifyReportResolution = onDocumentUpdated(
+  { document: "reports/{reportId}", database: "default" },
+  async (event) => {
+    const before = event.data?.before.data();
+    const after = event.data?.after.data();
+    if (!before || !after || before.status === after.status) return;
+    if (after.status !== "closed" && after.status !== "actioned") return;
+    const reporterUserId = after.reporterUserId;
+    if (typeof reporterUserId !== "string") return;
+    await sendPushToUser(reporterUserId, (language) => ({
+      title: language === "tr" ? "Şikayetin sonuçlandı" : "Your report was reviewed",
+      body: language === "tr"
+        ? after.status === "actioned"
+          ? "Şikayetin incelendi ve gerekli işlem uygulandı."
+          : "Şikayetin incelendi ve kapatıldı."
+        : after.status === "actioned"
+          ? "Your report was reviewed and appropriate action was taken."
+          : "Your report was reviewed and closed.",
+      data: {
+        type: "report_result",
+        reportId: event.params.reportId,
+        status: String(after.status),
+        resolution: String(after.resolution ?? ""),
+      },
+    }));
+  },
+);
+
+/** Admin panel creates one document per general announcement. Clients have
+ * no write access to this collection. General announcements support either
+ * `translations.tr/en.{title,body}` (recommended) or a single `title/body`
+ * plus `language: tr|en`. Optional `targetUserId` sends directly to that
+ * user's devices, resolving translations per device language. */
+export const sendAnnouncement = onDocumentCreated(
+  { document: "announcements/{announcementId}", database: "default" },
+  async (event) => {
+    const announcement = event.data?.data();
+    if (!announcement) return;
+    const title = typeof announcement.title === "string" ? announcement.title.trim() : "";
+    const body = typeof announcement.body === "string" ? announcement.body.trim() : "";
+    const translations = announcement.translations as Record<string, unknown> | undefined;
+    const localizedContent = (language: NotificationLanguage): { title: string; body: string } | null => {
+      const localized = translations?.[language] as Record<string, unknown> | undefined;
+      const localizedTitle = typeof localized?.title === "string" ? localized.title.trim() : "";
+      const localizedBody = typeof localized?.body === "string" ? localized.body.trim() : "";
+      if (localizedTitle && localizedBody) return { title: localizedTitle, body: localizedBody };
+      return title && body ? { title, body } : null;
+    };
+    if (!localizedContent("tr") && !localizedContent("en")) {
+      console.error("announcement-invalid", event.params.announcementId);
+      return;
+    }
+    const data = {
+      type: "announcement",
+      announcementId: event.params.announcementId,
+    };
+    if (typeof announcement.targetUserId === "string" && announcement.targetUserId.length > 0) {
+      await sendPushToUser(announcement.targetUserId, (language) => {
+        const content = localizedContent(language) ?? localizedContent("tr") ?? localizedContent("en")!;
+        return { ...content, data };
+      });
+      return;
+    }
+
+    const requestedLanguage = announcement.language === "tr" || announcement.language === "en"
+      ? announcement.language as NotificationLanguage
+      : null;
+    const languages: NotificationLanguage[] = requestedLanguage ? [requestedLanguage] : ["tr", "en"];
+    for (const language of languages) {
+      const content = localizedContent(language);
+      if (!content) continue;
+      await getMessaging().send({
+        topic: `all_users_${language}`,
+        notification: content,
+        data: { ...data, language },
+        android: { priority: "high", notification: { channelId: "triviameet_notifications" } },
+        apns: { payload: { aps: { sound: "default", badge: 1 } } },
+      });
+    }
+  },
+);
 
 interface ResetQuizCooldownsRequest {
   quizId: string;
@@ -759,4 +1293,167 @@ export const revenueCatWebhook = onRequest({ secrets: [revenueCatWebhookAuthHead
   });
 
   res.status(200).send("ok");
+});
+
+// ---------------------------------------------------------------------------
+// joinWaitingList
+// ---------------------------------------------------------------------------
+
+/** Exact origins the pre-launch landing page is served from. */
+const WAITING_LIST_ALLOWED_ORIGINS = new Set(["https://triviameet.com", "https://www.triviameet.com"]);
+
+/**
+ * Per-IP cap, tracked in `waitingListRateLimits/{ip}` — there's no signed-in
+ * user to key a rate limit off of, since this endpoint is intentionally
+ * unauthenticated.
+ */
+const WAITING_LIST_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const WAITING_LIST_RATE_LIMIT_MAX_REQUESTS = 5;
+
+const WAITING_LIST_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** dd.mm.yy, matching the landing page's date input exactly. */
+const WAITING_LIST_DATE_OF_BIRTH_REGEX = /^\d{2}\.\d{2}\.\d{2}$/;
+
+function isNonEmptyString(value: unknown, maxLength: number): value is string {
+  return typeof value === "string" && value.trim().length > 0 && value.trim().length <= maxLength;
+}
+
+/**
+ * Returns the request's origin if it's the landing page, checking the
+ * `Origin` header first and falling back to `Referer` (some same-origin
+ * form submissions omit `Origin`). Returns `null` for everything else,
+ * which the caller treats as "reject".
+ */
+function allowedWaitingListOrigin(req: { get(name: string): string | undefined }): string | null {
+  const origin = req.get("origin");
+  if (origin && WAITING_LIST_ALLOWED_ORIGINS.has(origin)) return origin;
+
+  const referer = req.get("referer");
+  if (referer) {
+    try {
+      const refererOrigin = new URL(referer).origin;
+      if (WAITING_LIST_ALLOWED_ORIGINS.has(refererOrigin)) return refererOrigin;
+    } catch {
+      // Malformed Referer — fall through and reject below.
+    }
+  }
+  return null;
+}
+
+/**
+ * Fixed-window rate limit: up to [WAITING_LIST_RATE_LIMIT_MAX_REQUESTS]
+ * submissions per IP per [WAITING_LIST_RATE_LIMIT_WINDOW_MS]. Runs in a
+ * transaction so concurrent requests from the same IP can't race past the
+ * cap.
+ */
+async function withinWaitingListRateLimit(ip: string): Promise<boolean> {
+  const ref = db.collection("waitingListRateLimits").doc(ip.replace(/\//g, "_"));
+  return db.runTransaction(async (tx: Transaction) => {
+    const snap = await tx.get(ref);
+    const now = Date.now();
+    if (!snap.exists) {
+      tx.set(ref, { count: 1, windowStart: Timestamp.fromMillis(now) });
+      return true;
+    }
+    const data = snap.data() as { count: number; windowStart: Timestamp };
+    if (now - data.windowStart.toMillis() > WAITING_LIST_RATE_LIMIT_WINDOW_MS) {
+      tx.set(ref, { count: 1, windowStart: Timestamp.fromMillis(now) });
+      return true;
+    }
+    if (data.count >= WAITING_LIST_RATE_LIMIT_MAX_REQUESTS) {
+      return false;
+    }
+    tx.update(ref, { count: FieldValue.increment(1) });
+    return true;
+  });
+}
+
+/**
+ * Adds one signup to `waitingList` for the pre-launch landing page at
+ * triviameet.com. Deliberately unauthenticated (there's no account yet at
+ * this point in the funnel), so abuse control instead comes from two
+ * layers: an origin/referer allowlist restricting callers to the
+ * triviameet.com landing page itself, and a per-IP rate limit. Neither is
+ * airtight against a determined attacker forging headers directly (no
+ * browser enforces those for non-browser clients), but together they stop
+ * casual scripted spam without requiring App Check or an account.
+ */
+export const joinWaitingList = onRequest(async (req, res) => {
+  const allowedOrigin = allowedWaitingListOrigin(req);
+
+  // CORS preflight: browsers send this first because the real request has
+  // a JSON body. Only echo back the allow-origin header when the origin is
+  // actually allowlisted, so a disallowed origin's preflight fails in the
+  // browser itself; the POST handler below is the authoritative gate
+  // either way.
+  if (req.method === "OPTIONS") {
+    if (allowedOrigin) {
+      res.set("Access-Control-Allow-Origin", allowedOrigin);
+      res.set("Access-Control-Allow-Methods", "POST");
+      res.set("Access-Control-Allow-Headers", "Content-Type");
+      res.set("Access-Control-Max-Age", "3600");
+    }
+    res.status(204).send("");
+    return;
+  }
+
+  if (allowedOrigin) {
+    res.set("Access-Control-Allow-Origin", allowedOrigin);
+  }
+
+  if (req.method !== "POST") {
+    res.status(405).send("method-not-allowed");
+    return;
+  }
+
+  if (!allowedOrigin) {
+    res.status(403).send("forbidden-origin");
+    return;
+  }
+
+  const ip = req.get("x-forwarded-for")?.split(",")[0]?.trim() || req.ip || "unknown";
+  if (!(await withinWaitingListRateLimit(ip))) {
+    res.status(429).send("too-many-requests");
+    return;
+  }
+
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const dateOfBirth = typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : "";
+  const city = typeof body.city === "string" ? body.city.trim() : "";
+  const university = typeof body.university === "string" ? body.university.trim() : "";
+  const gender = typeof body.gender === "string" ? body.gender.trim() : "";
+  const interestedIn = typeof body.interestedIn === "string" ? body.interestedIn.trim() : "";
+
+  if (
+    !isNonEmptyString(fullName, 200) ||
+    !WAITING_LIST_EMAIL_REGEX.test(email) ||
+    !WAITING_LIST_DATE_OF_BIRTH_REGEX.test(dateOfBirth) ||
+    !isNonEmptyString(city, 200) ||
+    !isNonEmptyString(university, 200) ||
+    !isNonEmptyString(gender, 100) ||
+    !isNonEmptyString(interestedIn, 100)
+  ) {
+    res.status(400).send("invalid-request");
+    return;
+  }
+
+  try {
+    await db.collection("waitingList").add({
+      fullName,
+      email,
+      dateOfBirth,
+      city,
+      university,
+      gender,
+      interestedIn,
+      ip,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    res.status(200).json({ ok: true });
+  } catch (error) {
+    console.error("join-waiting-list-failed", error);
+    res.status(500).send("internal-error");
+  }
 });

@@ -14,12 +14,14 @@ class AppCard extends StatelessWidget {
     this.borderRadius,
     this.padding = const EdgeInsets.all(14),
     this.onTap,
+    this.borderColor,
   });
 
   final Widget child;
   final BorderRadius? borderRadius;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +30,13 @@ class AppCard extends StatelessWidget {
 
     return Material(
       color: brand.tintedSurface,
-      borderRadius: radius,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: borderColor == null
+            ? BorderSide.none
+            : BorderSide(color: borderColor!, width: 2.5),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         borderRadius: radius,
         onTap: onTap,

@@ -15,7 +15,9 @@ class PreferencesStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final brand = context.quizmeetColors;
-    final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(color: brand.muted);
+    final labelStyle = Theme.of(
+      context,
+    ).textTheme.labelSmall?.copyWith(color: brand.muted);
     final draft = context.watch<OnboardingBloc>().state.draft;
 
     return ListView(
@@ -29,23 +31,29 @@ class PreferencesStep extends StatelessWidget {
             AppChip(
               label: l10n.genderMale,
               selected: draft.interestedInGender == GenderFilter.male,
-              onTap: () => context
-                  .read<OnboardingBloc>()
-                  .add(const OnboardingPreferencesChanged(interestedInGender: GenderFilter.male)),
+              onTap: () => context.read<OnboardingBloc>().add(
+                const OnboardingPreferencesChanged(
+                  interestedInGender: GenderFilter.male,
+                ),
+              ),
             ),
             AppChip(
               label: l10n.genderFemale,
               selected: draft.interestedInGender == GenderFilter.female,
-              onTap: () => context
-                  .read<OnboardingBloc>()
-                  .add(const OnboardingPreferencesChanged(interestedInGender: GenderFilter.female)),
+              onTap: () => context.read<OnboardingBloc>().add(
+                const OnboardingPreferencesChanged(
+                  interestedInGender: GenderFilter.female,
+                ),
+              ),
             ),
             AppChip(
               label: l10n.genderEveryone,
               selected: draft.interestedInGender == GenderFilter.everyone,
-              onTap: () => context
-                  .read<OnboardingBloc>()
-                  .add(const OnboardingPreferencesChanged(interestedInGender: GenderFilter.everyone)),
+              onTap: () => context.read<OnboardingBloc>().add(
+                const OnboardingPreferencesChanged(
+                  interestedInGender: GenderFilter.everyone,
+                ),
+              ),
             ),
           ],
         ),
@@ -59,23 +67,29 @@ class PreferencesStep extends StatelessWidget {
             AppChip(
               label: l10n.genderMale,
               selected: draft.meetableByGender == GenderFilter.male,
-              onTap: () => context
-                  .read<OnboardingBloc>()
-                  .add(const OnboardingPreferencesChanged(meetableByGender: GenderFilter.male)),
+              onTap: () => context.read<OnboardingBloc>().add(
+                const OnboardingPreferencesChanged(
+                  meetableByGender: GenderFilter.male,
+                ),
+              ),
             ),
             AppChip(
               label: l10n.genderFemale,
               selected: draft.meetableByGender == GenderFilter.female,
-              onTap: () => context
-                  .read<OnboardingBloc>()
-                  .add(const OnboardingPreferencesChanged(meetableByGender: GenderFilter.female)),
+              onTap: () => context.read<OnboardingBloc>().add(
+                const OnboardingPreferencesChanged(
+                  meetableByGender: GenderFilter.female,
+                ),
+              ),
             ),
             AppChip(
               label: l10n.genderEveryone,
               selected: draft.meetableByGender == GenderFilter.everyone,
-              onTap: () => context
-                  .read<OnboardingBloc>()
-                  .add(const OnboardingPreferencesChanged(meetableByGender: GenderFilter.everyone)),
+              onTap: () => context.read<OnboardingBloc>().add(
+                const OnboardingPreferencesChanged(
+                  meetableByGender: GenderFilter.everyone,
+                ),
+              ),
             ),
           ],
         ),

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/utils/result.dart';
+import '../../domain/entities/profile.dart';
 import '../../../onboarding/domain/entities/extended_info_options.dart';
 import '../../../onboarding/domain/entities/gender.dart';
 
@@ -14,6 +16,15 @@ sealed class ProfileEvent extends Equatable {
 
 class ProfileStarted extends ProfileEvent {
   const ProfileStarted();
+}
+
+class ProfileSnapshotReceived extends ProfileEvent {
+  const ProfileSnapshotReceived(this.result);
+
+  final Result<Profile> result;
+
+  @override
+  List<Object?> get props => [result];
 }
 
 class ProfileBirthdayChanged extends ProfileEvent {
@@ -56,7 +67,16 @@ class ProfileExtendedInfoChanged extends ProfileEvent {
   final ZodiacSign? zodiacSign;
 
   @override
-  List<Object?> get props => [job, school, height, relationshipGoal, smoking,drinking, religion, zodiacSign];
+  List<Object?> get props => [
+    job,
+    school,
+    height,
+    relationshipGoal,
+    smoking,
+    drinking,
+    religion,
+    zodiacSign,
+  ];
 }
 
 class ProfilePhotoPicked extends ProfileEvent {

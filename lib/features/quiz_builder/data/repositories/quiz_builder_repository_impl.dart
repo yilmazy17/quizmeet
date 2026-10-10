@@ -6,7 +6,9 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/error/friendly_error.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../services/auth_service.dart';
+import '../../../../services/cloud_functions_service.dart';
 import '../../../../services/firestore_paths.dart';
+import '../../../../shared/domain/quiz_language.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/quiz_draft.dart';
 import '../../domain/entities/seed_question_suggestion.dart';
@@ -19,10 +21,10 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
     required CategoryCacheService categoryCache,
     FirebaseFirestore? firestore,
     FirebaseFunctions? functions,
-  })  : _authService = authService,
-        _categoryCache = categoryCache,
-        _firestore = firestore ?? FirestorePaths.instance,
-        _functions = functions ?? FirebaseFunctions.instance;
+  }) : _authService = authService,
+       _categoryCache = categoryCache,
+       _firestore = firestore ?? FirestorePaths.instance,
+       _functions = functions ?? CloudFunctionsService.instance;
 
   final AuthService _authService;
   final CategoryCacheService _categoryCache;
@@ -34,22 +36,38 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
     try {
       return Ok(await _categoryCache.categories());
     } on FirebaseException catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'fetch-categories', fallback: UnknownFailure(e.message ?? e.code)));
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'fetch-categories',
+          fallback: UnknownFailure(e.message ?? e.code),
+        ),
+      );
     } catch (e, st) {
       return Err(FriendlyError.from(e, st, context: 'fetch-categories-failed'));
     }
   }
 
   @override
-  Future<Result<List<Subcategory>>> fetchSubcategories(String categoryId) async {
+  Future<Result<List<Subcategory>>> fetchSubcategories(
+    String categoryId,
+  ) async {
     try {
       return Ok(await _categoryCache.subcategories(categoryId));
     } on FirebaseException catch (e, st) {
       return Err(
-        FriendlyError.from(e, st, context: 'fetch-subcategories', fallback: UnknownFailure(e.message ?? e.code)),
+        FriendlyError.from(
+          e,
+          st,
+          context: 'fetch-subcategories',
+          fallback: UnknownFailure(e.message ?? e.code),
+        ),
       );
     } catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'fetch-subcategories-failed'));
+      return Err(
+        FriendlyError.from(e, st, context: 'fetch-subcategories-failed'),
+      );
     }
   }
 
@@ -57,7 +75,7 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
   Future<Result<List<SeedQuestionSuggestion>>> fetchSeedSuggestions({
     required String categoryId,
     String? subcategoryId,
-    required String languageCode,
+    required QuizLanguage language,
   }) async {
     try {
       var effectiveSubcategoryId = subcategoryId;
@@ -69,23 +87,37 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
         if (subcategories.isEmpty) return const Ok([]);
         effectiveSubcategoryId = (List.of(subcategories)..shuffle()).first.id;
       }
-      final docs =
-          await _categoryCache.seedQuestionDocs(categoryId: categoryId, subcategoryId: effectiveSubcategoryId);
-      final isTr = languageCode == 'tr';
+      final docs = await _categoryCache.seedQuestionDocs(
+        categoryId: categoryId,
+        subcategoryId: effectiveSubcategoryId,
+      );
+      final isTr = language == QuizLanguage.turkish;
       final suggestions = docs.map((data) {
-        final options = (isTr ? data['options_tr'] : data['options_en']) as List<dynamic>? ?? const [];
+        final options =
+            (isTr ? data['options_tr'] : data['options_en'])
+                as List<dynamic>? ??
+            const [];
         return SeedQuestionSuggestion(
-          questionText: (isTr ? data['question_tr'] : data['question_en']) as String? ?? '',
+          questionText:
+              (isTr ? data['question_tr'] : data['question_en']) as String? ??
+              '',
           options: options.map((o) => o.toString()).toList(),
         );
       }).toList();
       return Ok(suggestions);
     } on FirebaseException catch (e, st) {
       return Err(
-        FriendlyError.from(e, st, context: 'fetch-seed-suggestions', fallback: UnknownFailure(e.message ?? e.code)),
+        FriendlyError.from(
+          e,
+          st,
+          context: 'fetch-seed-suggestions',
+          fallback: UnknownFailure(e.message ?? e.code),
+        ),
       );
     } catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'fetch-seed-suggestions-failed'));
+      return Err(
+        FriendlyError.from(e, st, context: 'fetch-seed-suggestions-failed'),
+      );
     }
   }
 
@@ -101,8 +133,11 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
 
       final bool isActiveAfterWrite;
       if (editingQuizId == null) {
-        final existingCountSnapshot =
-            await _firestore.collection(FirestorePaths.quizzes).where('ownerId', isEqualTo: uid).count().get();
+        final existingCountSnapshot = await _firestore
+            .collection(FirestorePaths.quizzes)
+            .where('ownerId', isEqualTo: uid)
+            .count()
+            .get();
         final existingCount = existingCountSnapshot.count ?? 0;
         if (existingCount >= kMaxQuizzesPerOwner) {
           return const Err(BusinessRuleFailure('quiz-limit-reached'));
@@ -132,8 +167,14 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
 
       final quizData = <String, dynamic>{
         'ownerId': uid,
+        'language': draft.language.code,
         'categories': draft.categorySelections
-            .map((c) => {'categoryId': c.categoryId, 'subcategoryId': c.subcategoryId})
+            .map(
+              (c) => {
+                'categoryId': c.categoryId,
+                'subcategoryId': c.subcategoryId,
+              },
+            )
             .toList(),
         'threshold': draft.threshold,
         'updatedAt': FieldValue.serverTimestamp(),
@@ -181,14 +222,14 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
         // Only written when this quiz is/remains the active one — a newly
         // created extra quiz or an edit to an inactive quiz shouldn't touch
         // which quiz Browse/Quiz Solve treat as this user's active one.
-        batch.set(
-          FirestorePaths.userDoc(_firestore, uid),
-          {
-            'activeQuizId': quizRef.id,
-            'activeQuizCategoryIds': draft.categorySelections.map((c) => c.categoryId).toList(),
-          },
-          SetOptions(merge: true),
-        );
+        batch.set(FirestorePaths.userDoc(_firestore, uid), {
+          'activeQuizId': quizRef.id,
+          'activeQuizCategoryIds': draft.categorySelections
+              .map((c) => c.categoryId)
+              .toSet()
+              .toList(),
+          'activeQuizLanguage': draft.language.code,
+        }, SetOptions(merge: true));
       }
 
       await batch.commit();
@@ -199,9 +240,9 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
         // Doesn't affect the "quiz updated" outcome above if it fails —
         // it's a courtesy follow-up, not part of the edit itself.
         try {
-          await _functions.httpsCallable('resetQuizCooldowns').call<Map<String, dynamic>>({
-            'quizId': editingQuizId,
-          });
+          await _functions
+              .httpsCallable('resetQuizCooldowns')
+              .call<Map<String, dynamic>>({'quizId': editingQuizId});
         } catch (e, st) {
           ErrorReporter.capture(e, st, context: 'reset-quiz-cooldowns-failed');
         }
@@ -209,7 +250,14 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
 
       return Ok(quizRef.id);
     } on FirebaseException catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'publish-quiz', fallback: UnknownFailure(e.message ?? e.code)));
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'publish-quiz',
+          fallback: UnknownFailure(e.message ?? e.code),
+        ),
+      );
     } catch (e, st) {
       return Err(FriendlyError.from(e, st, context: 'publish-quiz-failed'));
     }
@@ -224,15 +272,6 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
       final quizData = quizSnapshot.data();
       if (quizData == null) return const Err(NotFoundFailure('quiz-not-found'));
 
-      final categorySelections = (quizData['categories'] as List<dynamic>? ?? const [])
-          .map((raw) {
-            final entry = raw as Map<String, dynamic>;
-            return QuizCategorySelection(
-              categoryId: entry['categoryId'] as String,
-              subcategoryId: entry['subcategoryId'] as String?,
-            );
-          })
-          .toList();
       final threshold = (quizData['threshold'] as num?)?.toInt() ?? 1;
 
       final questionsSnapshot = await quizRef.collection('questions').get();
@@ -240,9 +279,13 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
       // can't verify a list query is safe against a resource-data-dependent
       // rule unless the query itself is constrained by that same field, or
       // it denies the whole request outright (not just filters the result).
-      final answersSnapshot = await quizRef.collection('answers').where('ownerId', isEqualTo: uid).get();
+      final answersSnapshot = await quizRef
+          .collection('answers')
+          .where('ownerId', isEqualTo: uid)
+          .get();
       final correctIndexByQuestionId = {
-        for (final doc in answersSnapshot.docs) doc.id: (doc.data()['correctOptionIndex'] as num).toInt(),
+        for (final doc in answersSnapshot.docs)
+          doc.id: (doc.data()['correctOptionIndex'] as num).toInt(),
       };
 
       final questions = questionsSnapshot.docs.map((doc) {
@@ -252,23 +295,34 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
           categoryId: data['categoryId'] as String,
           subcategoryId: data['subcategoryId'] as String?,
           questionText: data['questionText'] as String,
-          options: (data['options'] as List<dynamic>).map((o) => o.toString()).toList(),
+          options: (data['options'] as List<dynamic>)
+              .map((o) => o.toString())
+              .toList(),
           correctOptionIndex: correctIndexByQuestionId[doc.id] ?? 0,
         );
       }).toList();
 
-      return Ok(QuizDraft(
-        categorySelections: categorySelections,
-        questions: questions,
-        threshold: threshold,
-        editingQuizId: quizId,
-      ));
+      return Ok(
+        QuizDraft(
+          language: QuizLanguage.fromCode(quizData['language']),
+          questions: questions,
+          threshold: threshold,
+          editingQuizId: quizId,
+        ),
+      );
     } on FirebaseException catch (e, st) {
       return Err(
-        FriendlyError.from(e, st, context: 'load-quiz-for-edit', fallback: UnknownFailure(e.message ?? e.code)),
+        FriendlyError.from(
+          e,
+          st,
+          context: 'load-quiz-for-edit',
+          fallback: UnknownFailure(e.message ?? e.code),
+        ),
       );
     } catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'load-quiz-for-edit-failed'));
+      return Err(
+        FriendlyError.from(e, st, context: 'load-quiz-for-edit-failed'),
+      );
     }
   }
 
@@ -280,10 +334,17 @@ class QuizBuilderRepositoryImpl implements QuizBuilderRepository {
       return Ok(activeQuizId is String && activeQuizId.isNotEmpty);
     } on FirebaseException catch (e, st) {
       return Err(
-        FriendlyError.from(e, st, context: 'active-quiz-check', fallback: UnknownFailure(e.message ?? e.code)),
+        FriendlyError.from(
+          e,
+          st,
+          context: 'active-quiz-check',
+          fallback: UnknownFailure(e.message ?? e.code),
+        ),
       );
     } catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'active-quiz-check-failed'));
+      return Err(
+        FriendlyError.from(e, st, context: 'active-quiz-check-failed'),
+      );
     }
   }
 }

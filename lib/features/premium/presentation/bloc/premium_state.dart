@@ -8,6 +8,7 @@ class PremiumState extends Equatable {
   const PremiumState({
     this.isLoading = true,
     this.status,
+    this.activeSubscriptionProductId,
     this.subscriptionPlans = const [],
     this.retryCreditPlans = const [],
     this.quizCreditPlans = const [],
@@ -19,6 +20,11 @@ class PremiumState extends Equatable {
 
   final bool isLoading;
   final PremiumStatus? status;
+
+  /// The store product id of whichever subscription plan is currently
+  /// active, or null if not premium / not determinable. See
+  /// `PremiumRepository.fetchActiveSubscriptionProductId`.
+  final String? activeSubscriptionProductId;
   final List<PurchasablePlan> subscriptionPlans;
 
   /// The 1/5/10 one-time retry credit packs, if configured — empty if the
@@ -43,6 +49,8 @@ class PremiumState extends Equatable {
   PremiumState copyWith({
     bool? isLoading,
     PremiumStatus? status,
+    String? activeSubscriptionProductId,
+    bool clearActiveSubscriptionProductId = false,
     List<PurchasablePlan>? subscriptionPlans,
     List<PurchasablePlan>? retryCreditPlans,
     List<PurchasablePlan>? quizCreditPlans,
@@ -56,6 +64,9 @@ class PremiumState extends Equatable {
     return PremiumState(
       isLoading: isLoading ?? this.isLoading,
       status: status ?? this.status,
+      activeSubscriptionProductId: clearActiveSubscriptionProductId
+          ? null
+          : (activeSubscriptionProductId ?? this.activeSubscriptionProductId),
       subscriptionPlans: subscriptionPlans ?? this.subscriptionPlans,
       retryCreditPlans: retryCreditPlans ?? this.retryCreditPlans,
       quizCreditPlans: quizCreditPlans ?? this.quizCreditPlans,
@@ -70,6 +81,7 @@ class PremiumState extends Equatable {
   List<Object?> get props => [
         isLoading,
         status,
+        activeSubscriptionProductId,
         subscriptionPlans,
         retryCreditPlans,
         quizCreditPlans,

@@ -11,14 +11,20 @@ import '../../core/theme/quizmeet_colors.dart';
 /// transition animates smoothly instead of jump-cutting between two
 /// different app bar layouts.
 class PremiumAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const PremiumAppBar({super.key, required this.title, this.isPremium = false, this.actions});
+  const PremiumAppBar({super.key, required this.title, this.isPremium = false, this.actions, this.bottom});
 
   final String title;
   final bool isPremium;
   final List<Widget>? actions;
 
+  /// Optional `AppBar.bottom` (e.g. a `TabBar`) — its height is folded into
+  /// [preferredSize] the same way a plain `AppBar` would.
+  final PreferredSizeWidget? bottom;
+
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => Size.fromHeight(
+    kToolbarHeight + (bottom?.preferredSize.height ?? 0),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +49,7 @@ class PremiumAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       actions: actions,
+      bottom: bottom,
     );
   }
 }

@@ -6,15 +6,38 @@ import 'my_quizzes_state.dart';
 
 class MyQuizzesBloc extends Bloc<MyQuizzesEvent, MyQuizzesState> {
   MyQuizzesBloc(this._repository) : super(const MyQuizzesState()) {
-    on<MyQuizzesStarted>(_onLoad);
-    on<MyQuizzesRefreshRequested>(_onLoad);
+    on<MyQuizzesStarted>(_onStarted);
+    on<MyQuizzesRefreshRequested>(_onRefreshRequested);
     on<MyQuizzesActivateRequested>(_onActivateRequested);
     on<MyQuizzesDeleteRequested>(_onDeleteRequested);
   }
 
   final MyQuizzesRepository _repository;
 
-  Future<void> _onLoad(MyQuizzesEvent event, Emitter<MyQuizzesState> emit) async {
+  /// Cache-first: a plain page open never hits Firestore once something's
+  /// been cached — only an explicit [MyQuizzesRefreshRequested] (pull-to-
+  /// refresh, or the follow-up after activate/delete/create-or-edit-via-
+  /// `publishQuiz` below) does a real fetch.
+  Future<void> _onStarted(
+    MyQuizzesStarted event,
+    Emitter<MyQuizzesState> emit,
+  ) async {
+    final cached = _repository.readCachedQuizzes();
+    if (cached != null) {
+      emit(state.copyWith(quizzes: cached, isLoading: false, clearFailure: true));
+      return;
+    }
+    await _load(emit);
+  }
+
+  Future<void> _onRefreshRequested(
+    MyQuizzesRefreshRequested event,
+    Emitter<MyQuizzesState> emit,
+  ) async {
+    await _load(emit);
+  }
+
+  Future<void> _load(Emitter<MyQuizzesState> emit) async {
     emit(state.copyWith(isLoading: true, clearFailure: true));
     final result = await _repository.fetchMyQuizzes();
     result.when(

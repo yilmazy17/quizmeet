@@ -60,7 +60,10 @@ class AuthRepositoryImpl implements AuthRepository {
   Stream<AppUser?> authStateChanges() {
     final controller = StreamController<AppUser?>();
     if (_hasEmittedOnce) controller.add(_lastEmittedUser);
-    final subscription = _authStateController.stream.listen(controller.add, onDone: controller.close);
+    final subscription = _authStateController.stream.listen(
+      controller.add,
+      onDone: controller.close,
+    );
     controller.onCancel = subscription.cancel;
     return controller.stream;
   }
@@ -73,7 +76,9 @@ class AuthRepositoryImpl implements AuthRepository {
     _suppressAuthState = true;
     try {
       final credential = await _authService.getGoogleCredential();
-      final userCredential = await _authService.signInWithCredential(credential);
+      final userCredential = await _authService.signInWithCredential(
+        credential,
+      );
       if (userCredential.additionalUserInfo?.isNewUser ?? false) {
         await _authService.deleteCurrentUser();
         await _authService.signOut();
@@ -83,7 +88,14 @@ class AuthRepositoryImpl implements AuthRepository {
       _emit(appUser);
       return Ok(appUser!);
     } on fb_auth.FirebaseAuthException catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'google-sign-in', fallback: _mapFirebaseException(e)));
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'google-sign-in',
+          fallback: _mapFirebaseException(e),
+        ),
+      );
     } catch (e, st) {
       return Err(FriendlyError.from(e, st, context: 'google-sign-in-failed'));
     } finally {
@@ -96,7 +108,9 @@ class AuthRepositoryImpl implements AuthRepository {
     _suppressAuthState = true;
     try {
       final (credential, displayName) = await _authService.getAppleCredential();
-      final userCredential = await _authService.signInWithCredential(credential);
+      final userCredential = await _authService.signInWithCredential(
+        credential,
+      );
       if (userCredential.additionalUserInfo?.isNewUser ?? false) {
         await _authService.deleteCurrentUser();
         await _authService.signOut();
@@ -107,7 +121,14 @@ class AuthRepositoryImpl implements AuthRepository {
       _emit(appUser);
       return Ok(appUser!);
     } on fb_auth.FirebaseAuthException catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'apple-sign-in', fallback: _mapFirebaseException(e)));
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'apple-sign-in',
+          fallback: _mapFirebaseException(e),
+        ),
+      );
     } catch (e, st) {
       return Err(FriendlyError.from(e, st, context: 'apple-sign-in-failed'));
     } finally {
@@ -124,9 +145,18 @@ class AuthRepositoryImpl implements AuthRepository {
       // provider in `providerData` right away — reload before reading it
       // back, otherwise the UI can't tell the link actually succeeded.
       await _authService.reloadCurrentUser();
-      return Ok(_toAppUser(_authService.currentUser)!);
+      final appUser = _toAppUser(_authService.currentUser)!;
+      _emit(appUser);
+      return Ok(appUser);
     } on fb_auth.FirebaseAuthException catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'link-google', fallback: _mapFirebaseException(e)));
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'link-google',
+          fallback: _mapFirebaseException(e),
+        ),
+      );
     } catch (e, st) {
       return Err(FriendlyError.from(e, st, context: 'link-google-failed'));
     }
@@ -139,11 +169,62 @@ class AuthRepositoryImpl implements AuthRepository {
       await _authService.linkWithCredential(credential);
       await _authService.applyDisplayNameIfMissing(displayName);
       await _authService.reloadCurrentUser();
-      return Ok(_toAppUser(_authService.currentUser)!);
+      final appUser = _toAppUser(_authService.currentUser)!;
+      _emit(appUser);
+      return Ok(appUser);
     } on fb_auth.FirebaseAuthException catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'link-apple', fallback: _mapFirebaseException(e)));
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'link-apple',
+          fallback: _mapFirebaseException(e),
+        ),
+      );
     } catch (e, st) {
       return Err(FriendlyError.from(e, st, context: 'link-apple-failed'));
+    }
+  }
+
+  @override
+  Future<Result<AppUser>> unlinkGoogleFromCurrentUser() =>
+      _unlinkProvider(AuthProviderType.google, 'google.com');
+
+  @override
+  Future<Result<AppUser>> unlinkAppleFromCurrentUser() =>
+      _unlinkProvider(AuthProviderType.apple, 'apple.com');
+
+  Future<Result<AppUser>> _unlinkProvider(
+    AuthProviderType provider,
+    String providerId,
+  ) async {
+    final currentUser = _toAppUser(_authService.currentUser);
+    if (currentUser == null) {
+      return const Err(UnknownFailure('no-current-user'));
+    }
+    if (!currentUser.linkedProviders.contains(provider)) {
+      return Ok(currentUser);
+    }
+    if (currentUser.linkedProviders.length <= 1) {
+      return const Err(BusinessRuleFailure('cannot-unlink-last-provider'));
+    }
+
+    try {
+      final firebaseUser = await _authService.unlinkProvider(providerId);
+      final appUser = _toAppUser(firebaseUser)!;
+      _emit(appUser);
+      return Ok(appUser);
+    } on fb_auth.FirebaseAuthException catch (e, st) {
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'unlink-provider',
+          fallback: _mapFirebaseException(e),
+        ),
+      );
+    } catch (e, st) {
+      return Err(FriendlyError.from(e, st, context: 'unlink-provider-failed'));
     }
   }
 
@@ -155,21 +236,34 @@ class AuthRepositoryImpl implements AuthRepository {
       _pendingAutoCredential = sent.autoCredential;
       return const Ok(null);
     } on fb_auth.FirebaseAuthException catch (e, st) {
-      return Err(FriendlyError.from(e, st, context: 'send-phone-code', fallback: _mapFirebaseException(e)));
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'send-phone-code',
+          fallback: _mapFirebaseException(e),
+        ),
+      );
     } catch (e, st) {
       return Err(FriendlyError.from(e, st, context: 'send-phone-code-failed'));
     }
   }
 
   @override
-  Future<Result<PhoneVerificationOutcome>> verifyPhoneCode(String smsCode) async {
+  Future<Result<PhoneVerificationOutcome>> verifyPhoneCode(
+    String smsCode,
+  ) async {
     final autoCredential = _pendingAutoCredential;
     final verificationId = _pendingVerificationId;
     if (autoCredential == null && verificationId == null) {
       return const Err(UnknownFailure('no-pending-phone-verification'));
     }
     final credential =
-        autoCredential ?? _phoneOtpService.buildCredential(verificationId: verificationId!, smsCode: smsCode);
+        autoCredential ??
+        _phoneOtpService.buildCredential(
+          verificationId: verificationId!,
+          smsCode: smsCode,
+        );
     return _signInWithPhoneCredential(credential);
   }
 
@@ -203,12 +297,26 @@ class AuthRepositoryImpl implements AuthRepository {
     // once it decides to actually keep the session.
     _suppressAuthState = true;
     try {
-      final userCredential = await _authService.signInWithCredential(credential);
+      final userCredential = await _authService.signInWithCredential(
+        credential,
+      );
       final isNewUser = userCredential.additionalUserInfo?.isNewUser ?? false;
-      return Ok(PhoneVerificationOutcome(user: _toAppUser(userCredential.user)!, isNewUser: isNewUser));
+      return Ok(
+        PhoneVerificationOutcome(
+          user: _toAppUser(userCredential.user)!,
+          isNewUser: isNewUser,
+        ),
+      );
     } on fb_auth.FirebaseAuthException catch (e, st) {
       _suppressAuthState = false;
-      return Err(FriendlyError.from(e, st, context: 'phone-sign-in', fallback: _mapFirebaseException(e)));
+      return Err(
+        FriendlyError.from(
+          e,
+          st,
+          context: 'phone-sign-in',
+          fallback: _mapFirebaseException(e),
+        ),
+      );
     } catch (e, st) {
       _suppressAuthState = false;
       return Err(FriendlyError.from(e, st, context: 'phone-sign-in-failed'));
@@ -247,14 +355,20 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   bool _isAccountGoneCode(String code) => switch (code) {
-        'user-not-found' || 'user-disabled' || 'user-token-expired' || 'invalid-user-token' => true,
-        _ => false,
-      };
+    'user-not-found' ||
+    'user-disabled' ||
+    'user-token-expired' ||
+    'invalid-user-token' => true,
+    _ => false,
+  };
 
   AppUser? _toAppUser(fb_auth.User? user) {
     if (user == null) return null;
-    final linkedProviders =
-        user.providerData.map(_providerFromId).whereType<AuthProviderType>().toSet().toList();
+    final linkedProviders = user.providerData
+        .map(_providerFromId)
+        .whereType<AuthProviderType>()
+        .toSet()
+        .toList();
     return AppUser(
       uid: user.uid,
       provider: _primaryProvider(linkedProviders),
@@ -270,12 +384,17 @@ class AuthRepositoryImpl implements AuthRepository {
   /// accounts can have 2+ linked providers (see `auth-flow-spec.md`: phone
   /// is meant to durably remain the account's one true identity).
   AuthProviderType _primaryProvider(List<AuthProviderType> linkedProviders) {
-    if (linkedProviders.contains(AuthProviderType.phone)) return AuthProviderType.phone;
-    if (linkedProviders.contains(AuthProviderType.apple)) return AuthProviderType.apple;
+    if (linkedProviders.contains(AuthProviderType.phone)) {
+      return AuthProviderType.phone;
+    }
+    if (linkedProviders.contains(AuthProviderType.apple)) {
+      return AuthProviderType.apple;
+    }
     return AuthProviderType.google;
   }
 
-  AuthProviderType? _providerFromId(fb_auth.UserInfo info) => switch (info.providerId) {
+  AuthProviderType? _providerFromId(fb_auth.UserInfo info) =>
+      switch (info.providerId) {
         'phone' => AuthProviderType.phone,
         'apple.com' => AuthProviderType.apple,
         'google.com' => AuthProviderType.google,
@@ -285,15 +404,30 @@ class AuthRepositoryImpl implements AuthRepository {
   Failure _mapFirebaseException(fb_auth.FirebaseAuthException e) {
     return switch (e.code) {
       'network-request-failed' => const NetworkFailure(),
-      'account-exists-with-different-credential' => BusinessRuleFailure(e.code, e.message ?? e.code),
+      'account-exists-with-different-credential' => BusinessRuleFailure(
+        e.code,
+        e.message ?? e.code,
+      ),
       'user-disabled' => const PermissionFailure('user-disabled'),
-      'invalid-phone-number' => BusinessRuleFailure(e.code, e.message ?? e.code),
+      'invalid-phone-number' => BusinessRuleFailure(
+        e.code,
+        e.message ?? e.code,
+      ),
       'too-many-requests' => BusinessRuleFailure(e.code, e.message ?? e.code),
       'quota-exceeded' => BusinessRuleFailure(e.code, e.message ?? e.code),
-      'invalid-verification-code' => BusinessRuleFailure(e.code, e.message ?? e.code),
+      'invalid-verification-code' => BusinessRuleFailure(
+        e.code,
+        e.message ?? e.code,
+      ),
       'session-expired' => BusinessRuleFailure(e.code, e.message ?? e.code),
-      'credential-already-in-use' => BusinessRuleFailure(e.code, e.message ?? e.code),
-      'provider-already-linked' => BusinessRuleFailure(e.code, e.message ?? e.code),
+      'credential-already-in-use' => BusinessRuleFailure(
+        e.code,
+        e.message ?? e.code,
+      ),
+      'provider-already-linked' => BusinessRuleFailure(
+        e.code,
+        e.message ?? e.code,
+      ),
       _ => UnknownFailure(e.message ?? e.code),
     };
   }

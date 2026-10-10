@@ -41,14 +41,14 @@ class ChatThreadSummary extends Equatable {
 
   @override
   List<Object?> get props => [
-        attemptId,
-        counterpartyUid,
-        counterpartyDisplayName,
-        counterpartyMainPhotoUrl,
-        bucket,
-        isSolver,
-        updatedAt,
-        isUnread,
-        lastMessageText,
-      ];
+    attemptId,
+    counterpartyUid,
+    counterpartyDisplayName,
+    counterpartyMainPhotoUrl,
+    bucket,
+    isSolver,
+    updatedAt,
+    isUnread,
+    lastMessageText,
+  ];
 }
