@@ -39,7 +39,9 @@ class ProfileRepositoryImpl implements ProfileRepository {
       final snapshot = await FirestorePaths.userDoc(_firestore, _uid).get();
       final data = snapshot.data() ?? const {};
       final extendedInfoData = data['extendedInfo'] as Map<String, dynamic>? ?? const {};
-      final photos = List<String?>.from((data['photos'] as List<dynamic>?) ?? const []);
+      // Entries are plain URL strings, but docs written by the newer photo
+      // format store `{id, url, status, ...}` maps — accept both.
+      final photos = ((data['photos'] as List<dynamic>?) ?? const []).map<String?>(_photoUrlFrom).toList();
       // Defensively pad/truncate to the fixed 5-slot shape onboarding
       // writes — the UI indexes slots 0-4 directly.
       while (photos.length < kOnboardingPhotoCount) {
@@ -145,6 +147,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   String? _orNull(String value) => value.trim().isEmpty ? null : value.trim();
+
+  String? _photoUrlFrom(dynamic raw) {
+    final url = raw is Map ? raw['url'] : raw;
+    return url is String && url.isNotEmpty ? url : null;
+  }
 
   Gender? _genderFromName(String? name) => _findByName(Gender.values, name);
 
